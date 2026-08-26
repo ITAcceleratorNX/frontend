@@ -10,6 +10,7 @@
     "lint": "echo 'Linting temporarily disabled'",
     "preview": "vite preview",
     "serve": "vite preview --port 3000",
+    "check:order-terms": "node scripts/check-order-terms.mjs",
     "optimize:komfort-gallery": "node scripts/optimize-komfort-gallery.mjs",
     "optimize:marketing-images": "node scripts/optimize-marketing-images.mjs",
     "hero:poster": "node scripts/extract-hero-poster.mjs",

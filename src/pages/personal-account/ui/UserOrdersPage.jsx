@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useUserOrders } from '../../../shared/lib/hooks/use-orders';
+import { hasPayablePeriods } from '../../../shared/lib/orderPaymentStatus';
 import { showOrderLoadError } from '../../../shared/lib/utils/notifications';
 import { useAuth } from '../../../shared/context/AuthContext';
 import UserOrderCard from './UserOrderCard';
@@ -28,11 +29,12 @@ const isOnlineAwaitingFirstPayment = (order) =>
   order.contract_status === 'SIGNED' &&
   order.payment_status === 'UNPAID';
 
-// Офлайн-импорт: активный заказ с непогашенными периодами оплаты.
+// Офлайн-импорт: активный заказ с непогашенными периодами оплаты
+// (в т.ч. будущими — их клиент может оплатить заранее).
 const isOfflineActiveWithUnpaid = (order) =>
   order.order_source === 'OFFLINE_IMPORT' &&
   order.status === 'ACTIVE' &&
-  order.payment_status !== 'PAID';
+  (order.payment_status !== 'PAID' || hasPayablePeriods(order));
 
 const isAwaitingPayment = (order) =>
   isOnlineAwaitingFirstPayment(order) || isOfflineActiveWithUnpaid(order);

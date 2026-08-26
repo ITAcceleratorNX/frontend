@@ -30,7 +30,7 @@ const getStorageTypeText = (type) => {
   return type || 'Не указано';
 };
 
-const OrderDetailView = ({ order, onUpdate, onDelete, onApprove, isLoading = false, onApproveReturn, onUnlockStorage}) => {
+const OrderDetailView = ({ order, onUpdate, onDelete, onApprove, isLoading = false, onApproveReturn, onUnlockStorage, onCancelOrder}) => {
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
@@ -638,6 +638,26 @@ const OrderDetailView = ({ order, onUpdate, onDelete, onApprove, isLoading = fal
           title="Документы заказа"
           className="mt-2"
         />
+      )}
+
+      {/* Расторжение активного заказа менеджером (в т.ч. оформленного вручную, без ЭДО) */}
+      {order.status === 'ACTIVE' && order.cancel_status !== 'PENDING' && onCancelOrder && (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-6 border-t border-gray-200">
+          <div className="flex-1">
+            <p className="text-sm font-medium text-[#202422]">Расторжение заказа</p>
+            <p className="text-xs text-[#6B6B6B] mt-0.5">
+              Будущие периоды графика будут отменены, бокс можно освободить сразу.
+            </p>
+          </div>
+          <Button
+            onClick={() => onCancelOrder(order)}
+            disabled={isLoading}
+            variant="destructive"
+            className="rounded-xl sm:flex-none"
+          >
+            Расторгнуть заказ
+          </Button>
+        </div>
       )}
 
       {/* Кнопки действий */}

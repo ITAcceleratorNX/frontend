@@ -153,6 +153,21 @@ export const ordersApi = {
     }
   },
 
+  // Расторжение заказа менеджером/админом по своей инициативе (с причиной и освобождением бокса)
+  cancelOrderByStaff: async ({ orderId, cancelReason, cancelComment, releaseStorage = false }) => {
+    try {
+      const response = await api.put(`/orders/${orderId}/cancel`, {
+        cancel_reason: cancelReason,
+        cancel_comment: cancelComment,
+        release_storage: releaseStorage,
+      });
+      return response.data;
+    } catch (error) {
+      console.error('OrdersAPI: Ошибка при расторжении заказа:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
   // Подтверждение возврата (для ADMIN/MANAGER без параметров)
   approveCancelOrder: async (orderId) => {
     try {

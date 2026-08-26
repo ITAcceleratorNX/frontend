@@ -340,6 +340,33 @@ export const useApproveCancelOrder = () => {
 };
 
 /**
+ * Хук для расторжения заказа менеджером/админом по своей инициативе
+ */
+export const useStaffCancelOrder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ orderId, cancelReason, cancelComment, releaseStorage }) =>
+      ordersApi.cancelOrderByStaff({ orderId, cancelReason, cancelComment, releaseStorage }),
+    onSuccess: (_data, variables) => {
+      showGenericSuccess(
+        variables?.releaseStorage
+          ? 'Заказ расторгнут, бокс освобождён'
+          : 'Заказ расторгнут. Освободите бокс кнопкой «Разблокировать бокс»'
+      );
+      queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEYS.ALL_ORDERS });
+      queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEYS.USER_ORDERS });
+      queryClient.invalidateQueries({ queryKey: ['orders', 'stats'] });
+      queryClient.invalidateQueries({ queryKey: ['contracts', 'user'] });
+    },
+    onError: (error) => {
+      console.error('Ошибка при расторжении заказа:', error);
+      showGenericError(error.response?.data?.message || 'Не удалось расторгнуть заказ');
+    },
+  });
+};
+
+/**
  * Хук для разблокировки бокса (для ADMIN/MANAGER)
  */
 export const useUnlockStorage = () => {

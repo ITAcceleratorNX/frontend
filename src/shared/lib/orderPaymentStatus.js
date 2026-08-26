@@ -75,3 +75,20 @@ export const isCurrentPeriodPaidButOrderUnpaid = (order, now = new Date()) => {
   const current = getCurrentBillingPeriod(order, now);
   return current?.status === PAID_STATUS;
 };
+
+/**
+ * Все периоды заказа фактически закрыты (оплачены или отменены).
+ * Нужен там, где `payment_status = PAID` означает лишь «нет наступившей задолженности»:
+ * у заказа с ручным графиком все периоды могут быть ещё в будущем и неоплаченными.
+ */
+export const areAllPeriodsPaid = (order) => {
+  const payments = Array.isArray(order?.order_payment) ? order.order_payment : [];
+  if (payments.length === 0) return order?.payment_status === PAID_STATUS;
+  return payments.every((p) => p.status === PAID_STATUS || p.status === 'CANCELED');
+};
+
+/** У заказа есть периоды, которые клиенту ещё предстоит оплатить (в том числе будущие). */
+export const hasPayablePeriods = (order) => {
+  const payments = Array.isArray(order?.order_payment) ? order.order_payment : [];
+  return payments.some((p) => p.status === 'UNPAID' || p.status === 'MANUAL');
+};

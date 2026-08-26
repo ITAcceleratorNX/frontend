@@ -11,11 +11,13 @@ import {
   useDeleteOrder,
   useSearchOrders,
   useApproveCancelOrder,
-  useUnlockStorage
+  useUnlockStorage,
+  useStaffCancelOrder
 } from '../../../shared/lib/hooks/use-orders';
 import { showOrderLoadError } from '../../../shared/lib/utils/notifications';
 import OrderDetailView from './OrderDetailView';
 import OrderDeleteModal from "./OrderDeleteModal";
+import StaffCancelOrderModal from "./StaffCancelOrderModal";
 import { showErrorToast } from '../../../shared/lib/toast';
 import { EditOrderModal } from '@/pages/personal-account/ui/EditOrderModal.jsx';
 import {useNavigate} from "react-router-dom";
@@ -177,6 +179,8 @@ const OrderManagement = () => {
   const updateOrderStatus = useUpdateOrderStatus();
   const deleteOrder = useDeleteOrder();
   const approveCancelOrder = useApproveCancelOrder();
+  const staffCancelOrder = useStaffCancelOrder();
+  const [cancelTargetOrder, setCancelTargetOrder] = useState(null);
   const unlockStorage = useUnlockStorage();
 
   // Карта складов id → name. API /orders не всегда возвращает storage.warehouse.name,
@@ -229,7 +233,7 @@ const OrderManagement = () => {
   };
 
   // Проверяем загрузку мутаций
-  const isMutating = updateOrderStatus.isLoading || deleteOrder.isLoading || approveCancelOrder.isPending || unlockStorage.isPending;
+  const isMutating = updateOrderStatus.isLoading || deleteOrder.isLoading || approveCancelOrder.isPending || unlockStorage.isPending || staffCancelOrder.isPending;
 
   // Определяем какие данные показывать
   const ordersToShow = isSearchActive
@@ -509,6 +513,20 @@ const OrderManagement = () => {
         position: 'top-right',
         description: error.response?.data?.message || error.message,
       });
+    }
+  };
+
+  const handleCancelOrderConfirm = async ({ orderId, cancelReason, cancelComment, releaseStorage }) => {
+    try {
+      await staffCancelOrder.mutateAsync({ orderId, cancelReason, cancelComment, releaseStorage });
+      setCancelTargetOrder(null);
+      handleCloseOrderDetail();
+      await refetch();
+      if (isSearchActive) {
+        await refetchSearch();
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -1113,6 +1131,15 @@ const OrderManagement = () => {
         </div>
       )}
 
+      {/* Расторжение заказа менеджером */}
+      <StaffCancelOrderModal
+        isOpen={cancelTargetOrder != null}
+        order={cancelTargetOrder}
+        onClose={() => setCancelTargetOrder(null)}
+        onConfirm={handleCancelOrderConfirm}
+        isLoading={staffCancelOrder.isPending}
+      />
+
       {/* Модальное окно подтверждения удаления */}
       {modalData && modalData.action === 'delete' && (
         <OrderDeleteModal
@@ -1168,8 +1195,12 @@ const OrderManagement = () => {
                   openConfirmModal('approve', selectedOrder);
                 }}
                 isLoading={isMutating}
-                onApproveReturn={statusFilter === 'RETURN' ? handleApproveReturn : undefined}
-                onUnlockStorage={statusFilter === 'RETURN' ? handleUnlockStorage : undefined}
+                onApproveReturn={handleApproveReturn}
+                onUnlockStorage={handleUnlockStorage}
+                onCancelOrder={(orderToCancel) => {
+                  handleCloseOrderDetail();
+                  setCancelTargetOrder(orderToCancel);
+                }}
               />
             </div>
           )}

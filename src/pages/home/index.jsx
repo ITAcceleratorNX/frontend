@@ -27,6 +27,7 @@ import { getTodayLocalDateString } from "../../shared/lib/utils/date";
 import { warehouseApi } from "../../shared/api/warehouseApi";
 import { filterVisibleWarehouses } from "../../shared/lib/warehouseLayoutUtils";
 import { ordersApi } from "../../shared/api/ordersApi";
+import { calculateCameraBulkPrice } from "../../shared/api/cameraStorageApi";
 import { paymentsApi } from "../../shared/api/paymentsApi";
 import { promoApi } from "../../shared/api/promoApi";
 import { useAuth } from "../../shared/context/AuthContext";
@@ -667,6 +668,7 @@ const HomePage = memo(({
         storageId,
         months: monthsNumber,
         startDate: startRaw,
+        previewTotalPrice: pricePreview?.total ?? null,
       };
     }
 
@@ -690,6 +692,7 @@ const HomePage = memo(({
         volume: cloudVolume,
         months: cloudMonthsNumber,
         startDate: startRaw,
+        previewTotalPrice: cloudPricePreview?.total ?? null,
       };
     }
 
@@ -732,6 +735,71 @@ const HomePage = memo(({
     lockerBookingState,
     apiWarehouses,
     warehouses,
+    pricePreview,
+    cloudPricePreview,
+  ]);
+
+  /**
+   * Авторасчёт стоимости для нового срока из блока «Условия заказа / оплаты».
+   * Формула расчёта не меняется — тот же источник, что и превью на странице.
+   */
+  const requestAutoPriceForTerm = useCallback(async (term) => {
+    const count = Math.trunc(Number(term));
+    if (!Number.isFinite(count) || count < 1) return null;
+
+    if (activeStorageTab === "INDIVIDUAL") {
+      if (!selectedWarehouse || !previewStorage) return null;
+      const rawArea = parseFloat(
+        previewStorage.available_volume ??
+        previewStorage.total_volume ??
+        previewStorage.area ??
+        previewStorage.square ??
+        previewStorage.volume ??
+        ""
+      );
+      if (!rawArea || Number.isNaN(rawArea) || rawArea <= 0) return null;
+
+      const response = await warehouseApi.calculateBulkPrice({
+        storageType: "INDIVIDUAL",
+        months: count,
+        area: rawArea,
+        services: [],
+        warehouse_id: selectedWarehouse.id,
+        storage_id: previewStorage.id,
+        payment_type: PAYMENT_TYPE_OPTIONS.MONTHLY,
+        ...(previewStorage?.tier !== undefined && previewStorage?.tier !== null
+          ? { tier: previewStorage.tier }
+          : {}),
+      });
+      const price = response?.storage?.price;
+      return typeof price === "number" && price > 0 ? price : null;
+    }
+
+    if (activeStorageTab === "CLOUD") {
+      const monthly = cloudPricePreview?.monthly;
+      if (!Number.isFinite(Number(monthly)) || Number(monthly) <= 0) return null;
+      return Math.round(Number(monthly) * count);
+    }
+
+    if (activeStorageTab === "LOCKERS") {
+      const { warehouseId, volumeM3 } = lockerBookingState;
+      if (!warehouseId || !volumeM3) return null;
+      const response = await calculateCameraBulkPrice({
+        warehouseId,
+        volumeM3,
+        days: count,
+      });
+      const price = response?.storage?.price;
+      return typeof price === "number" && price > 0 ? price : null;
+    }
+
+    return null;
+  }, [
+    activeStorageTab,
+    selectedWarehouse,
+    previewStorage,
+    cloudPricePreview,
+    lockerBookingState,
   ]);
 
   const calculatePercentDiscountAmount = useCallback((amount, percent) => {
@@ -3164,6 +3232,11 @@ const HomePage = memo(({
             const redirectSection = "request";
             const redirectState = { activeSection: redirectSection };
             navigate("/personal-account", { state: redirectState });
+          }}
+          onRequestAutoPrice={requestAutoPriceForTerm}
+          onManualTermsSuccess={() => {
+            queryClient.refetchQueries({ queryKey: ["orders", "user"] });
+            navigate("/personal-account", { state: { activeSection: "request" } });
           }}
         />
       )}

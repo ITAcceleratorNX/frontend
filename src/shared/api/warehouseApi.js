@@ -56,6 +56,17 @@ export const warehouseApi = {
     }
   },
 
+  /** Staff: клиент + заказ на выбранный бокс с ручными условиями оплаты (срок, итог, график, день оплаты) */
+  createManualTermsOrder: async (payload) => {
+    try {
+      const response = await api.post('/orders/manual-terms', payload);
+      return response.data;
+    } catch (error) {
+      console.error('Ошибка при оформлении заказа с ручными условиями:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
   // Массовый расчет стоимости для множества сервисов
   calculateBulkPrice: async (data) => {
     try {

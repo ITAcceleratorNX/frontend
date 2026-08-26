@@ -5,8 +5,12 @@ import { showSuccessToast } from '../../../shared/lib/toast';
 import StorageBadge from "../../../../src/pages/personal-account/ui/StorageBadge.jsx";
 import PaymentDisabledModal from '../../../shared/components/PaymentDisabledModal';
 import { usePaymentSettings } from '../../../shared/lib/hooks/use-payments';
-import { formatCalendarDateLong } from '../../../shared/lib/utils/date';
-import { isCurrentPeriodPaidButOrderUnpaid } from '../../../shared/lib/orderPaymentStatus';
+import { formatCalendarDateLong, formatCalendarDate } from '../../../shared/lib/utils/date';
+import {
+  isCurrentPeriodPaidButOrderUnpaid,
+  getCurrentBillingPeriod,
+  areAllPeriodsPaid,
+} from '../../../shared/lib/orderPaymentStatus';
 
 const getStorageTypeText = (type) => {
   if (type === 'INDIVIDUAL') {
@@ -61,18 +65,27 @@ const PaymentCard = ({ order, embeddedMobile = false, isHighlighted = false }) =
   const currentMonth = now.getMonth() + 1; // месяцы в JS с 0, а в данных с 1
   const currentYear = now.getFullYear();
 
-  // Разделяем платежи на текущий и остальные
-  const payments = order.order_payment || [];
-  const currentPayment = payments.find(
-    (payment) => payment.month === currentMonth && payment.year === currentYear
-  );
-  const otherPayments = payments.filter(
-    (payment) => !(payment.month === currentMonth && payment.year === currentYear)
-  );
+  // Платежи по возрастанию периода (дата платежа → месяц/год)
+  const payments = [...(order.order_payment || [])].sort((a, b) => {
+    if (a.billing_period_start && b.billing_period_start) {
+      return String(a.billing_period_start).localeCompare(String(b.billing_period_start));
+    }
+    if (a.year !== b.year) return a.year - b.year;
+    return a.month - b.month;
+  });
 
-  // Определяем фон карточки: зеленый градиент для оплаченных, серый для неоплаченных
+  // Всегда видимый платёж: текущий биллинг-период, иначе ближайший неоплаченный,
+  // иначе платёж текущего календарного месяца (график может начинаться в будущем).
+  const currentPayment =
+    getCurrentBillingPeriod(order, now) ||
+    payments.find((payment) => payment.status === 'UNPAID' || payment.status === 'MANUAL') ||
+    payments.find((payment) => payment.month === currentMonth && payment.year === currentYear);
+  const otherPayments = payments.filter((payment) => payment.id !== currentPayment?.id);
+
+  // Определяем фон карточки: зеленый градиент только когда закрыты все периоды заказа
+  // (payment_status = PAID означает лишь отсутствие наступившей задолженности)
   const getCardBackground = () => {
-    if (order?.payment_status !== 'PAID') {
+    if (order?.payment_status !== 'PAID' || !areAllPeriodsPaid(order)) {
       return 'bg-[#999999]';
     }
     return 'bg-gradient-to-b from-[#00A991] to-[#004743]'; // Зеленый градиент для оплаченных
@@ -106,6 +119,12 @@ const PaymentCard = ({ order, embeddedMobile = false, isHighlighted = false }) =
         <p className="text-lg font-semibold mb-1">
           {getMonthName(payment.month)} {payment.year}
         </p>
+        {payment.billing_period_start && (
+          <p className="text-white/80 text-xs mb-1">
+            {payment.status === 'PAID' ? 'Период с' : 'Дата оплаты:'}{' '}
+            {formatCalendarDate(payment.billing_period_start)}
+          </p>
+        )}
         <p className="text-2xl font-bold">{formatPrice(payment.amount)} 〒</p>
       </div>
       <div className="flex flex-col items-end gap-2">
@@ -180,7 +199,9 @@ const PaymentCard = ({ order, embeddedMobile = false, isHighlighted = false }) =
 
       {/* Платежи по месяцам */}
       <div className={embeddedMobile ? 'mb-3 min-[360px]:mb-4' : 'mb-6'}>
-        <h4 className="text-[#D3D3D3] text-xs font-medium mb-4">Платежи по месяцам</h4>
+        <h4 className="text-[#D3D3D3] text-xs font-medium mb-4">
+          {payments.length === 1 ? 'Платёж за период' : 'Платежи по месяцам'}
+        </h4>
         <div className="space-y-4">
           {/* Текущий платеж - всегда видимый */}
           {currentPayment && renderPayment(currentPayment)}
@@ -195,12 +216,12 @@ const PaymentCard = ({ order, embeddedMobile = false, isHighlighted = false }) =
                 >
                   {isPaymentsExpanded ? (
                       <>
-                        История платежи
+                        Все платежи
                         <ChevronUp className="w-3 h-3" />
                       </>
                   ) : (
                       <>
-                        История платежи
+                        Все платежи
                         <ChevronDown className="w-3 h-3" />
                       </>
                   )}

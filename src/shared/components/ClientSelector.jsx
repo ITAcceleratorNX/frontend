@@ -12,6 +12,15 @@ import { DateField } from '@/shared/ui/DateField.jsx';
 import { getTodayLocalDateString, formatCalendarDate } from '../lib/utils/date';
 import { normalizePhoneForSubmit, validateKzPhone } from '../lib/phone';
 import { PhoneInput } from '@/shared/ui/PhoneInput.jsx';
+import OrderTermsBlock from './OrderTermsBlock.jsx';
+import {
+  buildScheduleRows,
+  parseAmountInput,
+  rebaseSchedulePeriods,
+  sumRows,
+  toApiScheduleRows,
+  validateOrderTerms,
+} from '../lib/orderTerms';
 
 /** Первый месяц графика: для YYYY-MM-DD — календарная дата в локальной зоне (без сдвига из‑за UTC). */
 function parseScheduleAnchorDate(str) {
@@ -111,6 +120,61 @@ const MODE = {
   SEARCH: 'search',
   CREATE: 'create',
   LEGACY: 'legacy',
+  /** Оформление заказа существующему клиенту с ручными условиями */
+  TERMS: 'terms',
+};
+
+/**
+ * Начальные условия заказа из авторасчёта на странице бронирования:
+ * срок и стоимость — как посчитала система, первый месяц и день оплаты — из даты начала аренды.
+ */
+const initOrderTerms = (summary, isCamera) => {
+  if (!summary) return null;
+  const start = parseScheduleAnchorDate(summary.startDate) || new Date();
+  const firstMonth = start.getMonth() + 1;
+  const firstYear = start.getFullYear();
+  const term = isCamera ? summary.days : summary.months;
+  const previewTotal = Number(summary.previewTotalPrice);
+  const total = Number.isFinite(previewTotal) && previewTotal > 0 ? Math.round(previewTotal) : 0;
+
+  const rows = isCamera
+    ? [{ month: firstMonth, year: firstYear, amount: String(total) }]
+    : buildScheduleRows({ months: term, total, firstMonth, firstYear });
+
+  return {
+    term: String(term ?? ''),
+    totalInput: String(total),
+    totalTouched: false,
+    firstMonth,
+    firstYear,
+    paymentDay: start.getDate(),
+    rows,
+  };
+};
+
+/** Перестраивает график равными долями под текущий срок, первый месяц и общую стоимость. */
+const resplitOrderTerms = (terms, isCamera) => {
+  const count = Math.trunc(Number(terms.term));
+  const total = parseAmountInput(terms.totalInput);
+  const safeTotal = Number.isFinite(total) ? total : 0;
+  if (!Number.isFinite(count) || count < 1) return terms;
+
+  if (isCamera) {
+    return {
+      ...terms,
+      rows: [{ month: terms.firstMonth, year: terms.firstYear, amount: String(safeTotal) }],
+    };
+  }
+
+  return {
+    ...terms,
+    rows: buildScheduleRows({
+      months: count,
+      total: safeTotal,
+      firstMonth: terms.firstMonth,
+      firstYear: terms.firstYear,
+    }),
+  };
 };
 
 const emptyClientForm = () => ({
@@ -142,6 +206,8 @@ const defaultOrderPaymentRow = () => ({
  * @param {() => object|null} [props.legacyImportBookingSummary] — склад, бокс, адрес, месяцы, дата начала для подсказки в модалке
  * @param {'INDIVIDUAL'|'CLOUD'|'CAMERA'} [props.legacyImportStorageType] — тип хранения для офлайн-импорта
  * @param {(order: object) => void} [props.onLegacyImportSuccess]
+ * @param {(term: number) => Promise<number|null>} [props.onRequestAutoPrice] — авторасчёт стоимости для нового срока
+ * @param {(order: object) => void} [props.onManualTermsSuccess] — заказ с ручными условиями создан
  */
 const ClientSelector = ({
   isOpen,
@@ -152,6 +218,8 @@ const ClientSelector = ({
   legacyImportBookingSummary,
   legacyImportStorageType = 'INDIVIDUAL',
   onLegacyImportSuccess,
+  onRequestAutoPrice,
+  onManualTermsSuccess,
 }) => {
   const [mode, setMode] = useState(MODE.SEARCH);
   const [searchQuery, setSearchQuery] = useState('');
@@ -161,6 +229,13 @@ const ClientSelector = ({
   const [isImporting, setIsImporting] = useState(false);
   const [formData, setFormData] = useState(emptyClientForm());
   const [formErrors, setFormErrors] = useState({});
+
+  /** Ручные условия заказа: срок, общая стоимость, график, первый месяц и день оплаты */
+  const [orderTerms, setOrderTerms] = useState(null);
+  const [isAutoPriceLoading, setIsAutoPriceLoading] = useState(false);
+  const [isSubmittingTerms, setIsSubmittingTerms] = useState(false);
+  /** Клиент, выбранный на вкладке «Существующий» для оформления заказа */
+  const [termsClient, setTermsClient] = useState(null);
 
   const [legacyPaymentType, setLegacyPaymentType] = useState('MONTHLY');
   const [legacyOrderPayments, setLegacyOrderPayments] = useState([defaultOrderPaymentRow()]);
@@ -243,9 +318,14 @@ const ClientSelector = ({
       setMode(MODE.SEARCH);
       setFormData(emptyClientForm());
       setFormErrors({});
+      setTermsClient(null);
       initLegacyPaymentState(legacyImportBookingSummary?.());
+      const summary = legacyImportBookingSummary?.();
+      const camera =
+        legacyImportStorageType === 'CAMERA' || summary?.storageType === 'CAMERA';
+      setOrderTerms(initOrderTerms(summary, camera));
     }
-  }, [isOpen, initLegacyPaymentState, legacyImportBookingSummary]);
+  }, [isOpen, initLegacyPaymentState, legacyImportBookingSummary, legacyImportStorageType]);
 
   const bookingSummary = legacyImportBookingSummary?.() ?? null;
   const isCameraLegacy =
@@ -254,6 +334,167 @@ const ClientSelector = ({
     legacyImportStorageType === 'CLOUD' || bookingSummary?.storageType === 'CLOUD';
   const isMonthlyLegacy = !isCameraLegacy && legacyPaymentType === 'MONTHLY';
   const legacyImportReady = Boolean(legacyImportBuildOrderPayload?.());
+  /** Бокс на странице выбран — можно оформить заказ вместе с клиентом */
+  const canCreateOrderWithTerms = Boolean(bookingSummary && legacyImportReady && orderTerms);
+
+  /** Краткая сводка выбранной брони для блока условий */
+  const termsBookingInfo = bookingSummary
+    ? {
+        warehouseName: bookingSummary.warehouseName,
+        warehouseAddress: bookingSummary.warehouseAddress,
+        storageLabel: bookingSummary.storageLabel,
+        volume: bookingSummary.volume,
+        startDateLabel: formatCalendarDate(bookingSummary.startDate),
+      }
+    : null;
+
+  /**
+   * Срок изменён без ручной правки стоимости — тянем актуальную автоцену со страницы
+   * (авторасчёт бокса не меняется, просто пересчитывается на новый срок).
+   */
+  useEffect(() => {
+    if (!isOpen || !canCreateOrderWithTerms || !onRequestAutoPrice) return;
+    if (orderTerms?.totalTouched) return;
+    const term = Math.trunc(Number(orderTerms?.term));
+    if (!Number.isFinite(term) || term < 1) return;
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setIsAutoPriceLoading(true);
+      try {
+        const price = await onRequestAutoPrice(term);
+        if (cancelled || price == null || !Number.isFinite(Number(price))) return;
+        setOrderTerms((prev) => {
+          if (!prev || prev.totalTouched) return prev;
+          return resplitOrderTerms(
+            { ...prev, totalInput: String(Math.round(Number(price))) },
+            isCameraLegacy
+          );
+        });
+      } catch (error) {
+        console.error('Не удалось пересчитать стоимость для нового срока:', error);
+      } finally {
+        if (!cancelled) setIsAutoPriceLoading(false);
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    isOpen,
+    canCreateOrderWithTerms,
+    onRequestAutoPrice,
+    orderTerms?.term,
+    orderTerms?.totalTouched,
+    isCameraLegacy,
+  ]);
+
+  /** Точечные изменения полей блока условий с пересчётом графика по правилам ТЗ. */
+  const handleTermsChange = (patch) => {
+    setOrderTerms((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+
+      if (patch.firstMonth !== undefined || patch.firstYear !== undefined) {
+        return {
+          ...next,
+          rows: rebaseSchedulePeriods(next.rows, next.firstMonth, next.firstYear),
+        };
+      }
+
+      // Смена срока или общей стоимости — график пересчитывается равными долями
+      if (patch.term !== undefined || patch.totalInput !== undefined) {
+        return resplitOrderTerms(next, isCameraLegacy);
+      }
+
+      return next;
+    });
+  };
+
+  /** Ручная сумма конкретного месяца: общая стоимость становится суммой графика. */
+  const handleTermsRowAmountChange = (index, amount) => {
+    setOrderTerms((prev) => {
+      if (!prev) return prev;
+      const rows = prev.rows.map((row, i) => (i === index ? { ...row, amount } : row));
+      return { ...prev, rows, totalInput: String(sumRows(rows)), totalTouched: true };
+    });
+  };
+
+  /** Тело запроса для POST /orders/manual-terms */
+  const buildManualTermsPayload = (client) => {
+    const base = legacyImportBuildOrderPayload?.();
+    if (!base || !orderTerms) return null;
+
+    const term = Math.trunc(Number(orderTerms.term));
+    const rows = toApiScheduleRows(orderTerms.rows);
+    const payload = {
+      ...client,
+      start_date: base.start_date,
+      order_items: base.order_items,
+      order_payments: rows,
+      total_price: sumRows(orderTerms.rows),
+    };
+
+    if (isCameraLegacy) {
+      payload.warehouse_id = base.warehouse_id;
+      payload.storage_days = term;
+    } else {
+      payload.storage_id = base.storage_id;
+      payload.months = term;
+      payload.payment_day = orderTerms.paymentDay;
+      if (base.tariff_type) payload.tariff_type = base.tariff_type;
+    }
+
+    return payload;
+  };
+
+  /** Создание заказа с ручными условиями (новый клиент или существующий). */
+  const submitManualTermsOrder = async (client) => {
+    const termsError = validateOrderTerms({
+      rows: orderTerms?.rows ?? [],
+      term: orderTerms?.term,
+      isCamera: isCameraLegacy,
+    });
+    if (termsError) {
+      showErrorToast(termsError);
+      return null;
+    }
+
+    const payload = buildManualTermsPayload(client);
+    if (!payload) {
+      showErrorToast('Выберите склад, бокс и срок на странице бронирования.');
+      return null;
+    }
+
+    setIsSubmittingTerms(true);
+    try {
+      const res = await warehouseApi.createManualTermsOrder(payload);
+      return res?.order ?? null;
+    } catch (error) {
+      console.error('Ошибка при оформлении заказа с ручными условиями:', error);
+      const msg =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.response?.data?.details?.[0]?.message ||
+        'Не удалось оформить заказ';
+      showErrorToast(typeof msg === 'string' ? msg : 'Не удалось оформить заказ');
+      return null;
+    } finally {
+      setIsSubmittingTerms(false);
+    }
+  };
+
+  const handleCreateOrderForExistingClient = async () => {
+    if (!termsClient) return;
+    const order = await submitManualTermsOrder({ user_id: termsClient.id });
+    if (!order) return;
+    onUserSelect(order.user || termsClient);
+    showSuccessToast(`Заказ №${order.id} оформлен для клиента.`);
+    onManualTermsSuccess?.(order);
+    onClose();
+  };
 
   /** Якорь для генерации графика: дата из модалки или из сводки брони на странице */
   const getLegacyScheduleAnchorYmd = () => {
@@ -376,16 +617,30 @@ const ClientSelector = ({
       return;
     }
 
+    const clientPayload = {
+      name: formData.name.trim(),
+      email: formData.email.trim() || undefined,
+      phone: normalizePhoneForSubmit(formData.phone),
+      iin: formData.iin.trim(),
+      address: formData.address.trim(),
+      bday: formData.bday.trim(),
+    };
+
+    // Бокс уже выбран на странице: создаём клиента и сразу оформляем на него заказ
+    // с условиями из блока «Условия заказа / оплаты» (без ЭДО, оплата — по графику в ЛК).
+    if (canCreateOrderWithTerms) {
+      const order = await submitManualTermsOrder({ client: clientPayload });
+      if (!order) return;
+      onUserSelect(order.user);
+      showSuccessToast(`Клиент создан, заказ №${order.id} оформлен на выбранный бокс.`);
+      onManualTermsSuccess?.(order);
+      onClose();
+      return;
+    }
+
     setIsCreating(true);
     try {
-      const payload = {
-        name: formData.name.trim(),
-        email: formData.email.trim() || undefined,
-        phone: normalizePhoneForSubmit(formData.phone),
-        iin: formData.iin.trim(),
-        address: formData.address.trim(),
-        bday: formData.bday.trim(),
-      };
+      const payload = clientPayload;
       const newUser = await usersApi.createUserByManager(payload);
 
       showSuccessToast('Пользователь успешно создан. Клиент сможет войти через Google OAuth.');
@@ -546,7 +801,9 @@ const ClientSelector = ({
       ? 'Выбор клиента'
       : mode === MODE.CREATE
         ? 'Создание нового клиента'
-        : 'Офлайн-клиент (импорт)';
+        : mode === MODE.TERMS
+          ? 'Оформление заказа'
+          : 'Офлайн-клиент (импорт)';
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -554,7 +811,9 @@ const ClientSelector = ({
         className={`w-[96vw] rounded-3xl border-none p-0 bg-white shadow-xl overflow-hidden flex flex-col ${
           mode === MODE.LEGACY
             ? 'max-w-[min(1280px,96vw)] xl:max-w-[1400px] max-h-[min(940px,96vh)]'
-            : 'max-w-[420px] sm:max-w-3xl max-h-[85vh]'
+            : mode === MODE.TERMS
+              ? 'max-w-[min(900px,96vw)] max-h-[min(900px,92vh)]'
+              : 'max-w-[420px] sm:max-w-3xl max-h-[90vh]'
         }`}
       >
         <DialogHeader className="px-6 pt-6 pb-4 flex-shrink-0">
@@ -637,15 +896,18 @@ const ClientSelector = ({
               {!isSearching && searchResults.length > 0 && (
                 <div className="space-y-2 max-h-[400px] overflow-y-auto">
                   {searchResults.map((user) => (
-                    <button
+                    <div
                       key={user.id}
-                      type="button"
-                      onClick={() => handleSelectUser(user)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all ${
+                      className={`rounded-2xl border transition-all ${
                         selectedUser?.id === user.id
                           ? 'border-[#31876D] bg-[#31876D]/10 shadow-sm'
                           : 'border-gray-200 hover:border-[#31876D]/40 hover:bg-gray-50'
                       }`}
+                    >
+                    <button
+                      type="button"
+                      onClick={() => handleSelectUser(user)}
+                      className="w-full text-left p-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
@@ -697,6 +959,22 @@ const ClientSelector = ({
                         )}
                       </div>
                     </button>
+                    {canCreateOrderWithTerms && (
+                      <div className="px-4 pb-4">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full h-10 rounded-2xl border-[#31876D] text-[#31876D] hover:bg-[#31876D] hover:text-white"
+                          onClick={() => {
+                            setTermsClient(user);
+                            setMode(MODE.TERMS);
+                          }}
+                        >
+                          Оформить заказ на выбранный бокс
+                        </Button>
+                      </div>
+                    )}
+                    </div>
                   ))}
                 </div>
               )}
@@ -706,6 +984,39 @@ const ClientSelector = ({
                   <p className="text-sm">Начните вводить имя, email или телефон для поиска</p>
                 </div>
               )}
+            </div>
+          )}
+
+          {mode === MODE.TERMS && orderTerms && (
+            <div className="space-y-5">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode(MODE.SEARCH);
+                    setTermsClient(null);
+                  }}
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-gray-200 hover:bg-gray-50 transition-colors"
+                >
+                  <ArrowLeft className="h-5 w-5 text-gray-600" />
+                </button>
+                <div>
+                  <p className="text-sm text-gray-500">Клиент</p>
+                  <p className="font-semibold text-[#202422]">
+                    {termsClient?.name || 'Без имени'}
+                    {termsClient?.phone ? ` · ${termsClient.phone}` : ''}
+                  </p>
+                </div>
+              </div>
+
+              <OrderTermsBlock
+                value={orderTerms}
+                onChange={handleTermsChange}
+                onRowAmountChange={handleTermsRowAmountChange}
+                isCamera={isCameraLegacy}
+                isPriceLoading={isAutoPriceLoading}
+                booking={termsBookingInfo}
+              />
             </div>
           )}
 
@@ -833,6 +1144,17 @@ const ClientSelector = ({
                   required={mode !== MODE.LEGACY}
                 />
               </div>
+
+              {mode === MODE.CREATE && canCreateOrderWithTerms && (
+                <OrderTermsBlock
+                  value={orderTerms}
+                  onChange={handleTermsChange}
+                  onRowAmountChange={handleTermsRowAmountChange}
+                  isCamera={isCameraLegacy}
+                  isPriceLoading={isAutoPriceLoading}
+                  booking={termsBookingInfo}
+                />
+              )}
 
               {mode === MODE.CREATE && (
                 <div className="bg-[#31876D]/10 border border-[#31876D]/20 rounded-2xl p-4">
@@ -1162,28 +1484,66 @@ const ClientSelector = ({
           )}
 
           {mode === MODE.CREATE && (
+            <div className="space-y-2">
+              {canCreateOrderWithTerms && (
+                <p className="text-xs text-gray-500 text-center">
+                  Клиент будет создан вместе с заказом на выбранный бокс по указанным условиям оплаты.
+                </p>
+              )}
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setMode(MODE.SEARCH)}
+                  className="flex-1 h-12 rounded-3xl border-gray-200 text-[#202422] hover:bg-gray-100"
+                >
+                  Отмена
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleCreateUser}
+                  disabled={isCreating || isSubmittingTerms}
+                  className="flex-1 h-12 rounded-3xl bg-[#31876D] hover:bg-[#276b57] text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isCreating || isSubmittingTerms ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin" />
+                      <span>Создание...</span>
+                    </div>
+                  ) : (
+                    'Создать клиента'
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {mode === MODE.TERMS && (
             <div className="flex gap-3">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setMode(MODE.SEARCH)}
+                onClick={() => {
+                  setMode(MODE.SEARCH);
+                  setTermsClient(null);
+                }}
                 className="flex-1 h-12 rounded-3xl border-gray-200 text-[#202422] hover:bg-gray-100"
               >
-                Отмена
+                Назад
               </Button>
               <Button
                 type="button"
-                onClick={handleCreateUser}
-                disabled={isCreating}
+                onClick={handleCreateOrderForExistingClient}
+                disabled={isSubmittingTerms}
                 className="flex-1 h-12 rounded-3xl bg-[#31876D] hover:bg-[#276b57] text-white font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isCreating ? (
+                {isSubmittingTerms ? (
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin" />
-                    <span>Создание...</span>
+                    <span>Оформление...</span>
                   </div>
                 ) : (
-                  'Создать клиента'
+                  'Создать заказ'
                 )}
               </Button>
             </div>
