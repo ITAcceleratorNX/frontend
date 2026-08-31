@@ -88,6 +88,12 @@ export const usersApi = {
     }
   },
 
+  /**
+   * Сколько совпадений максимум вернёт `/users/search`.
+   * Дублирует SEARCH_RESULT_LIMIT из backend UserService — если меняете там, меняйте здесь.
+   */
+  SEARCH_RESULT_LIMIT: 25,
+
   searchUsers: async (query, params = {}) => {
     try {
       const { archiveStatus = 'active', assignment = 'all', managerId } = params;

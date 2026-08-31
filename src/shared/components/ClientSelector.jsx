@@ -870,7 +870,7 @@ const ClientSelector = ({
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[#6B6B6B] h-5 w-5" />
                 <Input
                   type="text"
-                  placeholder="Поиск по имени, email или телефону..."
+                  placeholder="Имя, телефон, email, ИИН или № клиента..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-12 h-12 rounded-2xl border-gray-200 text-[#202422] placeholder:text-gray-400 focus:ring-2 focus:ring-[#31876D]/30 focus:border-[#31876D]/50"
@@ -890,7 +890,17 @@ const ClientSelector = ({
                   </div>
                   <p className="text-base font-medium text-[#202422] mb-1">Пользователи не найдены</p>
                   <p className="text-sm text-gray-500">Попробуйте другой запрос или создайте нового пользователя</p>
+                  <p className="mt-2 text-xs text-gray-400">
+                    Телефон можно вводить в любом формате, ИИН и № клиента — целиком
+                  </p>
                 </div>
+              )}
+
+              {!isSearching && searchResults.length >= usersApi.SEARCH_RESULT_LIMIT && (
+                <p className="text-xs text-gray-500">
+                  Показаны первые {usersApi.SEARCH_RESULT_LIMIT} совпадений — уточните запрос,
+                  если нужного клиента нет в списке
+                </p>
               )}
 
               {!isSearching && searchResults.length > 0 && (
@@ -924,8 +934,13 @@ const ClientSelector = ({
                               />
                             </div>
                             <span className="font-semibold text-[#202422] text-base">
-                              {user.name || 'Без имени'}
+                              {user.name || user.company_name || 'Без имени'}
                             </span>
+                            {user.public_id && (
+                              <span className="text-xs text-gray-500 whitespace-nowrap">
+                                № {user.public_id}
+                              </span>
+                            )}
                           </div>
                           <div className="space-y-1.5 text-sm text-gray-600 ml-12">
                             {user.email && (
@@ -981,7 +996,9 @@ const ClientSelector = ({
 
               {!searchQuery && (
                 <div className="text-center py-8 text-gray-500">
-                  <p className="text-sm">Начните вводить имя, email или телефон для поиска</p>
+                  <p className="text-sm">
+                    Начните вводить имя, телефон, email, ИИН или номер клиента
+                  </p>
                 </div>
               )}
             </div>
