@@ -31,6 +31,10 @@ import {
 } from '../../../shared/lib/warehouse/calculateWarehouseAreaStats';
 import { filterVisibleWarehouses } from '../../../shared/lib/warehouseLayoutUtils';
 import CloudTariffs from '@/pages/home/components/order/CloudTariffs.jsx';
+import {
+  CLOUD_TIER_PRICE_TYPES,
+  getCloudMonthlyPrice,
+} from '@/shared/config/cloudPricing.js';
 import sumkaImg from '../../../assets/cloud-tariffs/sumka.png';
 import motorcycleImg from '../../../assets/cloud-tariffs/motorcycle.png';
 import bicycleImg from '../../../assets/cloud-tariffs/bicycle.png';
@@ -116,7 +120,8 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
   const [currentTariffIndex, setCurrentTariffIndex] = useState(0);
   const [tariffsPerView, setTariffsPerView] = useState(3);
   const [tariffPrices, setTariffPrices] = useState({});
-  const [cloudCustomPrices, setCloudCustomPrices] = useState({ low: null, high: null });
+  // Цены за 1 м³ по объёмным диапазонам (CLOUD_M3_TIER_1/2/3) — расчёт «Свои габариты»
+  const [cloudTierPrices, setCloudTierPrices] = useState({});
   const [includeMoving, setIncludeMoving] = useState(false);
   const [includePacking, setIncludePacking] = useState(false);
   const [movingAddressFrom, setMovingAddressFrom] = useState('');
@@ -424,21 +429,21 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
           'CLOUD_TARIFF_SUNUK', 'CLOUD_TARIFF_FURNITURE', 'CLOUD_TARIFF_SKLAD', 'CLOUD_TARIFF_GARAZH'
         ];
         const pricesMap = {};
-        let cloudM3Price = null;
+        const tierPricesMap = {};
         pricesData.forEach((price) => {
           if (tariffTypes.includes(price.type)) {
             pricesMap[price.type] = parseFloat(price.price);
           }
-          if (price.type === 'CLOUD_M3') {
-            cloudM3Price = parseFloat(price.price);
+          if (CLOUD_TIER_PRICE_TYPES.includes(price.type)) {
+            tierPricesMap[price.type] = parseFloat(price.price);
           }
         });
         setTariffPrices(pricesMap);
-        setCloudCustomPrices({ low: cloudM3Price, high: cloudM3Price });
+        setCloudTierPrices(tierPricesMap);
       } catch (error) {
         console.error('Ошибка при загрузке цен тарифов облачного хранения:', error);
         setTariffPrices({});
-        setCloudCustomPrices({ low: null, high: null });
+        setCloudTierPrices({});
       }
     };
     loadTariffPrices();
@@ -497,8 +502,8 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
         setCloudPriceError("Укажите габариты вещей, чтобы рассчитать объём хранения.");
         return;
       }
-      const pricePerM3 = cloudCustomPrices.low ?? cloudCustomPrices.high ?? 9500;
-      const monthlyPrice = Math.round(pricePerM3 * cloudVolume);
+      // Цена за м³ зависит от объёма: 1 м³ — 8 000 ₸, 2 м³ — 6 000 ₸, от 3 м³ — 5 000 ₸
+      const monthlyPrice = getCloudMonthlyPrice(cloudVolume, cloudTierPrices);
       const totalPrice = Math.round(monthlyPrice * cloudMonthsNumber);
       setCloudPricePreview({
         total: totalPrice,
@@ -510,7 +515,7 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
       setCloudPricePreview(null);
       setCloudPriceError(null);
     }
-  }, [isCloud, warehouse, cloudMonthsNumber, cloudVolume, selectedTariff, cloudCustomPrices]);
+  }, [isCloud, warehouse, cloudMonthsNumber, cloudVolume, selectedTariff, cloudTierPrices]);
 
   // Расчет стоимости услуг (перевозка, упаковка)
   const serviceSummary = useMemo(() => {

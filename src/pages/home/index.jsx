@@ -73,10 +73,17 @@ import MovingSection from "../../../src/pages/home/components/order/MovingSectio
 import PackingServicesSection from "../../../src/pages/home/components/order/PackingServicesSection.jsx";
 import IndividualStorageSummary from "../../../src/pages/home/components/order/IndividualStorageSummary.jsx";
 import CloudTariffs from "../../../src/pages/home/components/order/CloudTariffs.jsx";
+import CloudStorageExamples from "../../../src/pages/home/components/order/CloudStorageExamples.jsx";
+import CloudPriceTiers from "../../../src/pages/home/components/order/CloudPriceTiers.jsx";
 import CloudDimensions from "../../../src/pages/home/components/order/CloudDimensions.jsx";
 import CloudStorageSummary from "../../../src/pages/home/components/order/CloudStorageSummary.jsx";
 import StorageLockersSection from "../../../src/pages/home/components/storage-lockers/StorageLockersSection.jsx";
 import { computeLockerEndDateISO } from "../../../src/pages/home/components/storage-lockers/useLockerPricing.js";
+import { CLOUD_TARIFF_BOOKING_ENABLED } from "@/shared/config/cloudBooking.js";
+import {
+  CLOUD_TIER_PRICE_TYPES,
+  getCloudMonthlyPrice,
+} from "@/shared/config/cloudPricing.js";
 
 const CLOUD_TARIFF_TYPE_MAP = {
   sumka: 'CLOUD_TARIFF_SUMKA',
@@ -292,8 +299,8 @@ const HomePage = memo(({
   const [selectedTariff, setSelectedTariff] = useState(null);
   // Состояние для цен тарифов облачного хранения из API
   const [tariffPrices, setTariffPrices] = useState({});
-  // Состояние для цен кастомного тарифа (CLOUD_M3 — одна цена за м³)
-  const [cloudCustomPrices, setCloudCustomPrices] = useState({ low: null, high: null });
+  // Цены за 1 м³ по объёмным диапазонам (CLOUD_M3_TIER_1/2/3) — основной калькулятор
+  const [cloudTierPrices, setCloudTierPrices] = useState({});
   // Состояние для промокода (индивидуальное хранение)
   const [promoCode, setPromoCode] = useState("");
   const [promoCodeInput, setPromoCodeInput] = useState("");
@@ -528,7 +535,7 @@ const HomePage = memo(({
 
   const cloudVolume = useMemo(() => {
     // Если выбран тариф (не "Свои габариты"), используем объем из тарифа
-    if (selectedTariff && !selectedTariff.isCustom) {
+    if (CLOUD_TARIFF_BOOKING_ENABLED && selectedTariff && !selectedTariff.isCustom) {
       const tariffVolume = selectedTariff.baseVolume ?? selectedTariff.maxVolume ?? cloudVolumeDirect;
       return Number.isFinite(tariffVolume) && tariffVolume > 0 ? tariffVolume : 0;
     }
@@ -1838,8 +1845,9 @@ const HomePage = memo(({
     if (activeStorageTab !== "CLOUD") {
       return;
     }
-    // Устанавливаем "Свои габариты" по умолчанию при переключении на облачное хранение
-    if (!selectedTariff) {
+    // Устанавливаем "Свои габариты" по умолчанию при переключении на облачное хранение.
+    // Пока тарифное оформление отключено — это единственный режим калькулятора.
+    if (!selectedTariff || (!CLOUD_TARIFF_BOOKING_ENABLED && !selectedTariff.isCustom)) {
       setSelectedTariff(customTariff);
       setCloudDimensions({ width: 1, height: 1, length: 1 });
     }
@@ -1861,8 +1869,8 @@ const HomePage = memo(({
       return;
     }
 
-    // Если выбран тариф (не "Свои габариты"), требуется selectedTariff
-    if (selectedTariff && !selectedTariff.isCustom) {
+    // Тарифное оформление (фиксированная цена карточки) — только если оно включено
+    if (CLOUD_TARIFF_BOOKING_ENABLED && selectedTariff && !selectedTariff.isCustom) {
 
       // Для тарифов с basePrice используем basePrice, для остальных - pricePerM3 из API
       // Оба значения уже содержат финальную статичную цену тарифа
@@ -1875,12 +1883,10 @@ const HomePage = memo(({
         isFallback: false,
       });
 
-    } else if (selectedTariff?.isCustom) {
+    } else if (selectedTariff) {
 
-      // Одна цена за м³ (CLOUD_M3)
-      const pricePerM3 = cloudCustomPrices.low ?? cloudCustomPrices.high ?? 9500;
-      
-      const monthlyPrice = Math.round(pricePerM3 * cloudVolume);
+      // Цена за м³ зависит от объёма: 1 м³ — 8 000 ₸, 2 м³ — 6 000 ₸, от 3 м³ — 5 000 ₸
+      const monthlyPrice = getCloudMonthlyPrice(cloudVolume, cloudTierPrices);
       const totalPrice = Math.round(monthlyPrice * cloudMonthsNumber);
 
       setCloudPricePreview({
@@ -1893,7 +1899,7 @@ const HomePage = memo(({
       // Если тариф не выбран, не показываем цену
       setCloudPricePreview(null);
     }
-  }, [activeStorageTab, cloudMonthsNumber, selectedTariff, cloudVolume, cloudCustomPrices]);
+  }, [activeStorageTab, cloudMonthsNumber, selectedTariff, cloudVolume, cloudTierPrices]);
 
   // Загрузка складов с API
   useEffect(() => {
@@ -1946,24 +1952,24 @@ const HomePage = memo(({
         ];
         
         const pricesMap = {};
-        let cloudM3Price = null;
-        
+        const tierPricesMap = {};
+
         pricesData.forEach(price => {
           if (tariffTypes.includes(price.type)) {
             pricesMap[price.type] = parseFloat(price.price);
           }
-          if (price.type === 'CLOUD_M3') {
-            cloudM3Price = parseFloat(price.price);
+          if (CLOUD_TIER_PRICE_TYPES.includes(price.type)) {
+            tierPricesMap[price.type] = parseFloat(price.price);
           }
         });
-        
+
         setTariffPrices(pricesMap);
-        setCloudCustomPrices({ low: cloudM3Price, high: cloudM3Price });
+        setCloudTierPrices(tierPricesMap);
       } catch (error) {
         console.error('Ошибка при загрузке цен тарифов облачного хранения:', error);
-        // Используем дефолтные значения при ошибке
+        // Используем дефолтные значения при ошибке (см. shared/config/cloudPricing.js)
         setTariffPrices({});
-        setCloudCustomPrices({ low: null, high: null });
+        setCloudTierPrices({});
       }
     };
 
@@ -3003,31 +3009,54 @@ const HomePage = memo(({
             </TabsContent>
 
             <TabsContent value="CLOUD" className="mt-8">
-              {/* Секция Тарифы */}
-              <CloudTariffs
-                  customTariff={customTariff}
-                  regularTariffs={regularTariffs}
-                  selectedTariff={selectedTariff}
-                  setSelectedTariff={setSelectedTariff}
-                  tariffsPerView={tariffsPerView}
-                  currentTariffIndex={currentTariffIndex}
-                  maxTariffIndex={maxTariffIndex}
-                  handleTariffPrev={handleTariffPrev}
-                  handleTariffNext={handleTariffNext}
-                  setCloudDimensions={setCloudDimensions}
-                  setCloudVolumeDirect={setCloudVolumeDirect}
-              />
+              {CLOUD_TARIFF_BOOKING_ENABLED ? (
+                /* Секция Тарифы — оформление по тарифным карточкам */
+                <CloudTariffs
+                    customTariff={customTariff}
+                    regularTariffs={regularTariffs}
+                    selectedTariff={selectedTariff}
+                    setSelectedTariff={setSelectedTariff}
+                    tariffsPerView={tariffsPerView}
+                    currentTariffIndex={currentTariffIndex}
+                    maxTariffIndex={maxTariffIndex}
+                    handleTariffPrev={handleTariffPrev}
+                    handleTariffNext={handleTariffNext}
+                    setCloudDimensions={setCloudDimensions}
+                    setCloudVolumeDirect={setCloudVolumeDirect}
+                />
+              ) : (
+                /* Тарифное оформление временно отключено: карточки — только примеры */
+                <CloudStorageExamples tariffs={regularTariffs} />
+              )}
+
+              {!CLOUD_TARIFF_BOOKING_ENABLED && (
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold text-[#202422] md:text-3xl">
+                    Укажите габариты ваших вещей
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm text-[#6B6B6B] sm:text-base">
+                    Введите размеры вещей — система автоматически рассчитает объём и стоимость
+                    хранения.
+                  </p>
+                </div>
+              )}
+
+              {!CLOUD_TARIFF_BOOKING_ENABLED && (
+                <CloudPriceTiers tierPrices={cloudTierPrices} currentVolume={cloudVolume} />
+              )}
 
               <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 items-stretch">
                 {/* Левая колонка - Габариты, Итог, Кнопка бронирования */}
                 <div className="flex flex-col order-1 lg:order-1">
-                  <h2 className="text-2xl font-bold text-[#202422] mb-6">
-                    {selectedTariff?.isCustom
-                      ? 'Укажите габариты вещей'
-                      : selectedTariff
-                        ? 'Информация о тарифе'
-                        : 'Выберите тариф или укажите габариты'}
-                  </h2>
+                  {CLOUD_TARIFF_BOOKING_ENABLED && (
+                    <h2 className="text-2xl font-bold text-[#202422] mb-6">
+                      {selectedTariff?.isCustom
+                        ? 'Укажите габариты вещей'
+                        : selectedTariff
+                          ? 'Информация о тарифе'
+                          : 'Выберите тариф или укажите габариты'}
+                    </h2>
+                  )}
 
                   {/* Поля габаритов */}
                   <CloudDimensions
@@ -3101,7 +3130,12 @@ const HomePage = memo(({
                 </div>
 
                 {/* Правая колонка - Дата, Срок аренды, Доп. услуги, Кнопка обратного звонка */}
-                <div className="flex flex-col order-2 lg:order-2 lg:pt-14">
+                {/* pt-14 компенсирует заголовок левой колонки — он есть только в тарифном режиме */}
+                <div
+                  className={`flex flex-col order-2 lg:order-2 ${
+                    CLOUD_TARIFF_BOOKING_ENABLED ? "lg:pt-14" : ""
+                  }`}
+                >
                   {/* Дата начала бронирования */}
                   <div className="mb-3">
                     <DateField

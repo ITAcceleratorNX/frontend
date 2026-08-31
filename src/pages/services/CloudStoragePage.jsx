@@ -112,8 +112,8 @@ export default function CloudStoragePage() {
       <ServiceHero
         badge="Облачное хранение"
         title="Облачное хранение вещей без аренды бокса"
-        description="Храним вещи от 9 500 ₸/м³ в месяц и возвращаем по запросу. Мебель, сезонные вещи, товары, архивы."
-        ctaLabel="Выбрать тариф"
+        description="Храним вещи от 5 000 ₸/м³ в месяц и возвращаем по запросу. Мебель, сезонные вещи, товары, архивы."
+        ctaLabel="Рассчитать стоимость"
         onCtaClick={scrollToBooking}
         videoSrc="/videos/oblachnoe-hranenie.mp4"
         videoPoster="/videos/oblachnoe-hranenie-poster.jpg"
