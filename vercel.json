@@ -2,9 +2,82 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index-2.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/moving.html",
+      "destination": "/hranenie-pri-pereezde",
+      "permanent": true
+    },
+    {
+      "source": "/moving",
+      "destination": "/hranenie-pri-pereezde",
+      "permanent": true
+    },
+    {
+      "source": "/kk/moving",
+      "destination": "/kk",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy2",
+      "destination": "/privacy-policy",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/personal-account/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/restore-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/chat",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/manager/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/user/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/thank-you",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/lp/:path*",
       "destination": "/index.html"
     }
   ]

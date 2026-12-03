@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useMemo, memo, useEffect } from "react";
 import { Search } from "lucide-react";
-import { getLayoutBoxNames } from "@/shared/lib/warehouseLayoutUtils";
+import { getLayoutBoxNames, isAllowedBoxAreaM2 } from "@/shared/lib/warehouseLayoutUtils";
+
 import { MEGA_TOWER_CEILING_M } from "@/shared/components/MegaTowerVolumeLegend.jsx";
 
 /** ±доля от запроса, не меньше RANGE_MIN_DELTA м² */
@@ -47,7 +48,11 @@ function BoxCalculator({
   const individualBoxes = useMemo(() => {
     return (storageBoxes || [])
       .filter((s) => s.storage_type === "INDIVIDUAL")
-      .filter((s) => layoutBoxNames.has((s.name || "").toLowerCase()));
+      .filter((s) => layoutBoxNames.has((s.name || "").toLowerCase()))
+      .filter((s) => {
+        const area = parseFloat(s.available_volume ?? s.total_volume ?? s.area);
+        return isAllowedBoxAreaM2(area);
+      });
   }, [storageBoxes, layoutBoxNames]);
 
   const isMegaWarehouse = useMemo(

@@ -18,6 +18,16 @@ export const isMegaTowerWarehouse = (warehouseOrName) => {
   return name.includes('mega') || name.includes('кекилбай');
 };
 
+/** Допустимые площади боксов по брифу Extra Space (м²). */
+export const ALLOWED_BOX_AREAS_M2 = Object.freeze([3, 6, 7]);
+
+export const isAllowedBoxAreaM2 = (area) => {
+  const value = Math.round(Number(area) * 100) / 100;
+  if (!Number.isFinite(value) || value <= 0) return false;
+  return ALLOWED_BOX_AREAS_M2.some((allowed) => Math.abs(allowed - value) < 0.05);
+};
+
+
 export const filterVisibleWarehouses = (warehouses) => {
   if (!Array.isArray(warehouses)) {
     return [];
