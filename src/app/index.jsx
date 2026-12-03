@@ -14,6 +14,7 @@ import ScrollToTop from "../components/ScrollToTop.jsx";
 import CabinetThemeSync from '../shared/components/CabinetThemeSync.jsx';
 import TrailingSlashRedirect from "../shared/seo/TrailingSlashRedirect.jsx";
 import FloatingWhatsAppButton from "../shared/components/FloatingWhatsAppButton.jsx";
+import CookieConsentBanner from "../shared/components/CookieConsentBanner.jsx";
 import { useSSENotifications } from '../shared/lib/hooks/useSSENotifications';
 import { usePushNotifications } from '../shared/lib/hooks/usePushNotifications';
 import {
@@ -156,6 +157,7 @@ const App = memo(() => {
               <SSEProvider />
               <Routing />
               <FloatingWhatsAppButton />
+              <CookieConsentBanner />
               <NotificationContainer />
             </div>
           </TrailingSlashRedirect>

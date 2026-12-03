@@ -9,21 +9,9 @@ import extraspaceLogo from '@/assets/extraspace_logo.png';
 
 const BRANCHES = [
   {
-    id: 1,
-    name: 'ExtraSpace · Mega Tower Almaty',
-    address: 'ул. Абиша Кекилбайулы, 270, блок 4',
-    phone: '+7 778 391 1425',
-    workingHours: 'Круглосуточно',
-    type: 'INDIVIDUAL',
-    coordinates: [76.890647, 43.201397],
-    storage: [],
-    available: true,
-    image: extraspaceLogo,
-  },
-  {
-    id: 2,
-    name: 'ExtraSpace · Жилой комплекс «Комфорт Сити»',
-    address: 'проспект Серкебаева, 146/3',
+    id: 'serkebayev',
+    name: 'Extra Space · ЖК «Комфорт Сити»',
+    address: 'ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы',
     phone: '+7 778 391 1425',
     workingHours: 'Круглосуточно',
     type: 'INDIVIDUAL',

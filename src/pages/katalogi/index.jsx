@@ -5,31 +5,18 @@ import ServiceShell from '../services/components/ServiceShell.jsx';
 import PageSeo from '../../shared/seo/PageSeo.jsx';
 import { buildBreadcrumbJsonLd } from '../../shared/seo/pageMeta.js';
 
-const BRANCHES = [
-  {
-    name: 'Mega Tower Almaty',
-    address: 'Абиша Кекилбайулы, 270 блок 4, Алматы',
-    maps2gis: 'https://2gis.kz/almaty/search/Extra%20Space%20Mega%20Tower',
-    hours: 'Круглосуточно',
-  },
-  {
-    name: 'ЖК «Комфорт Сити»',
-    address: 'Алматы',
-    maps2gis: 'https://2gis.kz/almaty/search/Extra%20Space%20Комфорт%20Сити',
-    hours: 'Круглосуточно',
-  },
-];
+const BRANCH = {
+  name: 'ЖК «Комфорт Сити»',
+  address: 'ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы',
+  maps2gis: 'https://2gis.kz/almaty/firm/70000001109783334',
+  hours: 'Круглосуточно',
+};
 
 const DIRECTORIES = [
   {
     name: '2ГИС',
-    description: 'Филиалы Extra Space на карте Алматы — маршрут и контакты.',
-    href: 'https://2gis.kz/almaty/search/Extra%20Space',
-  },
-  {
-    name: 'Google Maps',
-    description: 'Поиск складов Extra Space в Google Картах.',
-    href: 'https://www.google.com/maps/search/Extra+Space+storage+Almaty',
+    description: 'Склад Extra Space на карте Алматы — маршрут и контакты.',
+    href: 'https://2gis.kz/almaty/firm/70000001109783334',
   },
   {
     name: 'Instagram',
@@ -48,7 +35,7 @@ export default function CatalogsPage() {
     <ServiceShell>
       <PageSeo
         title="Где найти Extra Space — каталоги и карты Алматы"
-        description="Филиалы Extra Space в 2ГИС и Google Maps, контакты складов в Алматы: Mega Tower и Комфорт Сити."
+        description="Склад Extra Space в ЖК «Комфорт Сити» в Алматы на картах и в справочниках."
         path="/katalogi"
         jsonLd={buildBreadcrumbJsonLd([
           { name: 'Главная', path: '/' },
@@ -66,45 +53,37 @@ export default function CatalogsPage() {
             Где нас найти
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
-            Склады Extra Space в Алматы на картах и в справочниках. Выберите филиал или откройте
-            карточку в 2ГИС.
+            Склад Extra Space в Алматы на картах и в справочниках. Откройте карточку в 2ГИС.
           </p>
         </div>
       </section>
 
       <section className="w-full bg-white py-10 sm:py-14">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-5 text-xl font-bold text-[#202422]">Филиалы</h2>
-          <ul className="mb-12 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {BRANCHES.map((branch) => (
-              <li
-                key={branch.name}
-                className="rounded-2xl border border-gray-200 bg-[#F7FAF9] p-5 sm:p-6"
-              >
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#31876D]/10 text-[#31876D]">
-                  <Building2 className="h-5 w-5" aria-hidden />
-                </div>
-                <h3 className="font-semibold text-[#202422]">{branch.name}</h3>
-                <p className="mt-2 flex items-start gap-1.5 text-sm text-[#5C625F]">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
-                  {branch.address}
-                </p>
-                <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#5C625F]">
-                  <Clock className="h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
-                  {branch.hours}
-                </p>
-                <a
-                  href={branch.maps2gis}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#31876D] hover:underline"
-                >
-                  Открыть в 2ГИС
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <h2 className="mb-5 text-xl font-bold text-[#202422]">Склад</h2>
+          <div className="mb-12 max-w-lg rounded-2xl border border-gray-200 bg-[#F7FAF9] p-5 sm:p-6">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#31876D]/10 text-[#31876D]">
+              <Building2 className="h-5 w-5" aria-hidden />
+            </div>
+            <h3 className="font-semibold text-[#202422]">{BRANCH.name}</h3>
+            <p className="mt-2 flex items-start gap-1.5 text-sm text-[#5C625F]">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
+              {BRANCH.address}
+            </p>
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#5C625F]">
+              <Clock className="h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
+              {BRANCH.hours}
+            </p>
+            <a
+              href={BRANCH.maps2gis}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#31876D] hover:underline"
+            >
+              Открыть в 2ГИС
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </div>
 
           <h2 className="mb-5 text-xl font-bold text-[#202422]">Каталоги и справочники</h2>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">

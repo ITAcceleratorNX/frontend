@@ -95,12 +95,6 @@ function KkServiceLayout({ pageKey }) {
             </div>
             <div className="mt-8 flex flex-wrap gap-2">
               <Link
-                to="/kk/moving"
-                className="rounded-full border border-gray-200 bg-[#F7FAF9] px-4 py-2 text-sm text-[#273655] transition-colors hover:border-[#31876D]/40 hover:text-[#31876D]"
-              >
-                Көшіру қызметі
-              </Link>
-              <Link
                 to="/blog"
                 className="rounded-full border border-gray-200 bg-[#F7FAF9] px-4 py-2 text-sm text-[#273655] transition-colors hover:border-[#31876D]/40 hover:text-[#31876D]"
               >

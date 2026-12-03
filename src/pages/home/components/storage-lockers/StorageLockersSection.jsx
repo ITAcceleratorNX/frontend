@@ -13,12 +13,14 @@ import {
   calculateCameraBulkPrice,
   createCameraStorageOrder,
 } from "@/shared/api/cameraStorageApi";
-import LeftCapacityGuide from "./LeftCapacityGuide";
 import RightLockerForm from "./RightLockerForm";
 import {
   computeLockerEndDateISO,
   isStartDateInPast,
 } from "./useLockerPricing";
+
+/** Бриф Extra Space: 4 000 ₸ в сутки за 1 м² */
+const CAMERA_PRICE_PER_M2_PER_DAY = 4000;
 
 /**
  * @param {{
@@ -105,17 +107,24 @@ export default function StorageLockersSection({
     return "";
   }, [days]);
 
-  /** Только цена с POST /prices/calculate-bulk (CAMERA); без клиентского «тарифа» */
+  const localFallbackPrice = useMemo(() => {
+    const area = Number(volumeM3);
+    const d = Number(days);
+    if (!Number.isFinite(area) || area <= 0 || !Number.isFinite(d) || d <= 0) return null;
+    return Math.round(area * d * CAMERA_PRICE_PER_M2_PER_DAY);
+  }, [volumeM3, days]);
+
+  /** Цена с API или локальный расчёт по брифу: м² × сутки × 4 000 */
   const totalPriceForSummary = useMemo(() => {
     if (isPriceLoading) return null;
     if (serverTotalPrice != null && Number.isFinite(Number(serverTotalPrice))) {
       return serverTotalPrice;
     }
-    return null;
-  }, [isPriceLoading, serverTotalPrice]);
+    return localFallbackPrice;
+  }, [isPriceLoading, serverTotalPrice, localFallbackPrice]);
 
   const priceLine = useMemo(() => {
-    return `${volumeM3} м³ × ${days} сут. × тариф ₸/м³/сут`;
+    return `${volumeM3} м² × ${days} сут. × 4 000 ₸/м²/сут`;
   }, [volumeM3, days]);
 
   const canSubmitBase =
@@ -128,9 +137,8 @@ export default function StorageLockersSection({
 
   const canSubmit =
     canSubmitBase &&
-    serverTotalPrice != null &&
-    Number(serverTotalPrice) > 0 &&
-    !priceError;
+    totalPriceForSummary != null &&
+    Number(totalPriceForSummary) > 0;
 
   useEffect(() => {
     if (!isActive || typeof window === "undefined") return;
@@ -401,8 +409,7 @@ export default function StorageLockersSection({
   }, [onCallbackClick]);
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
-      <LeftCapacityGuide volumeM3={volumeM3} />
+    <div className="mx-auto w-full max-w-xl">
       <RightLockerForm
         locations={warehouses.map((w) => ({
           id: w.id,

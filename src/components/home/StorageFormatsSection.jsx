@@ -21,7 +21,7 @@ const STORAGE_FORMATS = [
     points: ["Хранение на складе", "Оплата за объём вещей", "Получение по запросу"],
     to: "/cloud-storage",
     imagePng: "/images/formats/02.jpg",
-    imageAlt: "Облачное хранение — забор и возврат вещей",
+    imageAlt: "Облачное хранение — оплата за объём вещей",
     loading: "lazy",
     badge: "Сервис",
   },

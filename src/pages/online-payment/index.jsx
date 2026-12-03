@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '../../widgets';
 import Footer from '../../widgets/Footer';
+import PageSeo from '../../shared/seo/PageSeo.jsx';
 
 const OnlinePaymentPage = () => {
   const [activeSection, setActiveSection] = useState('section1');
@@ -56,6 +57,11 @@ const OnlinePaymentPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSeo
+        title="Оплата и возврат · Extra Space"
+        description="Как оплатить хранение в Extra Space онлайн и как вернуть деньги. Реквизиты ТОО «Valar Group»."
+        path="/online-payment"
+      />
       <Header />
       
       {/* Title Section with Gradient Background */}

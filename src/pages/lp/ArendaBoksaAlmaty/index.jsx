@@ -1,8 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
   ShieldCheck,
-  Thermometer,
-  FileBadge,
   MapPin,
   Sparkles,
   ChevronRight,
@@ -25,7 +23,6 @@ import {
 import MiniFormSection from '../components/MiniFormSection.jsx';
 import Branches from '../components/Branches.jsx';
 import FAQAccordion from '../components/FAQAccordion.jsx';
-import VolumeCalculator from './VolumeCalculator.jsx';
 import LpVideo from '../components/LpVideo.jsx';
 
 // Самый лёгкий WebP из ассетов (≈850 KB) — критично для LCP.
@@ -36,10 +33,8 @@ const SERVICE_TYPE = 'individual';
 const CANONICAL = 'https://extraspace.kz/';
 
 const TRUST = [
-  { Icon: Thermometer, label: 'Климат-контроль', sub: 'Отопление зимой, без сырости' },
   { Icon: ShieldCheck, label: 'Охрана 24/7', sub: 'Видеонаблюдение и контроль доступа' },
-  { Icon: FileBadge, label: 'Страхование вещей', sub: 'Базовая страховка включена' },
-  { Icon: MapPin, label: 'В черте города', sub: '15 минут от центра Алматы' },
+  { Icon: MapPin, label: 'В черте города', sub: 'ЖК «Комфорт Сити», Серкебаева, 146' },
 ];
 
 const USE_CASES = [
@@ -71,47 +66,47 @@ const USE_CASES = [
 
 const BOXES = [
   {
-    size: '2 м²',
-    sizeKey: '2',
-    price: '12 000 ₸',
-    note: 'от 1 мес.',
-    fits: 'Чемоданы + коробки + сезонные вещи (1 комната)',
+    size: '3 м²',
+    sizeKey: '3-lower',
+    price: '24 000 ₸',
+    note: 'нижний ярус',
+    fits: '8 000 ₸ за м² в месяц',
   },
   {
-    size: '4 м²',
-    sizeKey: '4',
-    price: '24 000 ₸',
-    note: 'от 1 мес.',
-    fits: 'Содержимое 1-комнатной квартиры',
+    size: '3 м²',
+    sizeKey: '3-upper',
+    price: '18 000 ₸',
+    note: 'верхний ярус',
+    fits: '6 000 ₸ за м² в месяц',
   },
   {
     size: '6 м²',
-    sizeKey: '6',
-    price: '36 000 ₸',
-    note: 'от 1 мес.',
-    fits: '2-комнатная квартира',
+    sizeKey: '6-lower',
+    price: '48 000 ₸',
+    note: 'нижний ярус',
+    fits: '8 000 ₸ за м² в месяц',
     badge: 'Популярное',
   },
   {
-    size: '10 м²',
-    sizeKey: '10',
-    price: '60 000 ₸',
-    note: 'от 1 мес.',
-    fits: '3-комнатная квартира',
+    size: '6 м²',
+    sizeKey: '6-upper',
+    price: '36 000 ₸',
+    note: 'верхний ярус',
+    fits: '6 000 ₸ за м² в месяц',
   },
   {
-    size: '15 м²',
-    sizeKey: '15',
-    price: 'по запросу',
-    note: 'индивидуально',
-    fits: 'Большой переезд / товары для бизнеса',
+    size: '7 м²',
+    sizeKey: '7-lower',
+    price: '56 000 ₸',
+    note: 'нижний ярус',
+    fits: '8 000 ₸ за м² в месяц',
   },
   {
-    size: '25+ м²',
-    sizeKey: '25',
-    price: 'по запросу',
-    note: 'безнал · договор',
-    fits: 'Бизнес-склад · документы юр.лицу',
+    size: '7 м²',
+    sizeKey: '7-upper',
+    price: '42 000 ₸',
+    note: 'верхний ярус',
+    fits: '6 000 ₸ за м² в месяц',
   },
 ];
 
@@ -138,7 +133,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Застрахованы ли мои вещи?',
-    a: 'Да, базовая страховка включена в стоимость аренды. При желании можно подключить расширенную — за доплату.',
+    a: 'Нет. Страхование вещей договором не предусмотрено. Ответственность склада описана в разделе 10 публичной оферты.',
   },
   {
     q: 'Кто имеет доступ к боксу?',
@@ -165,7 +160,7 @@ export default function ArendaBoksaAlmatyPage() {
     >
       <LpHelmet
         title="Аренда бокса в Алматы от 6 000 ₸/м² · ExtraSpace"
-        description="Свой бокс с климат-контролем, охраной 24/7. От 1 месяца. 2 филиала в черте Алматы. Бронь онлайн без визита."
+        description="Свой бокс 3, 6 или 7 м² с охраной 24/7. Склад в ЖК «Комфорт Сити», Серкебаева, 146. От 1 месяца, бронь онлайн."
         canonical={CANONICAL}
         ogImage="/og/lp-arenda-boksa.png"
         ogImageAlt="Аренда бокса в Алматы — ExtraSpace"
@@ -226,7 +221,7 @@ export default function ArendaBoksaAlmatyPage() {
       {/* TRUST STRIP */}
       <section className="border-y border-[#e5e9ed] bg-white py-8 sm:py-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
+          <ul className="mx-auto grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
             {TRUST.map(({ Icon, label, sub }) => (
               <li
                 key={label}
@@ -294,7 +289,7 @@ export default function ArendaBoksaAlmatyPage() {
               Размеры боксов и цены
             </h2>
             <p className="mt-3 text-sm text-[#555A65] sm:text-base">
-              Шесть популярных размеров с примерами «что помещается». От 12 000 ₸ за маленький бокс до индивидуальных решений 25+ м² для бизнеса.
+              Три размера: 3, 6 и 7 м². Нижний ярус — 8 000 ₸ за м² в месяц, верхний — 6 000 ₸.
             </p>
           </header>
 
@@ -335,11 +330,12 @@ export default function ArendaBoksaAlmatyPage() {
               </article>
             ))}
           </div>
+
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-[#555A65]">
+            Скидка при разовой оплате: за полгода — 10%, за год — 15%. Минимальный срок — 1 месяц.
+          </p>
         </div>
       </section>
-
-      {/* CALCULATOR */}
-      <VolumeCalculator onBook={handleBooking} />
 
       {/* HOW IT WORKS */}
       <section id="kak-rabotaet" className="w-full bg-[#F7FAF9] py-12 sm:py-16 lg:py-24">

@@ -11,9 +11,7 @@ import ChatPage from '../pages/chat';
 import AboutWarehouseRentalPage from '../pages/about-warehouse-rental';
 import OnlinePaymentPage from '../pages/online-payment';
 import PrivacyPolicyPage from '../pages/privacy-policy';
-import PrivacyPolicy2Page from '../pages/privacy-policy2';
 import PublicOfferPage from '../pages/public-offer';
-import MovingPage from '../pages/moving';
 import ThankYouPage from '../pages/thank-you';
 import NotFoundPage from '../pages/not-found';
 
@@ -42,9 +40,6 @@ const KkCloudPage = lazy(() =>
 );
 const KkStorageRoomPage = lazy(() =>
   import('../pages/kk/KkPages.jsx').then((m) => ({ default: m.KkStorageRoomPage })),
-);
-const KkMovingPage = lazy(() =>
-  import('../pages/kk/KkPages.jsx').then((m) => ({ default: m.KkMovingPage })),
 );
 
 // Heavy account UI — lazy to keep marketing pages lighter
@@ -116,11 +111,13 @@ const Routing = memo(() => {
     { path: "/about-warehouse-rental", element: <AboutWarehouseRentalPage /> },
     { path: "/online-payment", element: <OnlinePaymentPage /> },
     { path: "/privacy-policy", element: <PrivacyPolicyPage /> },
-    { path: "/privacy-policy2", element: <PrivacyPolicy2Page /> },
+    { path: "/privacy-policy2", element: <Navigate to="/privacy-policy" replace /> },
     { path: "/public-offer", element: <PublicOfferPage /> },
-    { path: "/moving", element: <MovingPage /> },
+    { path: "/moving", element: <Navigate to="/hranenie-pri-pereezde" replace /> },
     { path: "/thank-you", element: <ThankYouPage /> },
-    { path: "/moving.html", element: <Navigate to="/moving" replace /> },
+    { path: "/index.html", element: <Navigate to="/" replace /> },
+    { path: "/index-2.html", element: <Navigate to="/" replace /> },
+    { path: "/moving.html", element: <Navigate to="/hranenie-pri-pereezde" replace /> },
     {
       path: "/lp/arenda-boksa-almaty",
       element: (
@@ -196,7 +193,7 @@ const Routing = memo(() => {
     { path: "/kk/individual-storage", element: withSuspense(<KkIndividualPage />) },
     { path: "/kk/cloud-storage", element: withSuspense(<KkCloudPage />) },
     { path: "/kk/storage-room", element: withSuspense(<KkStorageRoomPage />) },
-    { path: "/kk/moving", element: withSuspense(<KkMovingPage />) },
+    { path: "/kk/moving", element: <Navigate to="/kk" replace /> },
   ], []);
 
   const protectedRoutes = useMemo(() => [

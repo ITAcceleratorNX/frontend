@@ -2,10 +2,40 @@
   command = "npm ci && npm run build"
   publish = "dist"
 
-# SEO redirects (must be before SPA fallback)
+# SEO redirects (must be before SPA / 404 fallback)
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/index-2.html"
+  to = "/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/moving.html"
-  to = "/moving"
+  to = "/hranenie-pri-pereezde"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/moving"
+  to = "/hranenie-pri-pereezde"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/kk/moving"
+  to = "/kk"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/privacy-policy2"
+  to = "/privacy-policy"
   status = 301
   force = true
 
@@ -15,11 +45,52 @@
   status = 301
   force = true
 
-# SPA fallback
+# Cabinet / auth SPA (не отдаём 404 на прямой заход)
 [[redirects]]
-  from = "/*"
+  from = "/personal-account/*"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/login/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/manager/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/user/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/thank-you"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/lp/*"
+  to = "/index.html"
+  status = 200
+
+# Несуществующие публичные URL → HTTP 404
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
 
 [build.environment]
   NODE_VERSION = "22"

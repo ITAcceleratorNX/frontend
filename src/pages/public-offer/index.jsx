@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from '../../widgets';
 import Footer from '../../widgets/Footer';
+import PageSeo from '../../shared/seo/PageSeo.jsx';
 import { User, UserCheck, ShoppingBag, ShoppingCart, Code, Package, FileText } from 'lucide-react';
 
 const PublicOfferPage = () => {
@@ -64,6 +65,11 @@ const PublicOfferPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSeo
+        title="Публичная оферта · Extra Space"
+        description="Условия хранения вещей в Extra Space: договор, оплата, сроки и ответственность сторон. ТОО «Valar Group»."
+        path="/public-offer"
+      />
       <style>{`
         /* Плавная прокрутка для всей страницы */
         html {

@@ -59,7 +59,6 @@ import Footer from "../../widgets/Footer";
 import WarehouseSVGMap from "../../components/WarehouseSVGMap";
 import HeroSection from "../../../src/pages/home/components/HeroSection.jsx";
 import QuickBookingSection from "../../../src/pages/home/components/QuickBookingSection.jsx";
-import ClimateSensorsSection from "../../../src/pages/home/components/ClimateSensorsSection.jsx";
 import BranchesSection from "../../../src/pages/home/components/BranchesSection.jsx";
 import WarehouseGallery from "../../../src/pages/home/components/WarehouseGallery.jsx";
 import StorageFormatsSection from "@/components/home/StorageFormatsSection.jsx";
@@ -69,8 +68,6 @@ import PageSeo from "../../shared/seo/PageSeo";
 import { PAGE_SEO, buildSelfStorageJsonLd, RU_KK_HREFLANG } from "../../shared/seo/pageMeta";
 import WarehouseSchemePanel from "../../../src/pages/home/components/order/WarehouseSchemePanel.jsx";
 import StorageWarnings from "../../../src/pages/home/components/order/StorageWarnings.jsx";
-import MovingSection from "../../../src/pages/home/components/order/MovingSection.jsx";
-import PackingServicesSection from "../../../src/pages/home/components/order/PackingServicesSection.jsx";
 import IndividualStorageSummary from "../../../src/pages/home/components/order/IndividualStorageSummary.jsx";
 import CloudTariffs from "../../../src/pages/home/components/order/CloudTariffs.jsx";
 import CloudStorageExamples from "../../../src/pages/home/components/order/CloudStorageExamples.jsx";
@@ -341,22 +338,9 @@ const HomePage = memo(({
         //   image: extraspaceLogo,
         // },
         {
-          id: 2,
-          name: "Mega Tower Almaty, жилой комплекс",
-          address: "Абиша Кекилбайулы, 270 блок 4",
-          phone: "+7 778 391 1425",
-          // workingHours: "Ежедневно: 08:00-22:00",
-          workingHours: "Круглосуточно",
-          type: "INDIVIDUAL",
-          storage: [],
-          coordinates: [76.890647, 43.201397],
-          available: true,
-          image: extraspaceLogo,
-        },
-        {
           id: 3,
           name: "Жилой комплекс «Комфорт Сити»",
-          address: "Проспект Серкебаева, 146/3",
+          address: "ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы",
           phone: "+7 778 391 1425",
           workingHours: "Круглосуточно",
           type: "INDIVIDUAL",
@@ -1408,8 +1392,8 @@ const HomePage = memo(({
         months: monthsNumber,
         start_date: startDate,
         order_items: orderItems,
-        is_selected_moving: includeMoving,
-        is_selected_package: includePacking,
+        is_selected_moving: false,
+        is_selected_package: false,
         payment_type: paymentType, // Тип оплаты: MONTHLY или FULL
       };
 
@@ -1600,8 +1584,8 @@ const HomePage = memo(({
         months: cloudMonthsNumber,
         start_date: cloudStartDate,
         order_items: orderItems,
-        is_selected_moving: cloudIncludeMoving,
-        is_selected_package: cloudIncludePacking,
+        is_selected_moving: false,
+        is_selected_package: false,
         tariff_type: tariff_type, // Добавляем тип тарифа
         payment_type: paymentType, // Тип оплаты: MONTHLY или FULL
       };
@@ -1885,7 +1869,7 @@ const HomePage = memo(({
 
     } else if (selectedTariff) {
 
-      // Цена за м³ зависит от объёма: 1 м³ — 8 000 ₸, 2 м³ — 6 000 ₸, от 3 м³ — 5 000 ₸
+      // Цена за м³ зависит от объёма: от 1 — 10 000, от 2 — 8 000, от 3 — 6 000, от 5 — 5 000, от 15 — 4 000
       const monthlyPrice = getCloudMonthlyPrice(cloudVolume, cloudTierPrices);
       const totalPrice = Math.round(monthlyPrice * cloudMonthsNumber);
 
@@ -1909,10 +1893,16 @@ const HomePage = memo(({
         const filtered = filterVisibleWarehouses(data);
         setApiWarehouses(filtered);
 
-        // Устанавливаем первый склад INDIVIDUAL как выбранный по умолчанию
+        // По умолчанию — Комфорт Сити (единственный публичный филиал)
         if (filtered.length > 0) {
+          const komfort = filtered.find(
+            (item) =>
+              item.type === "INDIVIDUAL" &&
+              ((item.name || "").toLowerCase().includes("комфорт") ||
+                (item.name || "").toLowerCase().includes("komfort")),
+          );
           const firstIndividual = filtered.find((item) => item.type === "INDIVIDUAL");
-          setSelectedWarehouse(firstIndividual || filtered[0]);
+          setSelectedWarehouse(komfort || firstIndividual || filtered[0]);
         }
 
       } catch (error) {
@@ -2874,34 +2864,6 @@ const HomePage = memo(({
                     />
                   </div>
 
-                  {/* Перевозка и доп. услуги — общая неоновая подсветка после выбора срока */}
-                  <div
-                    className={`space-y-4 ${
-                      individualServicesNeonActive
-                        ? "rounded-3xl transition-[box-shadow] duration-500 ease-out p-0.5"
-                        : ""
-                    }`}
-                    style={
-                      individualServicesNeonActive
-                        ? { boxShadow: HOME_INDIVIDUAL_NEON_BOX_SHADOW_FORM }
-                        : undefined
-                    }
-                  >
-                    <div ref={promoMovingSectionRef}>
-                      <MovingSection
-                        includeMoving={includeMoving}
-                        setIncludeMoving={setIncludeMoving}
-                      />
-                    </div>
-
-                    <div ref={promoPackingSectionRef}>
-                      <PackingServicesSection
-                        includePacking={includePacking}
-                        setIncludePacking={setIncludePacking}
-                      />
-                    </div>
-                  </div>
-                  
                   {/* Итог */}
                   <IndividualStorageSummary
                       // обязательные / ключевые пропсы
@@ -3161,29 +3123,6 @@ const HomePage = memo(({
                     />
                   </div>
 
-                  {/* Дополнительные опции */}
-                  <div className="mb-6">
-                    <h3 className="text-lg font-bold text-[#273655] mb-3">Дополнительно</h3>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white px-4 py-3">
-                        <span className="text-sm font-medium text-[#273655]">Нужна перевозка</span>
-                        <Switch
-                          checked={cloudIncludeMoving}
-                          onCheckedChange={setCloudIncludeMoving}
-                          className="bg-gray-300 data-[state=checked]:bg-[#00A991]"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white px-4 py-3">
-                        <span className="text-sm font-medium text-[#273655]">Нужна упаковка</span>
-                        <Switch
-                          checked={cloudIncludePacking}
-                          onCheckedChange={setCloudIncludePacking}
-                          className="bg-gray-300 data-[state=checked]:bg-[#00A991]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
                   {/* Кнопка обратного звонка */}
                   <button
                     onClick={handleCallbackRequestClick}
@@ -3237,9 +3176,7 @@ const HomePage = memo(({
 
       {!isEmbed && <WarehouseGallery onBookInWarehouse={handleGalleryBookInWarehouse} />}
 
-      {!isEmbed && <ClimateSensorsSection />}
-
-      {!isEmbed && <BranchesSection warehouses={warehouses} />}
+      {!isEmbed && <BranchesSection />}
 
       <CallbackRequestModal
         open={isCallbackModalOpen}
@@ -3418,7 +3355,7 @@ const HomePage = memo(({
           <div className="flex items-center gap-8 sm:gap-24 md:gap-32 whitespace-nowrap flex-shrink-0">
             <div className="flex items-center gap-3 text-gray-500">
               <Box size={28} className="text-gray-500" strokeWidth={1.5} />
-              <span className="text-lg sm:text-xl font-medium">Личные боксы 2 до 100 м²</span>
+              <span className="text-lg sm:text-xl font-medium">Боксы 3, 6 и 7 м²</span>
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Moon size={28} className="text-gray-500" strokeWidth={1.5} />
@@ -3434,7 +3371,7 @@ const HomePage = memo(({
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Thermometer size={28} className="text-gray-500" strokeWidth={1.5} />
-              <span className="text-lg sm:text-xl font-medium">Контроль температуры и влажности</span>
+              <span className="text-lg sm:text-xl font-medium">Охрана 24/7</span>
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Wifi size={28} className="text-gray-500" strokeWidth={1.5} />
@@ -3445,7 +3382,7 @@ const HomePage = memo(({
           <div className="flex items-center gap-8 sm:gap-24 md:gap-32 whitespace-nowrap flex-shrink-0 ml-8 sm:ml-24 md:ml-32">
             <div className="flex items-center gap-3 text-gray-500">
               <Box size={28} className="text-gray-500" strokeWidth={1.5} />
-              <span className="text-lg sm:text-xl font-medium">Личные боксы 2 до 100 м²</span>
+              <span className="text-lg sm:text-xl font-medium">Боксы 3, 6 и 7 м²</span>
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Moon size={28} className="text-gray-500" strokeWidth={1.5} />
@@ -3461,7 +3398,7 @@ const HomePage = memo(({
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Thermometer size={28} className="text-gray-500" strokeWidth={1.5} />
-              <span className="text-lg sm:text-xl font-medium">Контроль температуры и влажности</span>
+              <span className="text-lg sm:text-xl font-medium">Охрана 24/7</span>
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Wifi size={28} className="text-gray-500" strokeWidth={1.5} />
@@ -3472,7 +3409,7 @@ const HomePage = memo(({
           <div className="flex items-center gap-8 sm:gap-24 md:gap-32 whitespace-nowrap flex-shrink-0 ml-8 sm:ml-24 md:ml-32">
             <div className="flex items-center gap-3 text-gray-500">
               <Box size={28} className="text-gray-500" strokeWidth={1.5} />
-              <span className="text-lg sm:text-xl font-medium">Личные боксы 2 до 100 м²</span>
+              <span className="text-lg sm:text-xl font-medium">Боксы 3, 6 и 7 м²</span>
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Moon size={28} className="text-gray-500" strokeWidth={1.5} />
@@ -3488,7 +3425,7 @@ const HomePage = memo(({
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Thermometer size={28} className="text-gray-500" strokeWidth={1.5} />
-              <span className="text-lg sm:text-xl font-medium">Контроль температуры и влажности</span>
+              <span className="text-lg sm:text-xl font-medium">Охрана 24/7</span>
             </div>
             <div className="flex items-center gap-3 text-gray-500">
               <Wifi size={28} className="text-gray-500" strokeWidth={1.5} />

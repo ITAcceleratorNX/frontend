@@ -1,36 +1,24 @@
 import React, { memo } from 'react';
 import { MapPin, Phone, Navigation, ExternalLink, Clock } from 'lucide-react';
-import TwoGisMap, { BRANCHES } from './TwoGisMap.jsx';
+import { BRANCHES } from './TwoGisMap.jsx';
 import { trackEvent, LP_EVENTS } from '@/shared/lib/analytics.js';
 
-/**
- * Geo block per ТЗ §3.7 — 2 branches with map, addresses, "Построить маршрут"
- * and "Открыть в 2GIS" buttons.
- */
-
-const BRANCH_LINKS = [
-  {
-    id: 'kekilbayuly',
-    twoGisUrl: 'https://2gis.kz/almaty/firm/70000001088113502',
-    routeUrl:
-      'https://2gis.kz/almaty/directions/points/%7C76.890647%2C43.201397%3B?m=76.890647%2C43.201397%2F18',
-  },
-  {
-    id: 'serkebayev',
-    twoGisUrl: 'https://2gis.kz/almaty/firm/70000001088113503',
+const BRANCH_LINKS = {
+  serkebayev: {
+    twoGisUrl: 'https://2gis.kz/almaty/firm/70000001109783334',
     routeUrl:
       'https://2gis.kz/almaty/directions/points/%7C76.900575%2C43.201302%3B?m=76.900575%2C43.201302%2F18',
   },
-];
+};
 
-const BRANCH_DETAILS = BRANCHES.map((b, idx) => ({
+const BRANCH_DETAILS = BRANCHES.map((b) => ({
   ...b,
-  ...BRANCH_LINKS[idx],
+  ...(BRANCH_LINKS[b.id] || {}),
 }));
 
 function BranchesSection({
-  title = 'Два филиала в Алматы',
-  subtitle = 'Оба склада в черте города, ровно между Бостандыкским и Ауэзовским районами. Работаем круглосуточно.',
+  title = 'Склад в Алматы',
+  subtitle = 'Склад в ЖК «Комфорт Сити»: проспект Серкебаева, 146, Алматы. Работаем круглосуточно.',
 }) {
   return (
     <section id="geo" className="w-full bg-[#F7FAF9] py-12 sm:py-16 lg:py-24">
@@ -42,11 +30,7 @@ function BranchesSection({
           <p className="mt-4 text-sm text-[#555A65] sm:text-base">{subtitle}</p>
         </header>
 
-        <div className="mb-8 overflow-hidden rounded-3xl border border-[#e5e9ed] bg-white shadow-sm sm:mb-10">
-          <TwoGisMap height={520} mobileHeight={300} />
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="mx-auto grid max-w-2xl gap-5">
           {BRANCH_DETAILS.map((branch) => (
             <article
               key={branch.id}

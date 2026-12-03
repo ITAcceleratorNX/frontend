@@ -18,8 +18,48 @@ services:
         value: noindex, nofollow
     routes:
       - type: redirect
+        source: /index.html
+        destination: /
+      - type: redirect
+        source: /index-2.html
+        destination: /
+      - type: redirect
         source: /moving.html
-        destination: /moving
+        destination: /hranenie-pri-pereezde
+      - type: redirect
+        source: /moving
+        destination: /hranenie-pri-pereezde
+      - type: redirect
+        source: /kk/moving
+        destination: /kk
+      - type: redirect
+        source: /privacy-policy2
+        destination: /privacy-policy
+      - type: rewrite
+        source: /personal-account/*
+        destination: /index.html
+      - type: rewrite
+        source: /login
+        destination: /index.html
+      - type: rewrite
+        source: /login/*
+        destination: /index.html
+      - type: rewrite
+        source: /admin/*
+        destination: /index.html
+      - type: rewrite
+        source: /manager/*
+        destination: /index.html
+      - type: rewrite
+        source: /user/*
+        destination: /index.html
+      - type: rewrite
+        source: /thank-you
+        destination: /index.html
+      - type: rewrite
+        source: /lp/*
+        destination: /index.html
+      # Unknown paths: serve 404.html (Render static may still 200 — Netlify handles status via _redirects)
       - type: rewrite
         source: /*
-        destination: /index.html
+        destination: /404.html

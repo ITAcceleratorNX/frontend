@@ -64,7 +64,7 @@ export default function RightLockerForm({
         <div>
           <label className="mb-2 flex items-center gap-2 text-sm font-medium text-[#202422]">
             <Package className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
-            Объем бокса:
+            Площадь (м²):
           </label>
           <VolumePills value={volumeM3} onChange={onVolumeChange} />
         </div>

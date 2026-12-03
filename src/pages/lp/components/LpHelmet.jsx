@@ -17,25 +17,16 @@ import { useEffect } from 'react';
 
 const TAG_MARKER = 'data-lp-helmet';
 
-const BRANCHES = [
-  {
-    name: 'ExtraSpace · Mega Tower Almaty',
-    streetAddress: 'ул. Абиша Кекилбайулы, 270, блок 4',
-    addressLocality: 'Алматы',
-    addressRegion: 'Бостандыкский район',
-    postalCode: '050060',
-    addressCountry: 'KZ',
-    geo: { latitude: 43.201397, longitude: 76.890647 },
-  },
-  {
-    name: 'ExtraSpace · Комфорт Сити',
-    streetAddress: 'проспект Серкебаева, 146/3',
-    addressLocality: 'Алматы',
-    postalCode: '050000',
-    addressCountry: 'KZ',
-    geo: { latitude: 43.201302, longitude: 76.900575 },
-  },
-];
+const BRANCH = {
+  name: 'Extra Space',
+  streetAddress: 'проспект Серкебаева, 146',
+  addressLocality: 'Алматы',
+  addressRegion: 'Бостандыкский район',
+  postalCode: '050060',
+  addressCountry: 'KZ',
+  geo: { latitude: 43.201302, longitude: 76.900575 },
+  sameAs: ['https://2gis.kz/almaty/firm/70000001109783334'],
+};
 
 const PHONE_E164 = '+77783911425';
 
@@ -73,45 +64,42 @@ function buildLocalBusinessSchema({ ogImage }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SelfStorage',
-    name: 'ExtraSpace',
+    name: 'Extra Space',
     // Always the main site — never the /lp/* URL (ads-only pages).
     url: SITE_ORIGIN,
     image: ogImage || `${SITE_ORIGIN}/Frame51.png`,
     telephone: PHONE_E164,
     priceRange: '₸',
     areaServed: { '@type': 'City', name: 'Алматы' },
-    department: BRANCHES.map((b) => ({
-      '@type': 'SelfStorage',
-      name: b.name,
-      telephone: PHONE_E164,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: b.streetAddress,
-        addressLocality: b.addressLocality,
-        ...(b.addressRegion ? { addressRegion: b.addressRegion } : {}),
-        ...(b.postalCode ? { postalCode: b.postalCode } : {}),
-        addressCountry: b.addressCountry,
-      },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: b.geo.latitude,
-        longitude: b.geo.longitude,
-      },
-      openingHoursSpecification: {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: [
-          'Monday',
-          'Tuesday',
-          'Wednesday',
-          'Thursday',
-          'Friday',
-          'Saturday',
-          'Sunday',
-        ],
-        opens: '00:00',
-        closes: '23:59',
-      },
-    })),
+    sameAs: BRANCH.sameAs,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: BRANCH.streetAddress,
+      addressLocality: BRANCH.addressLocality,
+      addressRegion: BRANCH.addressRegion,
+      postalCode: BRANCH.postalCode,
+      addressCountry: BRANCH.addressCountry,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: BRANCH.geo.latitude,
+      longitude: BRANCH.geo.longitude,
+    },
+    openingHours: 'Mo-Su 00:00-23:59',
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+      opens: '00:00',
+      closes: '23:59',
+    },
   };
 }
 

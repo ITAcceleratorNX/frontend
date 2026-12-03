@@ -12,11 +12,19 @@ export const isEsentaiWarehouse = (warehouseOrName) => {
   return name.includes('есентай') || name.includes('esentai');
 };
 
+/** Mega Tower скрыт с публичного бронирования (бриф Extra Space 02.12.2026). */
+export const isMegaTowerWarehouse = (warehouseOrName) => {
+  const name = getWarehouseName(warehouseOrName);
+  return name.includes('mega') || name.includes('кекилбай');
+};
+
 export const filterVisibleWarehouses = (warehouses) => {
   if (!Array.isArray(warehouses)) {
     return [];
   }
-  return warehouses.filter((warehouse) => !isEsentaiWarehouse(warehouse));
+  return warehouses.filter(
+    (warehouse) => !isEsentaiWarehouse(warehouse) && !isMegaTowerWarehouse(warehouse),
+  );
 };
 
 /**

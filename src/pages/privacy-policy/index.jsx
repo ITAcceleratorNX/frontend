@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from '../../widgets';
 import Footer from '../../widgets/Footer';
+import PageSeo from '../../shared/seo/PageSeo.jsx';
 import { User, UserCheck, ShoppingBag, ShoppingCart, Code, Package, FileText } from 'lucide-react';
 
 const PrivacyPolicyPage = () => {
@@ -10,7 +11,7 @@ const PrivacyPolicyPage = () => {
     const handleScroll = () => {
       const sections = [
         'section0', 'section1', 'section2', 'section3', 'section4', 'section5',
-        'section6', 'section7', 'section8', 'section9'
+        'section6', 'section7', 'section8', 'section9', 'cookies'
       ];
       
       const headerHeight = 96; // Высота хэдера + отступ
@@ -39,6 +40,7 @@ const PrivacyPolicyPage = () => {
     { id: 'section7', title: 'Обеспечение безопасности персональных данных' },
     { id: 'section8', title: 'Права Клиента' },
     { id: 'section9', title: 'Заключительные положения' },
+    { id: 'cookies', title: 'Файлы cookie' },
   ];
 
   const scrollToSection = (sectionId) => {
@@ -56,6 +58,11 @@ const PrivacyPolicyPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+      <PageSeo
+        title="Политика конфиденциальности · Extra Space"
+        description="Как ТОО «Valar Group» (Extra Space) собирает, хранит и защищает персональные данные клиентов."
+        path="/privacy-policy"
+      />
       <Header />
       
       {/* Title Section with Gradient Background */}
@@ -127,7 +134,7 @@ const PrivacyPolicyPage = () => {
                 <h2 className="text-3xl font-bold mb-6">Сведения об Операторе</h2>
                 <div className="space-y-4 leading-relaxed">
                   <p>
-                    2.1. Оператор персональных данных: ТОО «ValarGroup» БИН: 230240017395
+                    2.1. Оператор персональных данных: ТОО «Valar Group» БИН: 230240017395
                   </p>
                   <p>
                     2.2. Адрес Оператора: Казахстан, г. Алматы, Бостандыкский район, ул. Аль-Фараби 19/1.
@@ -357,6 +364,15 @@ const PrivacyPolicyPage = () => {
                   </p>
                   <p>
                     9.4. Настоящее Соглашение в отношении каждого Клиента вступает в силу с момента совершения им действий, свидетельствующих о согласии с его условиями, и действует до момента прекращения обработки персональных данных Оператором или отзыва согласия в установленном порядке.
+                  </p>
+                </div>
+              </section>
+
+              <section id="cookies" className="mb-12 scroll-mt-24">
+                <h2 className="text-3xl font-bold mb-6">Файлы cookie</h2>
+                <div className="space-y-4 leading-relaxed">
+                  <p>
+                    На сайте работают сервисы статистики и рекламы: Google Tag Manager, Google Analytics 4, Google Ads, Яндекс Метрика (с Вебвизором), Microsoft Clarity, Meta Pixel. Они запускаются только после нажатия «Принять» в баннере. Выбор можно изменить по ссылке «Настройки cookie» внизу сайта.
                   </p>
                 </div>
               </section>

@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
+import { openCookieSettings } from '@/shared/lib/cookieConsent.js';
 
 /**
  * Minimal LP footer — only legal links + copyright. No main-site navigation.
@@ -12,7 +13,7 @@ function LpFooter() {
         <div className="flex flex-col gap-1">
           <span className="font-soyuz-grotesk text-lg font-bold text-white">ExtraSpace</span>
           <span className="text-xs text-white/60">
-            © {year} TOO «ExtraSpace». Хранение в Алматы.
+            © {year} ТОО «Valar Group», БИН 230240017395
           </span>
         </div>
         <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs">
@@ -22,6 +23,13 @@ function LpFooter() {
           <Link to="/public-offer" target="_blank" className="hover:text-white">
             Публичная оферта
           </Link>
+          <button
+            type="button"
+            onClick={() => openCookieSettings()}
+            className="hover:text-white"
+          >
+            Настройки cookie
+          </button>
           <a href="tel:+77783911425" className="hover:text-white">
             +7 778 391-14-25
           </a>

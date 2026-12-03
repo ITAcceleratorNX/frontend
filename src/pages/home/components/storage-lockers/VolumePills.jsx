@@ -21,7 +21,7 @@ export default function VolumePills({ value, onChange, className }) {
                 : "bg-[#E8EBEA] text-[#3D4542] hover:bg-[#DDE3E0]"
             )}
           >
-            {m} m³
+            {m} м²
           </button>
         );
       })}

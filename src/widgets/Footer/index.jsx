@@ -2,6 +2,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {DISPLAY_PHONE, TEL_LINK} from "/src/shared/components/CallbackRequestModal.jsx";
+import { openCookieSettings } from '../../shared/lib/cookieConsent.js';
 import logo from '../../assets/novaloga.png';
 
 const WHATSAPP_MESSAGE = encodeURIComponent('Здравствуйте! Хочу забронировать бокс.');
@@ -32,7 +33,7 @@ const Footer = () => {
                 className="h-8 w-auto object-contain mb-4"
               />
               <p className="text-sm text-[#393939] max-w-sm leading-relaxed">
-              Extra Space — сервис индивидуального и облачного хранения в Алматы. Вы получаете бокс нужной площади, удобное онлайн-управление и полностью организованный процесс хранения — от приёма и размещения вещей до их возврата.
+              Extra Space — индивидуальное и облачное хранение в Алматы. Боксы 3, 6 и 7 м², охрана и доступ 24/7. Склад в ЖК «Комфорт Сити», проспект Серкебаева, 146.
               </p>
             </div>
 
@@ -41,7 +42,9 @@ const Footer = () => {
 
             {/* Нижняя часть: копирайт слева, контакты/ссылки и иконки соцсетей справа */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-sm text-[#393939]">
-              <p>Все права защищены. © 2025 extraspace.kz</p>
+              <p>
+                Все права защищены. © {new Date().getFullYear()} ТОО «Valar Group», БИН 230240017395
+              </p>
               <div className="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
                 {/* Контакты и ссылки */}
                 <div className="flex flex-col gap-2 md:-ml-8">
@@ -105,6 +108,13 @@ const Footer = () => {
                   >
                     Политика конфиденциальности
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => openCookieSettings()}
+                    className="text-[#393939] text-sm hover:opacity-80 transition-opacity text-left"
+                  >
+                    Настройки cookie
+                  </button>
                 </div>
                 {/* Иконки соцсетей */}
                 <div className="flex items-center gap-3">

@@ -4,11 +4,7 @@ import Vector038 from '../../assets/Vector_038.svg';
 import Image23 from '../../assets/image_23.webp';
 import topVector from '../../assets/Vector_9.png';
 import Vector4 from '../../assets/Vector_4.png';
-import WarehouseMap from '../../components/WarehouseMap';
 import extraspaceLogo from '../../assets/extraspace_logo.png';
-import image3 from '../../assets/image3.webp';
-import image4 from '../../assets/image4.webp';
-import image5 from '../../assets/image5.webp';
 import Footer from '../../widgets/Footer';
 import PageSeo from '../../shared/seo/PageSeo';
 import {
@@ -19,45 +15,25 @@ import {
   buildSelfStorageJsonLd,
 } from '../../shared/seo/pageMeta';
 
+const TWO_GIS_URL = 'https://2gis.kz/almaty/firm/70000001109783334';
+const ROUTE_URL =
+  'https://2gis.kz/almaty/directions/points/%7C76.900575%2C43.201302%3B?m=76.900575%2C43.201302%2F18';
+
 export default function AboutWarehouseRentPage() {
   const seo = PAGE_SEO.about;
   const warehouses = useMemo(() => [
-    // ЖК Есентай убран с бронирования
-    // {
-    //   id: 1,
-    //   name: "Есентай, жилой комплекс",
-    //   address: "Касымова улица, 32, Алматы",
-    //   phone: "+7 727 123 4567",
-    //   workingHours: "Круглосуточно",
-    //   coordinates: [76.930495, 43.225893],
-    //   available: true,
-    //   image: extraspaceLogo
-    // },
-    {
-      id: 2,
-      name: "Mega Tower Almaty, жилой комплекс",
-      address: "Абиша Кекилбайулы, 270 блок 4, Алматы",
-      phone: "+7 727 987 6543",
-      // workingHours: "Ежедневно: 08:00-22:00",
-      workingHours: "Круглосуточно",
-      coordinates: [76.890647, 43.201397],
-      available: true,
-      image: extraspaceLogo
-    },
     {
       id: 3,
       name: "Жилой комплекс «Комфорт Сити»",
-      address: "Проспект Серкебаева, 146/3",
-      phone: "+7 727 987 6543",
+      address: "ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы",
+      phone: "+7 778 391 1425",
       workingHours: "Круглосуточно",
-      coordinates: [76.900575, 43.201302],
       available: true,
       image: extraspaceLogo,
     },
   ], []);
 
-  // Состояние для переключателя
-  const [viewMode, setViewMode] = useState('map');
+  const [viewMode, setViewMode] = useState('list');
 
   return (
     <>
@@ -140,45 +116,43 @@ export default function AboutWarehouseRentPage() {
 
           <div className="w-full flex justify-center">
             {viewMode === 'map' && (
-                <div className="border border-[#8C5B55] rounded-lg overflow-hidden" style={{ width: 700, height: 400 }}>
-                  <WarehouseMap warehouses={warehouses} mapId="about-warehouse-map" />
+                <div className="w-full max-w-xl px-8">
+                  <div className="flex flex-col gap-4 rounded-3xl border border-[#DCE7E3] bg-white p-6 shadow-lg">
+                    <h3 className="text-[18px] font-bold text-[#273655]">ЖК «Комфорт Сити»</h3>
+                    <p className="text-[14px] text-[#333]">проспект Серкебаева, 146, Алматы</p>
+                    <p className="text-[14px] text-[#333]">Круглосуточно</p>
+                    <p className="text-[14px] text-[#333]">Телефон: +7 778 391 1425</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <a
+                        href={TWO_GIS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 items-center justify-center rounded-xl bg-[#31876D] px-4 text-sm font-semibold text-white"
+                      >
+                        Открыть в 2ГИС
+                      </a>
+                      <a
+                        href={ROUTE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 items-center justify-center rounded-xl border border-[#d5d8e1] px-4 text-sm font-semibold text-[#273655]"
+                      >
+                        Маршрут
+                      </a>
+                    </div>
+                  </div>
                 </div>
             )}
 
             {viewMode === 'list' && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-7xl px-8">
-                  {[{
-                    img: image3,
-                    size: '3 м³ — идеально для коробок, сезонных вещей.',
-                    area: 9,
-                    volume: '5,10',
-                    load: '1 800',
-                    desc: 'Этот модуль идеально подойдёт для хранения коробок, сезонной одежды, мелкой мебели и бытовых вещей. Благодаря компактным размерам и хорошей вместимости он станет отличным решением для тех, кто хочет освободить место дома или в офисе, не расставаясь с нужными вещами.'
-                  }, {
-                    img: image4,
-                    size: '5 м³ — помещается мебель, велосипеды, техника',
-                    area: 25,
-                    volume: '50',
-                    load: '7000–8000',
-                    desc: 'Этот модуль идеально подходит для хранения: крупной мебели (диваны, шкафы, кровати и пр.), бытовой техники. Высокие стены позволяют размещать вещи в несколько ярусов. Может использоваться как мини-склад.'
-                  }, {
-                    img: image5,
-                    size: '10 м³ — подойдёт при переезде или хранении офисного оборудования.',
-                    area: 100,
-                    volume: '200',
-                    load: '15 000–18 000',
-                    desc: 'Модуль размером 10×10 метров — полноценное складское помещение, идеально подходящее для хранения большого количества мебели, техники, стройматериалов или коммерческих грузов.'
-                  }].map((item, index) => (
-                      <div key={index} className="flex flex-col bg-white rounded-3xl shadow-lg p-4">
-                        <img src={item.img} alt="storage" className="w-full h-52 object-contain mb-3 rounded-xl" />
-                        <div className="text-[14px] font-medium text-[#222] mb-3">{item.size}</div>
-                        <div className="flex flex-col gap-1 text-[15px] text-[#333] font-medium mb-3">
-                          <div>Площадь: <span className="text-[#C73636] font-bold">{item.area}</span> м³</div>
-                          <div>Объем: <span className="font-bold">{item.volume}</span> м³</div>
-                          <div>Загрузка: <span className="font-bold">{item.load}</span> кг</div>
-                        </div>
-                        <p className="text-[14px] text-[#000000] mb-5 leading-relaxed font-['Montserrat']">{item.desc}</p>
-                        <button className="py-2 bg-[#A35656] text-white text-[14px] font-semibold rounded-xl hover:bg-[#933333] transition-colors">Оставить заявку</button>
+                <div className="grid grid-cols-1 gap-6 w-full max-w-xl px-8">
+                  {warehouses.map((wh) => (
+                      <div key={wh.id} className="flex flex-col bg-white rounded-3xl shadow-lg p-6">
+                        <img src={wh.image} alt={wh.name} className="w-24 h-24 object-contain mb-4" />
+                        <h3 className="text-[18px] font-bold text-[#273655] mb-2">{wh.name}</h3>
+                        <p className="text-[14px] text-[#333] mb-1">{wh.address}</p>
+                        <p className="text-[14px] text-[#333] mb-1">Телефон: {wh.phone}</p>
+                        <p className="text-[14px] text-[#333]">{wh.workingHours}</p>
                       </div>
                   ))}
                 </div>

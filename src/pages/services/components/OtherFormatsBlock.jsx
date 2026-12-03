@@ -10,7 +10,7 @@ const ALL_FORMATS = {
   },
   CLOUD: {
     title: 'Облачное хранение',
-    description: 'Мы забираем, храним и возвращаем.',
+    description: 'Хранение без аренды отдельного бокса.',
     to: '/cloud-storage',
   },
   LOCKERS: {

@@ -38,45 +38,43 @@ const TARIFFS = [
   {
     Icon: Package,
     title: 'Сумка / коробка вещей',
-    volume: '0.25 м³',
-    price: '6 000 ₸/мес',
-    description: 'Сезонная одежда, обувь, личные архивы — то, что не помещается в шкаф.',
+    volume: 'пример объёма 0.25 м³',
+    description: 'Сезонная одежда, обувь, личные архивы — то, что не помещается в шкаф. Минимальный объём — 1 м³.',
   },
   {
     Icon: Disc,
     title: 'Шины (комплект)',
-    volume: '0.5 м³',
-    price: '5 000 ₸/мес',
-    description: 'Храните комплект шин до следующего сезона — без необходимости занимать место дома.',
+    volume: 'пример объёма 0.5 м³',
+    description: 'Храните комплект шин до следующего сезона. Минимальный объём — 1 м³.',
   },
   {
     Icon: Bike,
     title: 'Мотоцикл',
-    volume: '1.8 м³',
-    price: '25 000 ₸/мес',
-    description: 'Отапливаемый склад с охраной — идеально для зимней консервации мотоцикла.',
+    volume: 'пример объёма 1.8 м³',
+    description: 'Склад с охраной — для зимней консервации мотоцикла. Минимальный объём — 1 м³.',
   },
   {
     Icon: Ruler,
     title: 'Свой объём',
     volume: 'от 1 м³',
-    price: 'от 5 000 ₸/м³ в мес',
-    description: 'Платите ровно за объём вещей. Менеджер рассчитает стоимость после уточнения объёма вещей.',
+    description: 'Платите ровно за объём вещей. Менеджер рассчитает стоимость после уточнения объёма.',
   },
 ];
 
 // Цена за 1 м³ в месяц — зависит от объёма хранения.
 const VOLUME_TIERS = [
-  { volume: '1 м³', price: '8 000 ₸', note: 'за 1 м³ в месяц' },
-  { volume: '2 м³', price: '6 000 ₸', note: 'за 1 м³ в месяц' },
-  { volume: 'от 3 м³', price: '5 000 ₸', note: 'за 1 м³ в месяц' },
+  { volume: 'от 1 м³', price: '10 000 ₸', note: 'за 1 м³ в месяц' },
+  { volume: 'от 2 м³', price: '8 000 ₸', note: 'за 1 м³ в месяц' },
+  { volume: 'от 3 м³', price: '6 000 ₸', note: 'за 1 м³ в месяц' },
+  { volume: 'от 5 м³', price: '5 000 ₸', note: 'за 1 м³ в месяц' },
+  { volume: 'от 15 м³', price: '4 000 ₸', note: 'за 1 м³ в месяц' },
 ];
 
 const COMPARISON = [
   {
     label: 'Кто привозит на склад',
     individual: 'Клиент сам',
-    cloud: 'Можно организовать отдельно',
+    cloud: 'Клиент сам или грузчики (контакты дадим)',
   },
   {
     label: 'Кто размещает в боксе',
@@ -101,7 +99,6 @@ const COMPARISON = [
 ];
 
 const B2C_BENEFITS = [
-  'Занятые люди — нет времени ехать на склад',
   'Маленькие квартиры — нужно освободить место',
   'Сезонная одежда — летние/зимние вещи на полгода',
   'Детские вещи — коляски, кроватки, одежда «на вырост»',
@@ -118,7 +115,7 @@ const B2B_BENEFITS = [
 const B2B_OFFERINGS = [
   'Договор на юридическое лицо, акт приёма-передачи',
   'Фото-каталог содержимого через приложение',
-  'Выдача вещей по запросу, доставка при необходимости организуется отдельно',
+  'Выдача вещей по запросу — маркируем и выдадим на складе',
 ];
 
 const STEPS = [
@@ -132,7 +129,7 @@ const STEPS = [
     num: '2',
     Icon: Truck,
     title: 'Передаёте вещи на хранение',
-    text: 'При необходимости поможем организовать доставку вещей на склад. Стоимость рассчитывается отдельно.',
+    text: 'Привозите вещи сами. Перевозку мы не делаем: по запросу дадим контакты грузчиков, с ними вы договариваетесь напрямую.',
   },
   {
     num: '3',
@@ -144,7 +141,7 @@ const STEPS = [
     num: '4',
     Icon: Package,
     title: 'Получаете вещи обратно по запросу',
-    text: 'При необходимости поможем организовать обратную доставку. Стоимость рассчитывается отдельно.',
+    text: 'Получаете вещи по запросу — забираете на складе.',
   },
 ];
 
@@ -152,7 +149,7 @@ const FAQ_ITEMS = [
   { q: 'Минимальный срок?', a: 'От 1 месяца. Дальше — гибкое продление с любого числа месяца.' },
   {
     q: 'Как платить — картой или безналом?',
-    a: 'Физлица — картой онлайн или СМС-подтверждением. Юр.лица — безналом по счёту, договор и акт высылаем сразу после первой доставки.',
+    a: 'Физлица — картой онлайн или СМС-подтверждением. Юр.лица — безналом по счёту, договор и акт высылаем сразу после приёма вещей на склад.',
   },
   {
     q: 'Что нельзя сдавать?',
@@ -163,8 +160,8 @@ const FAQ_ITEMS = [
     a: 'Нет, в облачном формате доступ только у сотрудников. Если нужен прямой доступ — выбирайте Индивидуальное хранение от 1 месяца.',
   },
   {
-    q: 'Как организовать доставку вещей обратно?',
-    a: 'Поможем организовать доставку по запросу. Стоимость и сроки рассчитываются отдельно в зависимости от объёма вещей и адреса.',
+    q: 'Как забрать вещи обратно?',
+    a: 'Перевозку мы не делаем. Вещи можно забрать на складе. По запросу дадим контакты грузчиков.',
   },
   {
     q: 'Есть ли договор для юр.лиц?',
@@ -189,7 +186,7 @@ export default function OblachnoeHranenieAlmatyPage() {
     >
       <LpHelmet
         title="Облачное хранение в Алматы без отдельного бокса · ExtraSpace"
-        description="Платите за объём, а не за целый бокс. Храним вещи на складе и возвращаем по запросу. От 6 000 ₸ в месяц. Для частных лиц и бизнеса."
+        description="Храним вещи без аренды отдельного бокса. Платите за объём: от 10 000 ₸ за 1 м³ в месяц. Минимальный объём — 1 м³."
         canonical={CANONICAL}
         ogImage="/og/lp-oblachnoe.png"
         ogImageAlt="Облачное хранение в Алматы — ExtraSpace"
@@ -267,7 +264,7 @@ export default function OblachnoeHranenieAlmatyPage() {
             <p className="mt-2 text-center text-sm text-[#6b7280]">
               Чем больше объём — тем ниже стоимость куба.
             </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {VOLUME_TIERS.map((tier) => (
                 <div
                   key={tier.volume}
@@ -279,6 +276,9 @@ export default function OblachnoeHranenieAlmatyPage() {
                 </div>
               ))}
             </div>
+            <p className="mt-4 text-center text-sm text-[#6b7280]">
+              Общая комната 300 м² (690 м³). Расчёт за м³, оплачивается фактически занятая площадь.
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -292,7 +292,6 @@ export default function OblachnoeHranenieAlmatyPage() {
                 </div>
                 <h3 className="text-base font-bold text-[#273655]">{t.title}</h3>
                 <p className="text-xs uppercase tracking-wide text-[#6b7280]">{t.volume}</p>
-                <p className="text-2xl font-bold text-[#31876D]">{t.price}</p>
                 <p className="text-sm text-[#4b5563]">{t.description}</p>
                 <BookingCtaButton
                   section="tariffs"
@@ -483,40 +482,12 @@ export default function OblachnoeHranenieAlmatyPage() {
         </div>
       </section>
 
-      {/* EXTRA SERVICES */}
-      <section className="w-full bg-white py-12 sm:py-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <header className="mx-auto mb-8 max-w-2xl text-center">
-            <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl">
-              Дополнительные услуги
-            </h2>
-          </header>
-
-          <div className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-2">
-            <div className="flex items-start gap-3 rounded-3xl border border-[#e5e9ed] bg-[#F7FAF9] p-5">
-              <Truck size={22} className="mt-1 shrink-0 text-[#31876D]" aria-hidden />
-              <div>
-                <p className="font-semibold text-[#273655]">Перевозка к нам</p>
-                <p className="text-sm text-[#6b7280]">Стоимость рассчитывается отдельно в зависимости от объёма вещей и адреса.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-3xl border border-[#e5e9ed] bg-[#F7FAF9] p-5">
-              <Package size={22} className="mt-1 shrink-0 text-[#31876D]" aria-hidden />
-              <div>
-                <p className="font-semibold text-[#273655]">Упаковка вещей</p>
-                <p className="text-sm text-[#6b7280]">Коробки, плёнка, маркировка — тариф у менеджера.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <Branches />
 
       <MiniFormSection
         serviceType={SERVICE_TYPE}
         title="Оставьте заявку на облачное хранение"
-        description="Напишем в WhatsApp в течение 15 минут. Менеджер уточнит объём вещей, рассчитает стоимость хранения и при необходимости поможет организовать доставку."
+        description="Напишем в WhatsApp в течение 15 минут. Менеджер уточнит объём вещей и рассчитает стоимость хранения."
         showClientType
         initialClientType="b2c"
       />
@@ -535,7 +506,7 @@ export default function OblachnoeHranenieAlmatyPage() {
             Храните вещи — получайте их по запросу
           </h2>
           <p className="mt-4 text-sm text-white/80 sm:text-base">
-            Платите только за фактический объём хранения. При необходимости поможем организовать доставку вещей на склад и обратно — её стоимость рассчитывается отдельно.
+            Платите только за фактический объём хранения. Привозите вещи сами — по запросу дадим контакты грузчиков.
           </p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">

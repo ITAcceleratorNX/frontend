@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <!-- Consent Mode default: denied until cookie banner Accept (ТЗ этап 3) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+  </script>
+
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -18,7 +31,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=5" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <title>Аренда боксов для хранения вещей в Алматы — Extra Space</title>
-  <meta name="description" content="Личные боксы от 2 м², облачное хранение с забором вещей и камера хранения от 1 дня. Тёплый склад, охрана, доступ 24/7. Бронирование онлайн." />
+  <meta name="description" content="Аренда боксов 3, 6 и 7 м², облачное хранение и камера хранения в Алматы. Склад в ЖК «Комфорт Сити» на Серкебаева, 146, работает круглосуточно. Бронирование онлайн." />
   <link rel="canonical" href="https://extraspace.kz/" />
 
   <meta name="google-site-verification" content="ErZMzrgc5T-CqE3OgaWFrtDv00-V1xH8bxXv0tyErnU" />
@@ -28,7 +41,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://extraspace.kz/" />
   <meta property="og:title" content="Аренда боксов для хранения вещей в Алматы — Extra Space" />
-  <meta property="og:description" content="Личные боксы от 2 м², облачное хранение с забором вещей и камера хранения от 1 дня. Тёплый склад, охрана, доступ 24/7. Бронирование онлайн." />
+  <meta property="og:description" content="Аренда боксов 3, 6 и 7 м², облачное хранение и камера хранения в Алматы. Склад в ЖК «Комфорт Сити» на Серкебаева, 146, работает круглосуточно. Бронирование онлайн." />
   <meta property="og:image" content="https://extraspace.kz/Frame51.png" />
   <meta property="og:site_name" content="ExtraSpace" />
   <meta property="og:locale" content="ru_KZ" />
@@ -37,7 +50,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://extraspace.kz/" />
   <meta name="twitter:title" content="Аренда боксов для хранения вещей в Алматы — Extra Space" />
-  <meta name="twitter:description" content="Личные боксы от 2 м², облачное хранение с забором вещей и камера хранения от 1 дня. Тёплый склад, охрана, доступ 24/7. Бронирование онлайн." />
+  <meta name="twitter:description" content="Аренда боксов 3, 6 и 7 м², облачное хранение и камера хранения в Алматы. Склад в ЖК «Комфорт Сити» на Серкебаева, 146, работает круглосуточно. Бронирование онлайн." />
   <meta name="twitter:image" content="https://extraspace.kz/Frame51.png" />
 
   <!-- Schema.org SelfStorage -->
@@ -47,19 +60,28 @@
     "@type": "SelfStorage",
     "name": "Extra Space",
     "url": "https://extraspace.kz/",
-    "telephone": "+7 778 391-14-25",
+    "telephone": "+7 778 391 1425",
+    "sameAs": ["https://2gis.kz/almaty/firm/70000001109783334"],
     "address": {
       "@type": "PostalAddress",
+      "streetAddress": "проспект Серкебаева, 146",
       "addressLocality": "Алматы",
+      "postalCode": "050060",
       "addressCountry": "KZ"
     },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 43.201302,
+      "longitude": 76.900575
+    },
+    "openingHours": "Mo-Su 00:00-23:59",
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
       "opens": "00:00",
       "closes": "23:59"
     },
-    "priceRange": "от 9 500 ₸/мес"
+    "priceRange": "от 18 000 ₸/мес"
   }
   </script>
 
@@ -92,28 +114,30 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
   </noscript>
 
-  <!-- Meta Pixel Code -->
+  <!-- Meta Pixel + Clarity: только после «Принять» в cookie-баннере -->
   <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '938295558861075');
-    fbq('track', 'PageView');
-  </script>
-  <!-- End Meta Pixel Code -->
+    window.__marketingTagsLoaded = false;
+    window.loadMarketingTags = function loadMarketingTags() {
+      if (window.__marketingTagsLoaded) return;
+      window.__marketingTagsLoaded = true;
 
-  <!-- Microsoft Clarity - behavioral analytics -->
-  <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "vpuh2a2ouz");
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+              'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '938295558861075');
+      fbq('track', 'PageView');
+
+      (function(c,l,a,r,i,t,y){
+          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "vpuh2a2ouz");
+    };
   </script>
 
   <!-- TipTop Pay: грузим отложенно, чтобы не блокировать LCP (нужен на страницах оплаты) -->
@@ -144,9 +168,5 @@
 
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <noscript>
-      <img height="1" width="1" style="display:none"
-           src="https://www.facebook.com/tr?id=938295558861075&ev=PageView&noscript=1"/>
-    </noscript>
   </body>
 </html>

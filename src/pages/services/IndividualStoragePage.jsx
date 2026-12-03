@@ -4,9 +4,7 @@ import {
   Truck,
   Sun,
   Briefcase,
-  Thermometer,
   ShieldCheck,
-  FileBadge,
   MapPin,
 } from 'lucide-react';
 
@@ -43,10 +41,14 @@ const USE_CASES = [
 ];
 
 const ADVANTAGES = [
-  { Icon: Thermometer, title: 'Климат-контроль', text: 'Отопление зимой, без сырости — подходит даже для мебели и документов.' },
   { Icon: ShieldCheck, title: 'Охрана 24/7', text: 'Видеонаблюдение и контроль доступа. Доступ только у вас — личный код и ключ.' },
-  { Icon: FileBadge, title: 'Страхование вещей', text: 'Базовая страховка включена в стоимость. Можно подключить расширенную за доплату.' },
-  { Icon: MapPin, title: 'В черте города', text: '2 филиала в Алматы, 15 минут от центра — не нужно ехать за город.' },
+  { Icon: MapPin, title: 'В черте города', text: 'Склад в ЖК «Комфорт Сити», проспект Серкебаева, 146.' },
+];
+
+const PRICE_ROWS = [
+  { size: '3 м²', lower: '24 000 ₸', upper: '18 000 ₸' },
+  { size: '6 м²', lower: '48 000 ₸', upper: '36 000 ₸' },
+  { size: '7 м²', lower: '56 000 ₸', upper: '42 000 ₸' },
 ];
 
 const STEPS = [
@@ -108,7 +110,7 @@ export default function IndividualStoragePage() {
       <ServiceHero
         badge="Индивидуальное хранение"
         title="Аренда бокса в Алматы — индивидуальное хранение"
-        description="Личный бокс 2–100 м² с климат-контролем и охраной. Доступ 24/7 только у вас. Для дома и бизнеса, от 1 месяца."
+        description="Личный бокс 3, 6 или 7 м² с охраной. Доступ 24/7 только у вас. Для дома и бизнеса, от 1 месяца."
         ctaLabel="Подобрать бокс"
         onCtaClick={scrollToBooking}
         videoSrc="/videos/individualnoe-hranenie.mp4"
@@ -119,6 +121,34 @@ export default function IndividualStoragePage() {
       <InlineBookingScheme ref={schemeRef} format="INDIVIDUAL" />
 
       <OtherFormatsBlock exclude="INDIVIDUAL" />
+
+      <section id="ceny" className="w-full bg-white py-12 sm:py-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <header className="mx-auto mb-8 max-w-2xl text-center">
+            <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl">Цены</h2>
+            <p className="mt-3 text-sm text-[#555A65]">
+              Нижний ярус — 8 000 ₸ за м² в месяц, верхний — 6 000 ₸.
+            </p>
+          </header>
+          <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
+            <div className="grid grid-cols-3 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
+              <div className="p-4">Размер</div>
+              <div className="p-4">Нижний ярус</div>
+              <div className="p-4">Верхний ярус</div>
+            </div>
+            {PRICE_ROWS.map((row) => (
+              <div key={row.size} className="grid grid-cols-3 border-t border-[#e5e9ed] text-sm text-[#374151]">
+                <div className="p-4 font-medium">{row.size}</div>
+                <div className="p-4">{row.lower}</div>
+                <div className="p-4">{row.upper}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mx-auto mt-4 max-w-3xl text-center text-sm text-[#555A65]">
+            Скидка при разовой оплате: за полгода — 10%, за год — 15%.
+          </p>
+        </div>
+      </section>
 
       <UsefulGrid
         id="kak-rabotaet"
@@ -143,7 +173,7 @@ export default function IndividualStoragePage() {
         id="preimuschestva"
         title="Что входит в стоимость"
         items={ADVANTAGES}
-        columns={4}
+        columns={2}
         background="bg-[#F7FAF9]"
       />
 

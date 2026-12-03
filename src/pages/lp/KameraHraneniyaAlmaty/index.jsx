@@ -63,17 +63,17 @@ const STORE_ITEMS = [
 ];
 
 const PRICING = [
-  { volume: '0.25 м³', label: '1 чемодан', price: '1 000 ₸/сутки' },
-  { volume: '0.5 м³', label: '2 чемодана + сумка', price: '2 000 ₸/сутки' },
-  { volume: '1 м³', label: '3–4 коробки', price: '4 000 ₸/сутки' },
-  { volume: '2 м³', label: 'Большой груз', price: '8 000 ₸/сутки' },
+  { area: '1 м²', label: '1 сутки', price: '4 000 ₸' },
+  { area: '2 м²', label: '1 сутки', price: '8 000 ₸' },
+  { area: '3 м²', label: '1 сутки', price: '12 000 ₸' },
+  { area: '4 м²', label: '1 сутки', price: '16 000 ₸' },
 ];
 
 const STEPS = [
   {
     num: '1',
-    title: 'Привозите вещи в филиал',
-    text: 'Любой из двух филиалов в черте Алматы. Бронь места можно сделать заранее по телефону.',
+    title: 'Привозите вещи на склад',
+    text: 'Привозите вещи на склад в ЖК «Комфорт Сити», проспект Серкебаева, 146. Бронь места можно сделать заранее.',
   },
   {
     num: '2',
@@ -103,7 +103,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Можно ли продлить хранение?',
-    a: 'Да, в любой момент по телефону или непосредственно в филиале. Доплата только за дополнительные сутки.',
+    a: 'Да, в любой момент по телефону или непосредственно на складе. Доплата только за дополнительные сутки.',
   },
 ];
 
@@ -122,7 +122,7 @@ export default function KameraHraneniyaAlmatyPage() {
     >
       <LpHelmet
         title="Камера хранения в Алматы · от 1 дня · ExtraSpace"
-        description="Хранение чемоданов и коробок от 24 часов до 2 недель. В черте Алматы — НЕ аэропорт. 4 000 ₸/м³ в сутки."
+        description="Хранение чемоданов и коробок от 24 часов до 2 недель. В черте Алматы — НЕ аэропорт. 4 000 ₸ в сутки за 1 м²."
         canonical={CANONICAL}
         ogImage="/og/lp-kamera-hraneniya.png"
         ogImageAlt="Камера хранения в Алматы — ExtraSpace"
@@ -152,7 +152,7 @@ export default function KameraHraneniyaAlmatyPage() {
             Камера хранения в Алматы · от 1 дня
           </h1>
           <p className="mt-4 max-w-2xl text-sm text-white/85 sm:mt-5 sm:text-base md:text-lg">
-            Чемоданы, сумки, коробки — храним посуточно. От 4 000 ₸ за м³ в сутки.
+            Чемоданы, сумки, коробки — храним посуточно. 4 000 ₸ в сутки за 1 м².
           </p>
 
           {/* Disclaimer per ТЗ */}
@@ -249,26 +249,22 @@ export default function KameraHraneniyaAlmatyPage() {
               Цены
             </h2>
             <p className="mt-3 text-sm text-[#555A65] sm:text-base">
-              Базовый тариф — <strong className="text-[#273655]">4 000 ₸ за м³ в сутки</strong>. Платите ровно за объём, который занимаете.
+              Базовый тариф — <strong className="text-[#273655]">4 000 ₸ в сутки за 1 м²</strong>. Итог = м² × сутки × 4 000 ₸.
             </p>
           </header>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PRICING.map((row) => (
               <article
-                key={row.volume}
+                key={row.area}
                 className="flex flex-col gap-3 rounded-3xl border border-[#e5e9ed] bg-white p-6 shadow-sm"
               >
-                <p className="text-xs uppercase tracking-wide text-[#6b7280]">{row.volume}</p>
+                <p className="text-xs uppercase tracking-wide text-[#6b7280]">{row.area}</p>
                 <p className="font-soyuz-grotesk text-2xl font-bold text-[#202422]">{row.label}</p>
                 <p className="mt-auto text-xl font-bold text-[#31876D]">{row.price}</p>
               </article>
             ))}
           </div>
-
-          <p className="mx-auto mt-8 max-w-2xl rounded-2xl bg-white/70 p-4 text-center text-xs text-[#6b7280]">
-            Бронируете на 7–14 дней? Спросите менеджера про скидку — есть гибкие тарифы для длинных периодов.
-          </p>
         </div>
       </section>
 
@@ -303,7 +299,7 @@ export default function KameraHraneniyaAlmatyPage() {
       <MiniFormSection
         serviceType={SERVICE_TYPE}
         title="Привезти сегодня?"
-        description="Оставьте контакт — менеджер ExtraSpace согласует удобное время и адрес ближайшего филиала."
+        description="Оставьте контакт — менеджер ExtraSpace согласует удобное время на складе в ЖК «Комфорт Сити»."
       />
 
       <FAQAccordion
@@ -320,7 +316,7 @@ export default function KameraHraneniyaAlmatyPage() {
             Привезу сегодня
           </h2>
           <p className="mt-4 text-sm text-white/80 sm:text-base">
-            Оставьте заявку — забронируем место в филиале и пришлём адрес. Никаких очередей при сдаче.
+            Оставьте заявку — забронируем место на складе и пришлём адрес. Никаких очередей при сдаче.
           </p>
 
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
