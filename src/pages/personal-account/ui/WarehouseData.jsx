@@ -1339,6 +1339,13 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
               warehouse={selectedWarehouse}
               storageBoxes={storageBoxes}
               onBoxSelect={async (storage) => {
+                const mapTier = selectedWarehouse?.name?.toLowerCase().includes('mega')
+                  ? megaSelectedMap
+                  : komfortSelectedMap;
+                const storageWithTier = {
+                  ...storage,
+                  tier: storage?.tier ?? mapTier ?? 1,
+                };
                 if ((storage?.status === 'PENDING' || storage?.status === 'OCCUPIED') && isAdminOrManager) {
                   setIsLoadingPendingOrder(true);
                   try {
@@ -1355,11 +1362,11 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
                       console.error('Ошибка при загрузке заказа:', error);
                     }
                   } finally {
-                    setPreviewStorage(storage);
+                    setPreviewStorage(storageWithTier);
                     setIsLoadingPendingOrder(false);
                   }
                 } else {
-                  setPreviewStorage(storage);
+                  setPreviewStorage(storageWithTier);
                 }
               }}
               selectedStorage={previewStorage}
