@@ -2225,11 +2225,18 @@ const HomePage = memo(({
 
   const handleBoxSelect = useCallback(async (storage) => {
     setHighlightedBoxes([]);
+    const mapTier = selectedWarehouse?.name?.toLowerCase?.().includes('mega')
+      ? megaSelectedMap
+      : komfortSelectedMap;
+    const storageWithTier = {
+      ...storage,
+      tier: storage?.tier ?? mapTier ?? 1,
+    };
     if ((['OCCUPIED', 'PENDING', 'CANCELED'].includes(storage?.status)) && isAdminOrManager) {
       setIsLoadingPendingOrder(true);
       try {
         const order = await ordersApi.getPendingOrderByStorageId(storage.id);
-        setPreviewStorage(storage);
+        setPreviewStorage(storageWithTier);
         if ((order?.cancel_status === 'PENDING') || (order?.status === 'CANCELED' && order?.cancel_status === 'SIGNED')) {
           setOrderForReturnApproval(order);
           setIsReturnApprovalModalOpen(true);
@@ -2249,13 +2256,13 @@ const HomePage = memo(({
       }
     } else {
       if (storage?.status === "VACANT") {
-        setBoxVisualStorage(storage);
+        setBoxVisualStorage(storageWithTier);
         setIsBoxVisualModalOpen(true);
       } else {
-        setPreviewStorage(storage);
+        setPreviewStorage(storageWithTier);
       }
     }
-  }, [isAdminOrManager]);
+  }, [isAdminOrManager, selectedWarehouse?.name, megaSelectedMap, komfortSelectedMap]);
 
   const renderWarehouseScheme = ({ isFullscreen = false } = {}) => {
     if (!selectedWarehouse) {
@@ -3221,7 +3228,11 @@ const HomePage = memo(({
         storage={boxVisualStorage}
         selectedWarehouse={selectedWarehouse}
         onTakeBox={(s) => {
-          if (s) setPreviewStorage(s);
+          if (!s) return;
+          const mapTier = selectedWarehouse?.name?.toLowerCase?.().includes('mega')
+            ? megaSelectedMap
+            : komfortSelectedMap;
+          setPreviewStorage({ ...s, tier: s.tier ?? mapTier ?? 1 });
         }}
       />
 

@@ -3,6 +3,7 @@ import housePlanIcon from '../../assets/house-plan_5203481 1.svg';
 import warehouseImg from '../../assets/warehouse.png';
 import api from '../../shared/api/axios';
 import { FormSelect } from '@/shared/ui/FormSelect.jsx';
+import { getCloudMonthlyPrice } from '@/shared/config/cloudPricing.js';
 
 const MONTH_OPTIONS = [
   { value: '1', label: '1 месяц' },
@@ -134,9 +135,9 @@ const CostCalculator = () => {
         // Для индивидуального хранения используем м2
         serviceType = `M2_${pricingType}`;
       } else if (type === 'CLOUD') {
-        // Для облачного хранения: до 18м3 - 9500тг, от 18м3+ - 9000тг (без скидки по месяцам)
-        const cloudPrice = area < 18 ? 9500 : 9000;
-        const total = cloudPrice * area * month;
+        // Бриф Extra Space: ступени 1/2/3/5/15 м³ → 10000/8000/6000/5000/4000
+        const monthly = getCloudMonthlyPrice(area);
+        const total = monthly * month;
         setTotalCost(Math.round(total));
         localStorage.setItem("calculated_price", Math.round(total))
         setError(null);
