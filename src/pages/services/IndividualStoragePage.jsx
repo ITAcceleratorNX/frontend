@@ -16,6 +16,8 @@ import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
+import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
+import { INDIVIDUAL_FAQ_EXTRA, BOX_PRICE_ROWS, BOX_PRICE_NOTE } from '../../shared/seo/siteContent.js';
 
 const USE_CASES = [
   {
@@ -45,12 +47,6 @@ const ADVANTAGES = [
   { Icon: MapPin, title: 'В черте города', text: 'Склад в ЖК «Комфорт Сити», проспект Серкебаева, 146.' },
 ];
 
-const PRICE_ROWS = [
-  { size: '3 м²', lower: '24 000 ₸', upper: '18 000 ₸' },
-  { size: '6 м²', lower: '48 000 ₸', upper: '36 000 ₸' },
-  { size: '7 м²', lower: '56 000 ₸', upper: '42 000 ₸' },
-];
-
 const STEPS = [
   { num: '1', title: 'Бронируете онлайн', text: '5 минут, без визита — выбираете размер и срок.' },
   { num: '2', title: 'Подписываете договор по СМС', text: 'Электронный договор приходит на телефон.' },
@@ -59,6 +55,7 @@ const STEPS = [
 ];
 
 const FAQ_ITEMS = [
+  ...INDIVIDUAL_FAQ_EXTRA,
   { q: 'Какой минимальный срок аренды?', a: 'От 1 месяца. Дальше можно продлевать в любой момент онлайн.' },
   {
     q: 'Что нельзя хранить в боксе?',
@@ -110,7 +107,7 @@ export default function IndividualStoragePage() {
       <ServiceHero
         badge="Индивидуальное хранение"
         title="Аренда бокса в Алматы — индивидуальное хранение"
-        description="Личный бокс 3, 6 или 7 м² с охраной. Доступ 24/7 только у вас. Для дома и бизнеса, от 1 месяца."
+        description="Аренда бокса для хранения вещей в Алматы: личный бокс 3, 6 или 7 м² на складе в ЖК «Комфорт Сити», доступ 24/7. Для дома и бизнеса, от 1 месяца."
         ctaLabel="Подобрать бокс"
         onCtaClick={scrollToBooking}
         videoSrc="/videos/individualnoe-hranenie.mp4"
@@ -126,9 +123,7 @@ export default function IndividualStoragePage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <header className="mx-auto mb-8 max-w-2xl text-center">
             <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl">Цены</h2>
-            <p className="mt-3 text-sm text-[#555A65]">
-              Нижний ярус — 8 000 ₸ за м² в месяц, верхний — 6 000 ₸.
-            </p>
+            <p className="mt-3 text-sm text-[#555A65]">{BOX_PRICE_NOTE}</p>
           </header>
           <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
             <div className="grid grid-cols-3 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
@@ -136,7 +131,7 @@ export default function IndividualStoragePage() {
               <div className="p-4">Нижний ярус</div>
               <div className="p-4">Верхний ярус</div>
             </div>
-            {PRICE_ROWS.map((row) => (
+            {BOX_PRICE_ROWS.map((row) => (
               <div key={row.size} className="grid grid-cols-3 border-t border-[#e5e9ed] text-sm text-[#374151]">
                 <div className="p-4 font-medium">{row.size}</div>
                 <div className="p-4">{row.lower}</div>
@@ -144,9 +139,6 @@ export default function IndividualStoragePage() {
               </div>
             ))}
           </div>
-          <p className="mx-auto mt-4 max-w-3xl text-center text-sm text-[#555A65]">
-            Скидка при разовой оплате: за полгода — 10%, за год — 15%.
-          </p>
         </div>
       </section>
 
@@ -183,6 +175,7 @@ export default function IndividualStoragePage() {
         subtitle="Если не нашли ответ — оставьте контакт выше, и мы перезвоним."
       />
 
+      <ServiceFactsBlock />
     </ServiceShell>
   );
 }

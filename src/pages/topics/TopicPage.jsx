@@ -10,7 +10,9 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
 } from '../../shared/seo/pageMeta.js';
-import { TOPIC_PAGES, TOPIC_NAV_LINKS } from './topicConfigs.js';
+import { TOPIC_PAGES, TOPIC_NAV_LINKS, BOX_PRICE_ROWS } from './topicConfigs.js';
+import { BOX_PRICE_NOTE } from '../../shared/seo/siteContent.js';
+import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import NotFoundPage from '../not-found/index.jsx';
 
 export default function TopicPage({ slug: slugProp }) {
@@ -57,6 +59,11 @@ export default function TopicPage({ slug: slugProp }) {
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
             {topic.description}
           </p>
+          {topic.priceNote ? (
+            <p className="mt-3 max-w-2xl text-sm font-medium text-[#202422] sm:text-base">
+              {topic.priceNote}
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => navigate(topic.ctaTo)}
@@ -67,6 +74,29 @@ export default function TopicPage({ slug: slugProp }) {
           </button>
         </div>
       </section>
+
+      {topic.showBoxPrices ? (
+        <section className="w-full bg-white py-10 sm:py-12">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="font-soyuz-grotesk mb-3 text-2xl font-bold text-[#202422] sm:text-3xl">Цены</h2>
+            <p className="mb-4 max-w-2xl text-sm text-[#5C625F]">{BOX_PRICE_NOTE}</p>
+            <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
+              <div className="grid grid-cols-3 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
+                <div className="p-4">Размер</div>
+                <div className="p-4">Нижний ярус</div>
+                <div className="p-4">Верхний ярус</div>
+              </div>
+              {BOX_PRICE_ROWS.map((row) => (
+                <div key={row.size} className="grid grid-cols-3 border-t border-[#e5e9ed] text-sm text-[#374151]">
+                  <div className="p-4 font-medium">{row.size}</div>
+                  <div className="p-4">{row.lower}</div>
+                  <div className="p-4">{row.upper}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <UsefulGrid
         id="preimuschestva"
@@ -127,6 +157,8 @@ export default function TopicPage({ slug: slugProp }) {
           </div>
         </div>
       </section>
+
+      <ServiceFactsBlock />
     </ServiceShell>
   );
 }

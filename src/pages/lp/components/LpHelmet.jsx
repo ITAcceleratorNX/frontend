@@ -25,7 +25,11 @@ const BRANCH = {
   postalCode: '050060',
   addressCountry: 'KZ',
   geo: { latitude: 43.201302, longitude: 76.900575 },
-  sameAs: ['https://2gis.kz/almaty/firm/70000001109783334'],
+  sameAs: [
+    'https://2gis.kz/almaty/firm/70000001109783334',
+    'https://yandex.kz/maps/org/extra_space/12951769370/',
+    'https://www.instagram.com/extraspace.kz',
+  ],
 };
 
 const PHONE_E164 = '+77783911425';

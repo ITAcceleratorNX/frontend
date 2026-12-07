@@ -62,10 +62,13 @@ import QuickBookingSection from "../../../src/pages/home/components/QuickBooking
 import BranchesSection from "../../../src/pages/home/components/BranchesSection.jsx";
 import WarehouseGallery from "../../../src/pages/home/components/WarehouseGallery.jsx";
 import StorageFormatsSection from "@/components/home/StorageFormatsSection.jsx";
+import BoxFitSection from "@/components/home/BoxFitSection.jsx";
 import StorageFormatsExplainerSection from "@/components/home/StorageFormatsExplainerSection.jsx";
 import TopicLinksSection from "@/components/home/TopicLinksSection.jsx";
+import HomePricesFaqSection from "@/components/home/HomePricesFaqSection.jsx";
 import PageSeo from "../../shared/seo/PageSeo";
-import { PAGE_SEO, buildSelfStorageJsonLd, RU_KK_HREFLANG } from "../../shared/seo/pageMeta";
+import { PAGE_SEO, buildSelfStorageJsonLd, buildFaqPageJsonLd, RU_KK_HREFLANG } from "../../shared/seo/pageMeta";
+import { HOME_FAQ } from "../../shared/seo/siteContent.js";
 import WarehouseSchemePanel from "../../../src/pages/home/components/order/WarehouseSchemePanel.jsx";
 import StorageWarnings from "../../../src/pages/home/components/order/StorageWarnings.jsx";
 import IndividualStorageSummary from "../../../src/pages/home/components/order/IndividualStorageSummary.jsx";
@@ -254,6 +257,8 @@ const HomePage = memo(({
   const promoBookButtonRef = useRef(null);
   const individualGuideHighlightClearRef = useRef(null);
   const [galleryBookingFocusToken, setGalleryBookingFocusToken] = useState(0);
+  /** Размер бокса из блока «Что поместится» → фильтр на схеме */
+  const [guidedBoxSearchSize, setGuidedBoxSearchSize] = useState(undefined);
   const [individualGuideHighlight, setIndividualGuideHighlight] = useState(null);
   const [individualMonths, setIndividualMonths] = useState("1");
   /** После выбора срока в селекте — показываем неон на доставке и доп. услугах */
@@ -1771,6 +1776,14 @@ const HomePage = memo(({
     openStorageFormatModal(formatKey);
   }, [openStorageFormatModal]);
 
+  const handleBoxFitSelect = useCallback((sizeM2) => {
+    setGuidedBoxSearchSize(sizeM2 != null ? String(sizeM2) : undefined);
+    setActiveStorageTab("INDIVIDUAL");
+    setCityStoragePhase(CITY_STORAGE_PHASE.BOOKING);
+    setIsStorageFormatModalOpen(true);
+    setGalleryBookingFocusToken((t) => t + 1);
+  }, []);
+
   /**
    * Embed-режим: страница встроена в product-страницу как inline-секция.
    * Сразу открываем нужный формат в фазе BOOKING и предзаполняем параметры,
@@ -2492,7 +2505,7 @@ const HomePage = memo(({
           path={PAGE_SEO.home.path}
           hreflang={RU_KK_HREFLANG.home}
           ogLocale="ru_KZ"
-          jsonLd={buildSelfStorageJsonLd()}
+          jsonLd={[buildSelfStorageJsonLd(), buildFaqPageJsonLd(HOME_FAQ)]}
           jsonLdId="home"
         />
       )}
@@ -2802,9 +2815,10 @@ const HomePage = memo(({
                     onHighlightedBoxes={setHighlightedBoxes}
                     onBoxSelect={handleBoxSelect}
                     initialSearchSize={
-                      isEmbed && bookingEmbedFormat === "INDIVIDUAL"
+                      guidedBoxSearchSize ??
+                      (isEmbed && bookingEmbedFormat === "INDIVIDUAL"
                         ? embedInitialVolume
-                        : undefined
+                        : undefined)
                     }
                   />
                 </div>
@@ -3173,9 +3187,18 @@ const HomePage = memo(({
 
       {!isEmbed && <StorageFormatsSection />}
 
+      {!isEmbed && (
+        <BoxFitSection
+          warehouses={apiWarehouses.length > 0 ? apiWarehouses : warehouses}
+          onSelectSize={handleBoxFitSelect}
+        />
+      )}
+
       {!isEmbed && <StorageFormatsExplainerSection />}
 
       {!isEmbed && <TopicLinksSection />}
+
+      {!isEmbed && <HomePricesFaqSection />}
 
       {!isEmbed && <CallbackRequestSection showRegisterPrompt={!isAuthenticated} />}
 

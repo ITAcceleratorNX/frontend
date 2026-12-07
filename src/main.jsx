@@ -29,4 +29,12 @@ createRoot(rootElement).render(
   <StrictMode>
     <App />
   </StrictMode>,
-) 
+);
+
+// SEO-пререндер в статическом HTML нужен ботам без JS; после гидрации убираем,
+// чтобы не дублировать контент для пользователей (fallback к CSS :has / ~).
+requestAnimationFrame(() => {
+  document.querySelectorAll('[data-seo-prerender="true"]').forEach((el) => {
+    el.setAttribute('hidden', '');
+  });
+}); 

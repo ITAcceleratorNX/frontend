@@ -20,6 +20,13 @@ import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
+import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
+import {
+  CLOUD_FAQ_EXTRA,
+  CLOUD_PRICE_TIERS,
+  CLOUD_PRICE_EXAMPLE,
+  CLOUD_WAREHOUSE_NOTE,
+} from '../../shared/seo/siteContent.js';
 
 const STEPS = [
   {
@@ -61,6 +68,7 @@ const WHAT_TO_STORE = [
 ];
 
 const FAQ_ITEMS = [
+  ...CLOUD_FAQ_EXTRA,
   { q: 'Минимальный срок?', a: 'От 1 месяца. Дальше — гибкое продление с любого числа месяца.' },
   {
     q: 'Как платить — картой или безналом?',
@@ -80,7 +88,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Есть ли договор для юр.лиц?',
-    a: 'Да: договор + акт приёма-передачи + ежемесячный счёт. Подключение «как офис» — только безнал.',
+    a: 'Да: договор, счёт и акт. Подключение «как офис» — только безнал.',
   },
 ];
 
@@ -120,6 +128,28 @@ export default function CloudStoragePage() {
         videoTitle="Облачное хранение — Extra Space"
       />
 
+      <section id="ceny-oblako" className="w-full bg-white py-10 sm:py-12">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="font-soyuz-grotesk mb-3 text-2xl font-bold text-[#202422] sm:text-3xl">
+            Цены облачного хранения
+          </h2>
+          <p className="mb-4 max-w-2xl text-sm text-[#5C625F]">{CLOUD_PRICE_EXAMPLE}</p>
+          <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
+            <div className="grid grid-cols-2 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
+              <div className="p-4">Объём</div>
+              <div className="p-4">Цена</div>
+            </div>
+            {CLOUD_PRICE_TIERS.map((row) => (
+              <div key={row.volume} className="grid grid-cols-2 border-t border-[#e5e9ed] text-sm text-[#374151]">
+                <div className="p-4 font-medium">{row.volume}</div>
+                <div className="p-4">{row.price}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mx-auto mt-4 max-w-2xl text-sm text-[#5C625F]">{CLOUD_WAREHOUSE_NOTE}</p>
+        </div>
+      </section>
+
       <InlineBookingScheme ref={schemeRef} format="CLOUD" />
 
       <OtherFormatsBlock exclude="CLOUD" />
@@ -156,6 +186,7 @@ export default function CloudStoragePage() {
         subtitle="Если не нашли ответ — оставьте контакт выше, и мы перезвоним."
       />
 
+      <ServiceFactsBlock />
     </ServiceShell>
   );
 }

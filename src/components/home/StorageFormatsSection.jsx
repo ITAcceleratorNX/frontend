@@ -14,6 +14,8 @@ const STORAGE_FORMATS = [
     imageAlt: "Индивидуальное хранение — личный бокс",
     loading: "eager",
     badge: "Популярно",
+    priceFrom: "18 000 ₸",
+    priceUnit: "/ мес",
   },
   {
     title: "Облачное хранение",
@@ -24,6 +26,8 @@ const STORAGE_FORMATS = [
     imageAlt: "Облачное хранение — оплата за объём вещей",
     loading: "lazy",
     badge: "Сервис",
+    priceFrom: "4 000 ₸",
+    priceUnit: "/ м³ в мес",
   },
   {
     title: "Камера хранения",
@@ -34,6 +38,8 @@ const STORAGE_FORMATS = [
     imageAlt: "Камера хранения — краткосрочное хранение",
     loading: "lazy",
     badge: "Быстро",
+    priceFrom: "4 000 ₸",
+    priceUnit: "/ сутки",
   },
 ];
 
@@ -98,7 +104,7 @@ export default function StorageFormatsSection() {
                   </span>
                 </div>
 
-                <div className="-mt-12 relative z-10 mx-3 flex min-h-[290px] flex-col rounded-2xl bg-white p-5 shadow-[0_12px_28px_rgba(15,23,42,0.12)] sm:min-h-[300px] sm:p-6">
+                <div className="-mt-12 relative z-10 mx-3 flex min-h-[310px] flex-col rounded-2xl bg-white p-5 shadow-[0_12px_28px_rgba(15,23,42,0.12)] sm:min-h-[320px] sm:p-6">
                   <h3 className="mb-2 text-xl font-bold leading-tight text-[#202422]">{item.title}</h3>
                   <p className="mb-4 text-sm leading-relaxed text-[#5C625F]">{item.description}</p>
                   <ul className="mb-5 space-y-2.5">
@@ -109,9 +115,16 @@ export default function StorageFormatsSection() {
                       </li>
                     ))}
                   </ul>
-                  <span className="mt-auto inline-flex items-center text-sm font-semibold text-black transition-colors group-hover:text-green-normal">
-                    Подробнее →
-                  </span>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-semibold text-[#202422] sm:text-[15px]">
+                      <span className="font-medium text-[#5C625F]">от </span>
+                      {item.priceFrom}
+                      <span className="font-medium text-[#5C625F]"> {item.priceUnit}</span>
+                    </p>
+                    <span className="inline-flex items-center rounded-xl border border-[#D1D5DB] px-3.5 py-2 text-sm font-semibold text-[#202422] transition-colors group-hover:border-[#31876D] group-hover:text-[#31876D]">
+                      Подробнее →
+                    </span>
+                  </div>
                 </div>
               </Link>
             </motion.article>

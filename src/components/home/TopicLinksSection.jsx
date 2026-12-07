@@ -2,8 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { TOPIC_NAV_LINKS } from '@/pages/topics/topicConfigs.js';
 
+const BUSINESS_SLUG = 'hranenie-dlya-biznesa';
+
 /**
  * Internal SEO links block for the home page (demand cluster landings).
+ * Карточка «Для бизнеса» — фирменный зелёный по макету.
  */
 export default function TopicLinksSection() {
   return (
@@ -16,19 +19,40 @@ export default function TopicLinksSection() {
           Отдельные страницы под частые запросы: кладовка, шины, мебель, переезд и хранение для бизнеса.
         </p>
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {TOPIC_NAV_LINKS.map((item) => (
-            <li key={item.slug}>
-              <Link
-                to={item.to}
-                className="flex h-full flex-col rounded-2xl border border-gray-200 bg-[#F7FAF9] p-4 hover:border-[#31876D]/40 transition-colors"
-              >
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#31876D] mb-1">
-                  {item.label}
-                </span>
-                <span className="text-sm font-semibold text-[#202422]">{item.title}</span>
-              </Link>
-            </li>
-          ))}
+          {TOPIC_NAV_LINKS.map((item) => {
+            const isBusiness = item.slug === BUSINESS_SLUG;
+            return (
+              <li key={item.slug}>
+                <Link
+                  to={item.to}
+                  className={
+                    isBusiness
+                      ? 'flex h-full flex-col rounded-2xl bg-[#31876D] p-4 text-white transition-opacity hover:opacity-95'
+                      : 'flex h-full flex-col rounded-2xl border border-gray-200 bg-[#F7FAF9] p-4 hover:border-[#31876D]/40 transition-colors'
+                  }
+                >
+                  <span
+                    className={
+                      isBusiness
+                        ? 'text-xs font-semibold uppercase tracking-wide text-white/80 mb-1'
+                        : 'text-xs font-semibold uppercase tracking-wide text-[#31876D] mb-1'
+                    }
+                  >
+                    {item.label}
+                  </span>
+                  <span
+                    className={
+                      isBusiness
+                        ? 'text-sm font-semibold text-white'
+                        : 'text-sm font-semibold text-[#202422]'
+                    }
+                  >
+                    {item.title}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
         <div className="mt-6 flex flex-wrap gap-4 text-sm">
           <Link to="/blog" className="font-semibold text-[#31876D] hover:underline">

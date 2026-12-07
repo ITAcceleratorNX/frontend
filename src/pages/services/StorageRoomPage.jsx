@@ -18,6 +18,8 @@ import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
+import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
+import { STORAGE_ROOM_FAQ_EXTRA } from '../../shared/seo/siteContent.js';
 
 const USE_CASES = [
   {
@@ -68,6 +70,7 @@ const STEPS = [
 ];
 
 const FAQ_ITEMS = [
+  ...STORAGE_ROOM_FAQ_EXTRA,
   { q: 'Какой минимальный срок?', a: 'От 1 дня (24 часа). Стоимость считаем посуточно.' },
   {
     q: 'Какой максимум?',
@@ -115,7 +118,7 @@ export default function StorageRoomPage() {
       <ServiceHero
         badge="Камера хранения"
         title="Камера хранения в Алматы — от 1 дня"
-        description="Краткосрочное хранение чемоданов, сумок и коробок: от 1 дня до 2 недель. 4 000 ₸ в сутки за 1 м². Склад в ЖК «Комфорт Сити»."
+        description="Камера хранения в городе, а не на вокзале или в аэропорту: склад в ЖК «Комфорт Сити», проспект Серкебаева, 146. Краткосрочное хранение чемоданов, сумок и коробок: от 1 дня до 2 недель. 4 000 ₸ в сутки за 1 м²."
         ctaLabel="Забронировать"
         onCtaClick={scrollToBooking}
         videoSrc="/videos/kamera-hraneniya.mp4"
@@ -159,6 +162,7 @@ export default function StorageRoomPage() {
         subtitle="Если не нашли ответ — оставьте контакт выше, и мы перезвоним."
       />
 
+      <ServiceFactsBlock />
     </ServiceShell>
   );
 }

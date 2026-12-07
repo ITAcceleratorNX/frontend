@@ -1,3 +1,5 @@
+import { SAME_AS } from './siteContent.js';
+
 /** SEO meta for public marketing pages (from SEO audit 29.07.2026). */
 export const SITE_ORIGIN = 'https://extraspace.kz';
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/Frame51.png`;
@@ -31,7 +33,7 @@ export const PAGE_SEO = {
   moving: {
     title: 'Хранение вещей при переезде в Алматы · Extra Space',
     description:
-      'Храните вещи между старой и новой квартирой: бокс 3, 6 или 7 м² или облачное хранение за м³. Перевозку не делаем — дадим контакты грузчиков.',
+      'Храните вещи между старой и новой квартирой: бокс 3, 6 или 7 м² или облачное хранение за м³.',
     path: '/moving',
   },
   about: {
@@ -78,7 +80,7 @@ export function buildSelfStorageJsonLd() {
     name: 'Extra Space',
     url: `${SITE_ORIGIN}/`,
     telephone: '+7 778 391 1425',
-    sameAs: ['https://2gis.kz/almaty/firm/70000001109783334'],
+    sameAs: SAME_AS,
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'проспект Серкебаева, 146',
