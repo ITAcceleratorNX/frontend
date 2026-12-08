@@ -245,7 +245,7 @@ const DatePicker = forwardRef(({
   const compactContainerClassName = cn(
     'relative flex w-full items-center',
     isInputVariant && 'h-12 rounded-2xl border border-gray-200 bg-white px-4 focus-within:ring-2 focus-within:ring-[#31876D]/30 focus-within:border-[#31876D]/50',
-    isAccountVariant && 'h-10 rounded-xl border border-gray-200 bg-white px-3 focus-within:ring-2 focus-within:ring-[#31876D]/20 focus-within:border-[#31876D]',
+    isAccountVariant && 'h-12 rounded-2xl border border-[#E6EAE8] bg-white px-3 focus-within:ring-2 focus-within:ring-[#31876D]/20 focus-within:border-[#31876D]',
     isSlateVariant && 'h-10 rounded-xl border border-slate-200 bg-white px-3 focus-within:ring-2 focus-within:ring-[#273655]/20 focus-within:border-[#273655]',
     isDarkVariant && 'h-9 rounded-xl border border-white/30 bg-transparent px-3 focus-within:border-white/60',
     error && 'border-red-500',

@@ -69,6 +69,22 @@ export function resolveCloudTier(volume) {
 }
 
 /**
+ * API-цены принимаем только если сетка валидна (бриф/Figma: 10/8/6/5/4).
+ * Иначе на экране остаются старые 8/6/5/5/4 и ломают калькулятор.
+ */
+export function resolveCloudTierPrices(tierPrices = {}) {
+  const values = CLOUD_VOLUME_TIERS.map((tier) => Number(tierPrices?.[tier.priceType]));
+  if (values.some((v) => !Number.isFinite(v) || v <= 0)) return {};
+  // Невозрастающая шкала; база «от 1 м³» не ниже 10 000; соседние ступени не дублируются зря
+  for (let i = 1; i < values.length; i += 1) {
+    if (values[i] > values[i - 1]) return {};
+  }
+  if (values[0] < 10000) return {};
+  if (values[2] === values[3]) return {};
+  return tierPrices;
+}
+
+/**
  * Цена за 1 м³ в месяц для указанного объёма.
  * @param {number} volume объём в м³
  * @param {Record<string, number>} [tierPrices] цены из API по типам CLOUD_M3_TIER_*
@@ -76,7 +92,8 @@ export function resolveCloudTier(volume) {
  */
 export function getCloudPricePerM3(volume, tierPrices = {}) {
   const tier = resolveCloudTier(volume);
-  const apiPrice = Number(tierPrices?.[tier.priceType]);
+  const safe = resolveCloudTierPrices(tierPrices);
+  const apiPrice = Number(safe?.[tier.priceType]);
   return Number.isFinite(apiPrice) && apiPrice > 0 ? apiPrice : tier.defaultPricePerM3;
 }
 
@@ -99,8 +116,9 @@ export function getCloudMonthlyPrice(volume, tierPrices = {}) {
  * @param {Record<string, number>} [tierPrices] цены из API по типам CLOUD_M3_TIER_*
  */
 export function getCloudTierRows(tierPrices = {}) {
+  const safe = resolveCloudTierPrices(tierPrices);
   return CLOUD_VOLUME_TIERS.map((tier) => {
-    const apiPrice = Number(tierPrices?.[tier.priceType]);
+    const apiPrice = Number(safe?.[tier.priceType]);
     const pricePerM3 =
       Number.isFinite(apiPrice) && apiPrice > 0 ? apiPrice : tier.defaultPricePerM3;
     return {

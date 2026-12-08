@@ -16,7 +16,7 @@ function WarehouseSchemePanel({ dropdownItems = [],
 
     return (
         <div
-            className="rounded-2xl h-[78vh] min-h-[450px] flex flex-col"
+            className="flex h-full min-h-[450px] flex-col rounded-2xl"
             style={{
                 background: "linear-gradient(to bottom, #00A991 0%, #31876D 100%)",
                 padding: "20px",

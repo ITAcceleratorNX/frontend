@@ -39,12 +39,7 @@ export default function IndividualStorageSummary({
                                            handleRemovePromoCode,
                                            selectedWarehouse,
                                        }) {
-    const showSimpleGuide =
-        Boolean(
-            guideMessage &&
-            onGuideClick &&
-            (!previewStorage || previewStorage.status === "VACANT")
-        );
+    const showSimpleGuide = Boolean(guideMessage && onGuideClick && !previewStorage);
 
     if (showSimpleGuide) {
         return (

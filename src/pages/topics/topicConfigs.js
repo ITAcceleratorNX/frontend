@@ -20,6 +20,7 @@ import {
   MEBEL_PRICE_LINE,
   SHINY_PRICE_EXAMPLE,
   BOX_PRICE_ROWS,
+  DELIVERY_STEP_TEXT,
 } from '../../shared/seo/siteContent.js';
 
 /**
@@ -92,7 +93,7 @@ export const TOPIC_PAGES = {
     ],
     steps: [
       { num: '1', title: 'Оставляете заявку', text: 'Облачное хранение или аренда бокса — что удобнее.' },
-      { num: '2', title: 'Сдаёте комплект', text: 'Привозите на склад сами или с грузчиками, контакты дадим.' },
+      { num: '2', title: 'Сдаёте комплект', text: DELIVERY_STEP_TEXT },
       { num: '3', title: 'Забираете к сезону', text: 'Выдадим по запросу или заберёте сами из бокса.' },
     ],
     faq: [
@@ -127,7 +128,7 @@ export const TOPIC_PAGES = {
     ],
     steps: [
       { num: '1', title: 'Оцениваете объём', text: 'Выбираете бокс на схеме или облачный тариф по м³.' },
-      { num: '2', title: 'Привозите вещи', text: 'Сами или с грузчиками, контакты дадим по запросу.' },
+      { num: '2', title: 'Привозите вещи', text: DELIVERY_STEP_TEXT },
       { num: '3', title: 'Храните спокойно', text: 'Забираете вещи, когда ремонт или переезд закончены.' },
     ],
     faq: [
@@ -165,7 +166,7 @@ export const TOPIC_PAGES = {
     ],
     steps: [
       { num: '1', title: 'Оставляете заявку', text: 'Бокс или облачное хранение — что удобнее.' },
-      { num: '2', title: 'Привозите вещи', text: 'Сами или с грузчиками, контакты дадим.' },
+      { num: '2', title: 'Привозите вещи', text: DELIVERY_STEP_TEXT },
       { num: '3', title: 'Забираете, когда готовы', text: 'Из бокса или со склада по запросу.' },
     ],
     faq: [

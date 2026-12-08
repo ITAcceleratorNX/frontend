@@ -127,7 +127,7 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
       aria-labelledby="box-fit-heading"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-[28px] bg-[#F5F6F8] p-5 sm:p-7 lg:p-8">
+        <div className="overflow-hidden rounded-[32px] bg-[#F5F6F8] p-5 sm:rounded-[40px] sm:p-7 lg:p-8">
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-10">
             <div className="flex flex-col justify-center">
               <h2
@@ -167,28 +167,36 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                 })}
               </div>
 
-              <p className="mb-3 text-sm font-medium text-[#202422]">{active.fitLabel}</p>
+              <p className="mb-3 text-sm leading-relaxed text-[#5C625F]">
+                <span className="font-semibold text-[#202422]">Поместится:</span>{" "}
+                {active.fitLabel.replace(/^Поместится:\s*/i, "")}
+              </p>
 
-              <p className="mb-6 flex items-center gap-2 text-sm text-[#5C625F]">
-                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#31876D]" aria-hidden />
+              <p className="mb-6 flex items-center gap-2.5 text-sm font-medium text-[#31876D]">
+                <span className="relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center" aria-hidden>
+                  <span className="absolute inset-0 rounded-full bg-[#31876D]/25" />
+                  <span className="relative h-2 w-2 rounded-full bg-[#31876D]" />
+                </span>
                 <span>
                   Сейчас свободно{" "}
-                  <span className="font-semibold text-[#31876D]">
+                  <span className="font-semibold">
                     {vacantCount} {pluralizeBoxes(vacantCount)} {active.vacantLabel}
                   </span>
                 </span>
               </p>
 
-              <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                <p className="text-lg font-semibold text-[#202422] sm:text-xl">
-                  <span className="text-[#5C625F]">от </span>
-                  {active.priceLabel}
-                  <span className="text-[#5C625F]"> / мес</span>
-                </p>
+              <div className="mt-auto flex flex-col gap-3 rounded-full bg-white p-1.5 pl-5 shadow-sm sm:flex-row sm:items-center sm:gap-4">
+                <div className="min-w-0 flex-1 py-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-[#5C625F]">от</p>
+                  <p className="leading-none">
+                    <span className="text-xl font-bold text-[#202422] sm:text-2xl">{active.priceLabel}</span>
+                    <span className="ml-1 text-sm font-medium text-[#5C625F]">/ мес</span>
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => onSelectSize?.(active.searchSize)}
-                  className="inline-flex items-center justify-center rounded-2xl bg-[#31876D] px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:text-base"
+                  className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#31876D] px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:text-base"
                 >
                   {active.ctaLabel}
                 </button>

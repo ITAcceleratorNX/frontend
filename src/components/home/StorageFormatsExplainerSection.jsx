@@ -32,8 +32,8 @@ export default function StorageFormatsExplainerSection() {
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="lg:col-span-5">
-            <h2 className="font-soyuz-grotesk text-3xl font-bold leading-tight text-[#202422] sm:text-4xl md:text-5xl">
-              Какой формат подойдет именно вам?
+            <h2 className="font-soyuz-grotesk text-3xl font-bold lowercase leading-tight text-[#202422] sm:text-4xl md:text-5xl">
+              какой формат подойдет именно вам?
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
               Выберите формат под задачу: постоянный личный доступ, хранение без постоянного доступа к вещам или краткосрочное размещение.

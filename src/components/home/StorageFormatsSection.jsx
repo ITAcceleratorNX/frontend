@@ -63,16 +63,16 @@ const cardVariants = {
 
 export default function StorageFormatsSection() {
   return (
-    <section id="storage-formats-section" className="w-full bg-stone-50 py-12 sm:py-16 lg:py-20">
+    <section id="storage-formats-section" className="w-full bg-[#F5F6F8] py-12 sm:py-16 lg:py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex items-end justify-between sm:mb-10">
-          <h2 className="font-soyuz-grotesk text-3xl font-bold text-[#202422] sm:text-4xl md:text-5xl">
-            Форматы хранения
+        <div className="mb-8 sm:mb-10">
+          <h2 className="font-soyuz-grotesk text-3xl font-bold lowercase leading-none text-[#202422] sm:text-4xl md:text-5xl">
+            форматы хранения
           </h2>
         </div>
 
         <motion.div
-          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -83,9 +83,9 @@ export default function StorageFormatsSection() {
               <Link
                 to={item.to}
                 aria-label={`${item.title} — перейти на страницу услуги`}
-                className="group block h-full rounded-2xl bg-[#F5F6F8] p-2 transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-normal focus-visible:ring-offset-2"
+                className="group block h-full overflow-hidden rounded-[28px] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)] transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-normal focus-visible:ring-offset-2"
               >
-                <div className="relative overflow-hidden rounded-2xl">
+                <div className="relative overflow-hidden">
                   <picture>
                     {item.imageWebp && <source srcSet={item.imageWebp} type="image/webp" />}
                     <img
@@ -95,35 +95,42 @@ export default function StorageFormatsSection() {
                       decoding="async"
                       width="1200"
                       height="900"
-                      className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="aspect-[16/11] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   </picture>
 
-                  <span className="absolute right-3 top-3 rounded-full bg-[#111827] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                  <span className="absolute right-3 top-3 rounded-full bg-[#111827]/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
                     {item.badge}
                   </span>
                 </div>
 
-                <div className="-mt-12 relative z-10 mx-3 flex min-h-[310px] flex-col rounded-2xl bg-white p-5 shadow-[0_12px_28px_rgba(15,23,42,0.12)] sm:min-h-[320px] sm:p-6">
+                <div className="relative z-10 -mt-10 mx-3 mb-3 flex min-h-[300px] flex-col rounded-[24px] bg-white p-5 sm:min-h-[310px] sm:p-6">
                   <h3 className="mb-2 text-xl font-bold leading-tight text-[#202422]">{item.title}</h3>
                   <p className="mb-4 text-sm leading-relaxed text-[#5C625F]">{item.description}</p>
-                  <ul className="mb-5 space-y-2.5">
+                  <ul className="mb-4 space-y-2.5">
                     {item.points.map((point) => (
-                      <li key={point} className="flex items-start gap-2 text-sm text-[#202422]">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-normal" aria-hidden />
+                      <li key={point} className="flex items-start gap-2 text-sm text-[#5C625F]">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
                         <span>{point}</span>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-[#202422] sm:text-[15px]">
-                      <span className="font-medium text-[#5C625F]">от </span>
-                      {item.priceFrom}
-                      <span className="font-medium text-[#5C625F]"> {item.priceUnit}</span>
-                    </p>
-                    <span className="inline-flex items-center rounded-xl border border-[#D1D5DB] px-3.5 py-2 text-sm font-semibold text-[#202422] transition-colors group-hover:border-[#31876D] group-hover:text-[#31876D]">
-                      Подробнее →
-                    </span>
+
+                  <div className="mt-auto border-t border-[#E8EAE9] pt-4">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div>
+                        <p className="text-[11px] font-medium uppercase tracking-wide text-[#5C625F]">от</p>
+                        <p className="leading-none">
+                          <span className="text-[22px] font-bold text-[#202422] sm:text-2xl">
+                            {item.priceFrom}
+                          </span>
+                          <span className="ml-1 text-sm font-medium text-[#5C625F]">{item.priceUnit}</span>
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center rounded-full border border-[#31876D] px-4 py-2 text-sm font-semibold text-[#31876D] transition-colors group-hover:bg-[#31876D] group-hover:text-white">
+                        Подробнее →
+                      </span>
+                    </div>
                   </div>
                 </div>
               </Link>

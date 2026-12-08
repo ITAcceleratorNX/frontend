@@ -43,7 +43,6 @@ import CallbackRequestModal from "@/shared/components/CallbackRequestModal.jsx";
 import CallbackRequestSection from "@/shared/components/CallbackRequestSection.jsx";
 import ClientSelector from "@/shared/components/ClientSelector.jsx";
 import PaymentPreviewModal from "@/shared/components/PaymentPreviewModal.jsx";
-import BoxVisualModal from "@/shared/components/BoxVisualModal.jsx";
 import PendingOrderModal from "@/pages/personal-account/ui/PendingOrderModal.jsx";
 import OrderDetailView from "@/pages/personal-account/ui/OrderDetailView.jsx";
 import { useApproveCancelOrder, useUnlockStorage } from "@/shared/lib/hooks/use-orders";
@@ -72,10 +71,12 @@ import { HOME_FAQ } from "../../shared/seo/siteContent.js";
 import WarehouseSchemePanel from "../../../src/pages/home/components/order/WarehouseSchemePanel.jsx";
 import StorageWarnings from "../../../src/pages/home/components/order/StorageWarnings.jsx";
 import IndividualStorageSummary from "../../../src/pages/home/components/order/IndividualStorageSummary.jsx";
+import SelectedBoxCard from "../../../src/pages/home/components/order/SelectedBoxCard.jsx";
 import CloudTariffs from "../../../src/pages/home/components/order/CloudTariffs.jsx";
 import CloudStorageExamples from "../../../src/pages/home/components/order/CloudStorageExamples.jsx";
 import CloudPriceTiers from "../../../src/pages/home/components/order/CloudPriceTiers.jsx";
 import CloudDimensions from "../../../src/pages/home/components/order/CloudDimensions.jsx";
+import CloudMonthStepper from "../../../src/pages/home/components/order/CloudMonthStepper.jsx";
 import CloudStorageSummary from "../../../src/pages/home/components/order/CloudStorageSummary.jsx";
 import StorageLockersSection from "../../../src/pages/home/components/storage-lockers/StorageLockersSection.jsx";
 import { computeLockerEndDateISO } from "../../../src/pages/home/components/storage-lockers/useLockerPricing.js";
@@ -279,8 +280,6 @@ const HomePage = memo(({
   // Состояние для информации о бронировании занятого бокса
   const [bookingInfo, setBookingInfo] = useState(null);
   const [isLoadingBookingInfo, setIsLoadingBookingInfo] = useState(false);
-  const [isBoxVisualModalOpen, setIsBoxVisualModalOpen] = useState(false);
-  const [boxVisualStorage, setBoxVisualStorage] = useState(null);
   const [komfortSelectedMap, setKomfortSelectedMap] = useState(1);
   const [megaSelectedMap, setMegaSelectedMap] = useState(1);
   const [highlightedBoxes, setHighlightedBoxes] = useState([]);
@@ -528,10 +527,11 @@ const HomePage = memo(({
       const tariffVolume = selectedTariff.baseVolume ?? selectedTariff.maxVolume ?? cloudVolumeDirect;
       return Number.isFinite(tariffVolume) && tariffVolume > 0 ? tariffVolume : 0;
     }
-    // Если выбрано "Свои габариты", рассчитываем из габаритов
+    // Figma §19: объём = Ш × В × Д, округление до 0,01 м³
     const { width, height, length } = cloudDimensions;
     const volume = Number(width) * Number(height) * Number(length);
-    return Number.isFinite(volume) && volume > 0 ? volume : 0;
+    if (!Number.isFinite(volume) || volume <= 0) return 0;
+    return Math.round(volume * 100) / 100;
   }, [cloudDimensions, cloudVolumeDirect, selectedTariff]);
 
   const cloudStorage = cloudWarehouse?.storage?.[0] || null;
@@ -2268,12 +2268,7 @@ const HomePage = memo(({
         setIsLoadingPendingOrder(false);
       }
     } else {
-      if (storage?.status === "VACANT") {
-        setBoxVisualStorage(storageWithTier);
-        setIsBoxVisualModalOpen(true);
-      } else {
-        setPreviewStorage(storageWithTier);
-      }
+      setPreviewStorage(storageWithTier);
     }
   }, [isAdminOrManager, selectedWarehouse?.name, megaSelectedMap, komfortSelectedMap]);
 
@@ -2789,7 +2784,7 @@ const HomePage = memo(({
                 {/* Левая панель - Карта склада */}
                 <div
                   ref={promoMapSectionRef}
-                  className={`self-start w-full ${
+                  className={`flex h-full min-h-[450px] w-full flex-col ${
                     mapStepEmphasisActive
                       ? "rounded-[20px] transition-[box-shadow] duration-500 ease-out"
                       : ""
@@ -2824,7 +2819,7 @@ const HomePage = memo(({
                 </div>
 
                 {/* Правая панель - Форма конфигурации */}
-                <div className="bg-[#F7FAF9] rounded-3xl p-6 shadow-lg min-h-[450px] flex flex-col">
+                <div className="flex h-full min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg">
                   <h2 className="font-soyuz-grotesk text-2xl sm:text-3xl font-bold text-[#202422] mb-6">
                     Настройте хранение
                   </h2>
@@ -2847,6 +2842,13 @@ const HomePage = memo(({
                     megaSelectedMap={megaSelectedMap}
                     komfortSelectedMap={komfortSelectedMap}
                   />
+
+                  {previewStorage?.status === "VACANT" ? (
+                    <SelectedBoxCard
+                      storage={previewStorage}
+                      selectedWarehouse={selectedWarehouse}
+                    />
+                  ) : null}
 
                   {/* Срок аренды */}
                   <div
@@ -2956,8 +2958,7 @@ const HomePage = memo(({
                     </div>
                   )}
                   
-                  {/* Кнопки действий */}
-                  <div className="mt-6 space-y-3">
+                  <div className="mt-auto space-y-3 pt-6">
                     <button
                       ref={promoBookButtonRef}
                       type="button"
@@ -3012,8 +3013,9 @@ const HomePage = memo(({
                 <CloudStorageExamples tariffs={regularTariffs} />
               )}
 
+              {/* Figma: заголовок на всю ширину; слева тарифы+форма, справа ИТОГ */}
               {!CLOUD_TARIFF_BOOKING_ENABLED && (
-                <div className="mb-6">
+                <div className="mb-6 lg:mb-8">
                   <h2 className="text-2xl font-bold text-[#202422] md:text-3xl">
                     Укажите габариты ваших вещей
                   </h2>
@@ -3024,133 +3026,109 @@ const HomePage = memo(({
                 </div>
               )}
 
-              {!CLOUD_TARIFF_BOOKING_ENABLED && (
-                <CloudPriceTiers tierPrices={cloudTierPrices} currentVolume={cloudVolume} />
-              )}
-
-              <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 items-stretch">
-                {/* Левая колонка - Габариты, Итог, Кнопка бронирования */}
-                <div className="flex flex-col order-1 lg:order-1">
+              <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+                <div className="order-1 flex flex-col gap-6 lg:col-span-7">
                   {CLOUD_TARIFF_BOOKING_ENABLED && (
-                    <h2 className="text-2xl font-bold text-[#202422] mb-6">
+                    <h2 className="text-2xl font-bold text-[#202422]">
                       {selectedTariff?.isCustom
-                        ? 'Укажите габариты вещей'
+                        ? "Укажите габариты вещей"
                         : selectedTariff
-                          ? 'Информация о тарифе'
-                          : 'Выберите тариф или укажите габариты'}
+                          ? "Информация о тарифе"
+                          : "Выберите тариф или укажите габариты"}
                     </h2>
                   )}
 
-                  {/* Поля габаритов */}
-                  <CloudDimensions
+                  {!CLOUD_TARIFF_BOOKING_ENABLED && (
+                    <CloudPriceTiers tierPrices={cloudTierPrices} currentVolume={cloudVolume} />
+                  )}
+
+                  <div className="mt-auto rounded-[24px] border border-[#E6EAE8] bg-white p-5 sm:p-6">
+                    <CloudDimensions
                       selectedTariff={selectedTariff}
                       cloudDimensions={cloudDimensions}
                       setCloudDimensions={setCloudDimensions}
                       cloudVolumeDirect={cloudVolumeDirect}
-                  />
+                      rawVolume={cloudVolume}
+                    />
 
-                  {/* Блок ИТОГ */}
-                  <CloudStorageSummary
-                      selectedTariff={selectedTariff}
-                      cloudDimensions={cloudDimensions}
-                      cloudVolume={cloudVolume}
-                      cloudPricePreview={cloudPricePreview}
-                      finalCloudTotal={finalCloudTotal}
-                      cloudMonthsNumber={cloudMonthsNumber}
-                      showCloudPromoInput={showCloudPromoInput}
-                      cloudPromoSuccess={cloudPromoSuccess}
-                      cloudPromoDiscount={cloudPromoDiscount}
-                      cloudPromoDiscountPercent={cloudPromoDiscountPercent}
-                      cloudPromoCode={cloudPromoCode}
-                      cloudPromoCodeInput={cloudPromoCodeInput}
-                      cloudPromoError={cloudPromoError}
-                      isValidatingCloudPromo={isValidatingCloudPromo}
-                      setShowCloudPromoInput={setShowCloudPromoInput}
-                      setCloudPromoCodeInput={setCloudPromoCodeInput}
-                      setCloudPromoError={setCloudPromoError}
-                      handleApplyCloudPromoCode={handleApplyCloudPromoCode}
-                      handleRemoveCloudPromoCode={handleRemoveCloudPromoCode}
-                  />
-
-                  {/* Блок выбора клиента для менеджеров/админов */}
-                  {isAdminOrManager && (
-                    <div className="mb-4 rounded-2xl border border-gray-200 p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-[#202422] font-semibold">
-                          <User className="w-5 h-5 shrink-0" />
-                          <span>Клиент</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setIsClientSelectorOpen(true)}
-                          className="px-4 py-2 text-sm font-medium text-[#31876D] border border-[#31876D] rounded-lg hover:bg-[#31876D] hover:text-white transition-colors"
-                        >
-                          {selectedClientUser ? "Изменить" : "Выбрать клиента"}
-                        </button>
-                      </div>
-                      {selectedClientUser && (
-                        <div className="bg-[#31876D]/10 rounded-lg p-3">
-                          <div className="text-sm font-medium text-[#202422]">
-                            {selectedClientUser.name || "Без имени"}
-                          </div>
-                          <div className="text-xs text-gray-600">{selectedClientUser.email}</div>
-                          {selectedClientUser.phone && (
-                            <div className="text-xs text-gray-500">Телефон: {selectedClientUser.phone}</div>
-                          )}
-                        </div>
-                      )}
+                    <div className="mt-6 grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
+                      <DateField
+                        label="Дата начала бронирования"
+                        value={cloudBookingStartDate}
+                        onChange={setCloudBookingStartDate}
+                        minDate={getTodayLocalDateString()}
+                        allowFutureDates
+                        variant="account"
+                      />
+                      <CloudMonthStepper
+                        value={cloudMonths}
+                        onChange={setCloudMonths}
+                        label="Срок аренды"
+                      />
                     </div>
-                  )}
 
-                  {/* Кнопка бронирования */}
-                  <button
-                    onClick={handleCloudBookingClick}
-                    disabled={!isCloudFormReady || isSubmittingOrder || (isAdminOrManager && !selectedClientUser && !isCloudFormReady)}
-                    className="w-full bg-[#31876D] text-white font-semibold py-2.5 px-6 rounded-3xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmittingOrder ? "СОЗДАНИЕ ЗАКАЗА..." : "Забронировать бокс"}
-                  </button>
+                    {isAdminOrManager && (
+                      <div className="mt-5 space-y-3 rounded-2xl border border-gray-200 p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2 font-semibold text-[#202422]">
+                            <User className="h-5 w-5 shrink-0" />
+                            <span>Клиент</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsClientSelectorOpen(true)}
+                            className="rounded-lg border border-[#31876D] px-4 py-2 text-sm font-medium text-[#31876D] transition-colors hover:bg-[#31876D] hover:text-white"
+                          >
+                            {selectedClientUser ? "Изменить" : "Выбрать клиента"}
+                          </button>
+                        </div>
+                        {selectedClientUser && (
+                          <div className="rounded-lg bg-[#31876D]/10 p-3">
+                            <div className="text-sm font-medium text-[#202422]">
+                              {selectedClientUser.name || "Без имени"}
+                            </div>
+                            <div className="text-xs text-gray-600">{selectedClientUser.email}</div>
+                            {selectedClientUser.phone && (
+                              <div className="text-xs text-gray-500">
+                                Телефон: {selectedClientUser.phone}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* Правая колонка - Дата, Срок аренды, Доп. услуги, Кнопка обратного звонка */}
-                {/* pt-14 компенсирует заголовок левой колонки — он есть только в тарифном режиме */}
-                <div
-                  className={`flex flex-col order-2 lg:order-2 ${
-                    CLOUD_TARIFF_BOOKING_ENABLED ? "lg:pt-14" : ""
-                  }`}
-                >
-                  {/* Дата начала бронирования */}
-                  <div className="mb-3">
-                    <DateField
-                      label="Дата начала бронирования"
-                      value={cloudBookingStartDate}
-                      onChange={setCloudBookingStartDate}
-                      minDate={getTodayLocalDateString()}
-                      allowFutureDates
-                      variant="account"
-                    />
-                  </div>
-
-                  {/* Срок аренды */}
-                  <div className="mb-6">
-                    <RentalPeriodSelect
-                      value={cloudMonths}
-                      onChange={(value) => {
-                        setCloudMonths(value);
-                      }}
-                      label="Срок аренды:"
-                      variant="cloud-home"
-                      showLabelInside={true}
-                    />
-                  </div>
-
-                  {/* Кнопка обратного звонка */}
-                  <button
-                    onClick={handleCallbackRequestClick}
-                    className="w-full bg-white border border-gray-300 text-[#616161] font-semibold py-2.5 px-6 rounded-3xl hover:bg-gray-50 transition-colors"
-                  >
-                    Заказать обратный звонок
-                  </button>
+                <div className="order-2 lg:sticky lg:top-24 lg:col-span-5 lg:self-stretch">
+                  <CloudStorageSummary
+                    selectedTariff={selectedTariff}
+                    cloudDimensions={cloudDimensions}
+                    cloudVolume={cloudVolume}
+                    cloudPricePreview={cloudPricePreview}
+                    finalCloudTotal={finalCloudTotal}
+                    cloudMonthsNumber={cloudMonthsNumber}
+                    showCloudPromoInput={showCloudPromoInput}
+                    cloudPromoSuccess={cloudPromoSuccess}
+                    cloudPromoDiscount={cloudPromoDiscount}
+                    cloudPromoDiscountPercent={cloudPromoDiscountPercent}
+                    cloudPromoCode={cloudPromoCode}
+                    cloudPromoCodeInput={cloudPromoCodeInput}
+                    cloudPromoError={cloudPromoError}
+                    isValidatingCloudPromo={isValidatingCloudPromo}
+                    setShowCloudPromoInput={setShowCloudPromoInput}
+                    setCloudPromoCodeInput={setCloudPromoCodeInput}
+                    setCloudPromoError={setCloudPromoError}
+                    handleApplyCloudPromoCode={handleApplyCloudPromoCode}
+                    handleRemoveCloudPromoCode={handleRemoveCloudPromoCode}
+                    onBook={handleCloudBookingClick}
+                    onCallback={handleCallbackRequestClick}
+                    bookDisabled={
+                      !isCloudFormReady ||
+                      (isAdminOrManager && !selectedClientUser && !isCloudFormReady)
+                    }
+                    isSubmitting={isSubmittingOrder}
+                  />
                 </div>
               </div>
             </TabsContent>
@@ -3241,23 +3219,6 @@ const HomePage = memo(({
           }}
         />
       )}
-
-      <BoxVisualModal
-        open={isBoxVisualModalOpen && boxVisualStorage != null}
-        onOpenChange={(open) => {
-          setIsBoxVisualModalOpen(open);
-          if (!open) setBoxVisualStorage(null);
-        }}
-        storage={boxVisualStorage}
-        selectedWarehouse={selectedWarehouse}
-        onTakeBox={(s) => {
-          if (!s) return;
-          const mapTier = selectedWarehouse?.name?.toLowerCase?.().includes('mega')
-            ? megaSelectedMap
-            : komfortSelectedMap;
-          setPreviewStorage({ ...s, tier: s.tier ?? mapTier ?? 1 });
-        }}
-      />
 
       {/* Модалка предпросмотра платежей */}
       <PaymentPreviewModal

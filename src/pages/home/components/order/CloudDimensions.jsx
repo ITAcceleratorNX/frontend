@@ -1,84 +1,172 @@
-import React from "react";
-import { FormSelect } from "@/shared/ui/FormSelect.jsx";
+import React, { useCallback } from "react";
+import { Minus, Plus } from "lucide-react";
 
-const DIMENSION_OPTIONS = Array.from({ length: 10 }, (_, i) => ({
-  value: String(i + 1),
-  label: `${i + 1} м`,
-}));
+const DIM_MIN = 0.1;
+const DIM_MAX = 10;
+const DIM_STEP = 0.1;
 
-const DIMENSION_TRIGGER_CLASS =
-  "w-full min-w-[155px] h-auto min-h-[74px] text-base border border-gray-200 rounded-2xl bg-white flex flex-col items-start justify-center p-3 px-4 [&>svg]:absolute [&>svg]:right-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2 [&>svg]:text-gray-500";
+function roundDim(value) {
+  return Math.round(value * 10) / 10;
+}
 
-const LENGTH_TRIGGER_CLASS =
-  "w-full h-auto min-h-[60px] text-base border border-gray-200 rounded-2xl bg-white flex flex-col items-start justify-center p-3 px-4 [&>svg]:absolute [&>svg]:right-3 [&>svg]:top-1/2 [&>svg]:-translate-y-1/2 [&>svg]:text-gray-500";
+function clampDim(value) {
+  if (!Number.isFinite(value)) return DIM_MIN;
+  return Math.min(DIM_MAX, Math.max(DIM_MIN, roundDim(value)));
+}
 
+function DimensionStepper({ label, value, onChange }) {
+  const numeric = Number(value) || DIM_MIN;
+  const atMin = numeric <= DIM_MIN + 1e-9;
+  const atMax = numeric >= DIM_MAX - 1e-9;
+
+  return (
+    <div className="min-w-0 flex-1">
+      <p className="mb-2 text-sm font-medium text-[#202422]">{label}</p>
+      <div className="flex h-12 items-center rounded-2xl border border-[#E6EAE8] bg-white px-1.5">
+        <button
+          type="button"
+          aria-label={`${label}: меньше`}
+          disabled={atMin}
+          onClick={() => onChange(clampDim(numeric - DIM_STEP))}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#202422] transition-colors hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-35"
+        >
+          <Minus className="h-4 w-4" aria-hidden />
+        </button>
+        <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1 px-1">
+          <input
+            type="number"
+            inputMode="decimal"
+            min={DIM_MIN}
+            max={DIM_MAX}
+            step={DIM_STEP}
+            value={numeric}
+            onChange={(e) => {
+              const raw = parseFloat(String(e.target.value).replace(",", "."));
+              if (!Number.isFinite(raw)) return;
+              onChange(clampDim(raw));
+            }}
+            onBlur={(e) => {
+              const raw = parseFloat(String(e.target.value).replace(",", "."));
+              onChange(clampDim(raw));
+            }}
+            className="w-12 border-0 bg-transparent p-0 text-center text-base font-semibold text-[#202422] outline-none [appearance:textfield] sm:w-14 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            aria-label={label}
+          />
+          <span className="text-sm text-[#6B6B6B]">м</span>
+        </div>
+        <button
+          type="button"
+          aria-label={`${label}: больше`}
+          disabled={atMax}
+          onClick={() => onChange(clampDim(numeric + DIM_STEP))}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#202422] transition-colors hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-35"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Габариты Figma: [-] W [+] × [-] H [+] × [-] L [+] = [объём].
+ */
 export default function CloudDimensions({
   selectedTariff,
   cloudDimensions,
   setCloudDimensions,
   cloudVolumeDirect,
+  rawVolume = 0,
 }) {
-  return (
-    <div className="space-y-4 mb-6">
-      {selectedTariff?.isCustom ? (
-        <>
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { key: "width", label: "Ширина", value: cloudDimensions.width },
-              { key: "height", label: "Высота", value: cloudDimensions.height },
-            ].map((dim) => (
-              <FormSelect
-                key={dim.key}
-                value={String(dim.value)}
-                onChange={(value) => {
-                  setCloudDimensions((prev) => ({
-                    ...prev,
-                    [dim.key]: parseFloat(value),
-                  }));
-                }}
-                options={DIMENSION_OPTIONS}
-                triggerStart={
-                  <span className="text-xs text-gray-500 mb-0.5">{dim.label}</span>
-                }
-                triggerClassName={DIMENSION_TRIGGER_CLASS}
-              />
-            ))}
+  const setDim = useCallback(
+    (key, next) => {
+      setCloudDimensions((prev) => ({ ...prev, [key]: next }));
+    },
+    [setCloudDimensions]
+  );
+
+  if (selectedTariff?.isCustom) {
+    const displayVolume = Math.max(0, Number(rawVolume) || 0);
+    const volumeLabel = displayVolume.toLocaleString("ru-RU", {
+      minimumFractionDigits: displayVolume % 1 === 0 ? 0 : 1,
+      maximumFractionDigits: 2,
+    });
+
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+          <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end">
+            <DimensionStepper
+              label="Ширина"
+              value={cloudDimensions.width}
+              onChange={(v) => setDim("width", v)}
+            />
+            <span
+              className="hidden pb-3 text-lg font-medium text-[#9AA19E] sm:inline"
+              aria-hidden
+            >
+              ×
+            </span>
+            <DimensionStepper
+              label="Высота"
+              value={cloudDimensions.height}
+              onChange={(v) => setDim("height", v)}
+            />
+            <span
+              className="hidden pb-3 text-lg font-medium text-[#9AA19E] sm:inline"
+              aria-hidden
+            >
+              ×
+            </span>
+            <DimensionStepper
+              label="Длина"
+              value={cloudDimensions.length}
+              onChange={(v) => setDim("length", v)}
+            />
           </div>
 
-          <FormSelect
-            value={String(cloudDimensions.length)}
-            onChange={(value) => {
-              setCloudDimensions((prev) => ({
-                ...prev,
-                length: parseFloat(value),
-              }));
-            }}
-            options={DIMENSION_OPTIONS}
-            triggerStart={<span className="text-xs text-gray-500 mb-0.5">Длина</span>}
-            triggerClassName={LENGTH_TRIGGER_CLASS}
-          />
-        </>
-      ) : selectedTariff ? (
-        <div className="bg-[#E0F2FE] rounded-2xl p-6 border-2 border-[#00A991]/20">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-[#273655]">Тариф:</span>
-            <span className="text-base font-semibold text-[#31876D]">{selectedTariff.name}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-[#273655]">Фиксированный объем:</span>
-            <span className="text-lg font-bold text-[#31876D]">
-              {selectedTariff.baseVolume ?? selectedTariff.maxVolume ?? cloudVolumeDirect} м³
+          <div className="flex items-end gap-2 sm:pl-1">
+            <span className="hidden pb-3 text-lg font-medium text-[#9AA19E] sm:inline" aria-hidden>
+              =
             </span>
+            <div className="min-w-[7.5rem] flex-1 sm:flex-none">
+              <p className="mb-2 text-sm font-medium text-[#202422]">Рассчитанный объём</p>
+              <div className="flex h-12 items-center justify-center rounded-2xl bg-[#31876D] px-4">
+                <span className="text-base font-semibold text-white">
+                  {volumeLabel} м³
+                </span>
+              </div>
+            </div>
           </div>
-          <p className="text-xs text-[#6B6B6B] mt-3 italic">
-            Объем для данного тарифа фиксирован и не может быть изменен
-          </p>
         </div>
-      ) : (
-        <p className="text-sm text-[#6B6B6B]">
-          Выберите тариф или режим "Свои габариты" для начала расчета
-        </p>
-      )}
-    </div>
+
+        {displayVolume > 0 && displayVolume < 1 && (
+          <p className="text-sm font-medium text-[#31876D]">Минимальный объём — 1 м³</p>
+        )}
+      </div>
+    );
+  }
+
+  if (selectedTariff) {
+    return (
+      <div className="rounded-2xl border border-[#00A991]/20 bg-[#E0F2FE] p-5">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-sm font-medium text-[#273655]">Тариф:</span>
+          <span className="text-base font-semibold text-[#31876D]">{selectedTariff.name}</span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-[#273655]">Фиксированный объем:</span>
+          <span className="text-lg font-bold text-[#31876D]">
+            {selectedTariff.baseVolume ?? selectedTariff.maxVolume ?? cloudVolumeDirect} м³
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <p className="text-sm text-[#6B6B6B]">
+      Выберите тариф или режим &quot;Свои габариты&quot; для начала расчета
+    </p>
   );
 }

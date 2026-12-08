@@ -35,7 +35,7 @@ export function DateField({
       onBlur={onBlur}
       error={error}
       disabled={disabled}
-      placeholder={placeholder}
+      placeholder={label ? '' : placeholder}
       allowFutureDates={allowFutureDates}
       minDate={minDate}
       maxDate={maxDate}
@@ -50,7 +50,7 @@ export function DateField({
   return (
     <label
       htmlFor={id}
-      className={cn('flex flex-col gap-1 text-xs font-medium text-gray-600', labelClassName)}
+      className={cn('flex w-full flex-col gap-2 text-sm font-medium text-[#202422]', labelClassName)}
     >
       <span>
         {label}

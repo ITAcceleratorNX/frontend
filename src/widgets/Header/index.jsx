@@ -8,7 +8,6 @@ import { useChatStore } from '../../entities/chat/model';
 import logo from '../../assets/novaloga.png';
 import { WHATSAPP_LINK, TELEGRAM_LINK } from '../../shared/components/CallbackRequestModal.jsx';
 
-// Константы для контактов
 const PHONE_NUMBER = '+7 (778) 391 1425';
 const PHONE_LINK = 'tel:+77783911425';
 
@@ -20,20 +19,17 @@ const NAV_LINKS = [
   { to: '/blog', label: 'Блог' },
 ];
 
-// Мемоизированный компонент Header
 export const Header = memo(() => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const unreadCount = useUnreadNotificationsCount();
   const { unreadMessages } = useChatStore();
-  
-  // Подсчитываем общее количество непрочитанных сообщений в чате
+
   const totalUnreadChatCount = Object.values(unreadMessages).reduce((sum, count) => sum + count, 0);
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Обработчик прокрутки
   useEffect(() => {
     const handleScroll = () => {
       const scrolled = window.scrollY > 10;
@@ -70,35 +66,37 @@ export const Header = memo(() => {
       return (
         <button
           onClick={handleCabinetClick}
-          className="flex items-center gap-2 border-2 border-[#31876D] text-[#31876D] bg-white hover:bg-[#31876D]/10 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-300 relative"
+          className="relative flex items-center gap-2 rounded-xl border border-[#31876D] bg-white px-4 py-2 text-sm font-medium text-[#31876D] transition-colors hover:bg-[#31876D]/8"
         >
           <User size={16} />
-          <span className="hidden sm:inline">ЛИЧНЫЙ КАБИНЕТ</span>
+          <span className="hidden sm:inline">Личный кабинет</span>
           <ArrowRight size={16} />
           {(unreadCount > 0 || totalUnreadChatCount > 0) && (
-            <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+            <div className="absolute -right-1 -top-1 h-4 w-4 animate-pulse rounded-full bg-red-500" />
           )}
         </button>
       );
-    } else {
-      return (
-        <button
-          onClick={handleStartAuth}
-          className="flex items-center gap-2 border-2 border-[#31876D] text-[#31876D] bg-white hover:bg-[#31876D]/10 px-4 py-2 rounded-lg font-medium text-sm transition-all duration-300"
-        >
-          <span>Войти</span>
-          <ArrowRight size={16} />
-        </button>
-      );
     }
+
+    return (
+      <button
+        onClick={handleStartAuth}
+        className="flex items-center gap-1.5 rounded-xl border border-[#31876D] bg-white px-4 py-2 text-sm font-medium text-[#31876D] transition-colors hover:bg-[#31876D]/8"
+      >
+        <span>Войти</span>
+        <ArrowRight size={16} />
+      </button>
+    );
   }, [isAuthenticated, handleCabinetClick, handleStartAuth, unreadCount, totalUnreadChatCount]);
 
-  const headerClass = useMemo(() =>
-          clsx(
-              "fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full bg-[#FFF] backdrop-blur-sm translate-y-0",
-              isScrolled && "shadow-md"
-          )
-      , [isScrolled]);
+  const headerClass = useMemo(
+    () =>
+      clsx(
+        'fixed top-0 left-0 right-0 z-50 w-full bg-white transition-all duration-300',
+        isScrolled && 'shadow-md'
+      ),
+    [isScrolled]
+  );
 
   const messengerIcons = useMemo(
     () => (
@@ -107,7 +105,7 @@ export const Header = memo(() => {
           href={WHATSAPP_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-9 h-9 rounded-full border-2 border-[#374151] flex items-center justify-center text-[#374151] hover:bg-[#374151] hover:text-white transition-all duration-300"
+          className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#374151] text-[#374151] transition-all duration-300 hover:bg-[#374151] hover:text-white"
           aria-label="WhatsApp"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden>
@@ -118,7 +116,7 @@ export const Header = memo(() => {
           href={TELEGRAM_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-9 h-9 rounded-full border-2 border-[#374151] flex items-center justify-center text-[#374151] hover:bg-[#374151] hover:text-white transition-all duration-300"
+          className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#374151] text-[#374151] transition-all duration-300 hover:bg-[#374151] hover:text-white"
           aria-label="Telegram"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden>
@@ -127,7 +125,7 @@ export const Header = memo(() => {
         </a>
       </>
     ),
-    [],
+    []
   );
 
   const navLinks = useMemo(
@@ -137,82 +135,104 @@ export const Header = memo(() => {
           key={item.to}
           to={item.to}
           onClick={closeMobileMenu}
-          className="text-sm font-medium text-[#374151] hover:text-[#31876D] transition-colors whitespace-nowrap"
+          className="whitespace-nowrap text-sm font-medium text-[#374151] transition-colors hover:text-[#31876D]"
         >
           {item.label}
         </Link>
       )),
-    [closeMobileMenu],
+    [closeMobileMenu]
   );
 
   return (
-      <>
-        <header className={clsx(headerClass, 'border-b border-gray-200')}>
-          <div className="w-full max-w-[100%] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-14 sm:h-16 relative gap-2">
-              {/* Левая часть: лого */}
-              <div
-                className="flex items-center gap-1.5 sm:gap-2 cursor-pointer flex-shrink-0 transition-transform duration-300 active:scale-95 sm:hover:scale-105"
-                onClick={handleLogoClick}
+    <>
+      <header className={clsx(headerClass, 'border-b border-gray-100')}>
+        <div className="mx-auto w-full max-w-[100%] px-4 sm:px-6 lg:px-8">
+          {/* Desktop / tablet bar — logo left, nav center, phone/login right */}
+          <div className="relative hidden h-16 items-center justify-between gap-4 md:flex">
+            <button
+              type="button"
+              onClick={handleLogoClick}
+              className="relative z-10 flex shrink-0 items-center transition-transform duration-300 hover:scale-105 active:scale-95"
+              aria-label="Extra Space — на главную"
+            >
+              <img src={logo} alt="Extra Space" className="h-8 w-auto object-contain" />
+            </button>
+
+            <nav
+              className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-5 xl:flex"
+              aria-label="Основная навигация"
+            >
+              {navLinks}
+            </nav>
+
+            <div className="relative z-10 flex items-center gap-3 sm:gap-4">
+              <a
+                href={PHONE_LINK}
+                className="whitespace-nowrap text-sm font-medium text-[#374151] transition-colors hover:text-[#31876D]"
+                title={PHONE_NUMBER}
               >
-                <img
-                  src={logo}
-                  alt="ExtraSpace Logo"
-                  className="h-7 sm:h-8 w-auto object-contain"
-                />
-                <span className="font-bold text-[#1F2937] text-xs sm:text-sm tracking-wide hidden min-[380px]:inline">EXTRA SPACE</span>
-              </div>
-
-              {/* Центр: навигация (desktop) */}
-              <nav className="hidden xl:flex items-center gap-5 absolute left-1/2 -translate-x-1/2" aria-label="Основная навигация">
-                {navLinks}
-              </nav>
-
-              {/* Правая часть: телефон + Войти / гамбургер */}
-              <div className="flex items-center min-w-0 flex-1 justify-end gap-3 sm:gap-4">
-                <a
-                  href={PHONE_LINK}
-                  className="hidden md:inline text-[#374151] font-medium text-xs sm:text-sm hover:text-[#31876D] transition-colors whitespace-nowrap"
-                  title={PHONE_NUMBER}
-                >
-                  {PHONE_NUMBER}
-                </a>
-                <div className="hidden md:block">
-                  {authButtons}
-                </div>
-                <button
-                  onClick={toggleMobileMenu}
-                  className="xl:hidden p-3 -m-1 text-[#374151] touch-manipulation active:opacity-70"
-                  aria-label="Меню"
-                  aria-expanded={isMobileMenuOpen}
-                >
-                  {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-                </button>
-              </div>
+                {PHONE_NUMBER}
+              </a>
+              <div className="hidden md:block">{authButtons}</div>
+              <button
+                onClick={toggleMobileMenu}
+                className="p-2 text-[#374151] xl:hidden"
+                aria-label="Меню"
+                aria-expanded={isMobileMenuOpen}
+              >
+                {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
             </div>
           </div>
 
-          {/* Мобильное / tablet меню */}
-          {isMobileMenuOpen && (
-            <div className="xl:hidden border-t border-gray-200 bg-white py-5 px-6 space-y-5">
-              <nav className="flex flex-col gap-3" aria-label="Мобильная навигация">
-                {navLinks}
-              </nav>
-              <div className="flex items-center gap-4 flex-wrap">
-                {messengerIcons}
-                <a href={PHONE_LINK} className="text-[#374151] font-medium text-sm">
-                  {PHONE_NUMBER}
-                </a>
-              </div>
-              <div className="flex md:hidden">
-                {authButtons}
-              </div>
-            </div>
-          )}
-        </header>
+          {/* Mobile bar — phone | logo | menu (Figma 36:109 / 39:288) */}
+          <div className="relative flex h-14 items-center justify-between md:hidden">
+            <a
+              href={PHONE_LINK}
+              className="z-10 max-w-[42%] truncate text-[13px] font-medium text-[#374151]"
+              title={PHONE_NUMBER}
+            >
+              {PHONE_NUMBER}
+            </a>
 
-        <div className="pt-14 sm:pt-16"></div>
-      </>
+            <button
+              type="button"
+              onClick={handleLogoClick}
+              className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
+              aria-label="Extra Space — на главную"
+            >
+              <img src={logo} alt="Extra Space" className="h-7 w-auto object-contain" />
+            </button>
+
+            <button
+              onClick={toggleMobileMenu}
+              className="z-10 -mr-1 p-3 text-[#374151] touch-manipulation active:opacity-70"
+              aria-label="Меню"
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </div>
+
+        {isMobileMenuOpen && (
+          <div className="border-t border-gray-100 bg-white px-6 py-5 space-y-5 xl:hidden">
+            <nav className="flex flex-col gap-3" aria-label="Мобильная навигация">
+              {navLinks}
+            </nav>
+            <div className="flex flex-wrap items-center gap-4">
+              {messengerIcons}
+              <a href={PHONE_LINK} className="text-sm font-medium text-[#374151]">
+                {PHONE_NUMBER}
+              </a>
+            </div>
+            <div>{authButtons}</div>
+          </div>
+        )}
+      </header>
+
+      <div className="pt-14 md:pt-16" />
+    </>
   );
 });
 
