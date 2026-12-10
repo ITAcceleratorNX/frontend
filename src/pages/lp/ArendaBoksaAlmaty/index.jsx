@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import {
   ShieldCheck,
   MapPin,
+  Thermometer,
   Sparkles,
   ChevronRight,
   Check,
@@ -35,6 +36,7 @@ const CANONICAL = 'https://extraspace.kz/';
 const TRUST = [
   { Icon: ShieldCheck, label: 'Охрана 24/7', sub: 'Видеонаблюдение и контроль доступа' },
   { Icon: MapPin, label: 'В черте города', sub: 'ЖК «Комфорт Сити», Серкебаева, 146' },
+  { Icon: Thermometer, label: 'Тёплый склад', sub: 'Круглый год комнатная температура, от 16 °C' },
 ];
 
 const USE_CASES = [
@@ -143,6 +145,10 @@ const FAQ_ITEMS = [
     q: 'Можно ли продлить аренду?',
     a: 'Да, продление онлайн в личном кабинете в любой момент. Никаких визитов и переподписаний.',
   },
+  {
+    q: 'Склад отапливается?',
+    a: 'Да. Круглый год поддерживаем комнатную температуру, от 16 °C.',
+  },
 ];
 
 export default function ArendaBoksaAlmatyPage() {
@@ -221,7 +227,7 @@ export default function ArendaBoksaAlmatyPage() {
       {/* TRUST STRIP */}
       <section className="border-y border-[#e5e9ed] bg-white py-8 sm:py-10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <ul className="mx-auto grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
+          <ul className="mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
             {TRUST.map(({ Icon, label, sub }) => (
               <li
                 key={label}

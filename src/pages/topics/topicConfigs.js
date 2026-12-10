@@ -181,7 +181,7 @@ export const TOPIC_PAGES = {
   'hranenie-dlya-biznesa': {
     path: '/hranenie-dlya-biznesa',
     badge: 'Для бизнеса',
-    title: 'Ответственное хранение для бизнеса в Алматы — Extra Space',
+    title: 'Хранение для бизнеса в Алматы — Extra Space',
     metaTitle: 'Хранение для бизнеса в Алматы — склад, договор, безнал · Extra Space',
     metaDescription:
       'Хранение товаров, архивов и оборудования для бизнеса в Алматы. Договор, безнал. Боксы и облачное хранение.',

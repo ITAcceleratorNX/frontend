@@ -6,6 +6,7 @@ import {
   Briefcase,
   ShieldCheck,
   MapPin,
+  Thermometer,
 } from 'lucide-react';
 
 import ServiceShell from './components/ServiceShell.jsx';
@@ -45,6 +46,7 @@ const USE_CASES = [
 const ADVANTAGES = [
   { Icon: ShieldCheck, title: 'Охрана 24/7', text: 'Видеонаблюдение и контроль доступа. Доступ только у вас — личный код и ключ.' },
   { Icon: MapPin, title: 'В черте города', text: 'Склад в ЖК «Комфорт Сити», проспект Серкебаева, 146.' },
+  { Icon: Thermometer, title: 'Тёплый склад', text: 'Круглый год комнатная температура, от 16 °C.' },
 ];
 
 const STEPS = [
@@ -165,7 +167,7 @@ export default function IndividualStoragePage() {
         id="preimuschestva"
         title="Что входит в стоимость"
         items={ADVANTAGES}
-        columns={2}
+        columns={3}
         background="bg-[#F7FAF9]"
       />
 

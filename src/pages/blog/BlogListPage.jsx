@@ -25,7 +25,8 @@ export default function BlogListPage() {
             Блог
           </span>
           <h1 className="max-w-3xl font-soyuz-grotesk text-3xl font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
-            Блог Extra Space
+            Блог{' '}
+            <span className="font-sf-pro-text tracking-tight">Extra Space</span>
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
             Практические материалы про хранение вещей, переезд и аренду бокса в Алматы.

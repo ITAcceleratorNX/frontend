@@ -22,6 +22,12 @@ import {
   MEBEL_PRICE_LINE,
   SHINY_PRICE_EXAMPLE,
 } from '../src/shared/seo/siteContent.js';
+import {
+  OFFER_TITLE,
+  OFFER_SUBTITLE,
+  OFFER_SECTIONS,
+} from '../src/pages/public-offer/offerContent.js';
+import { BLOG_POSTS } from '../src/pages/blog/posts.js';
 
 function esc(str) {
   return String(str)
@@ -29,6 +35,52 @@ function esc(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function offerHtml() {
+  const sections = OFFER_SECTIONS.map((section) => {
+    const blocks = (section.blocks || [])
+      .map((block) => {
+        if (block.type === 'ul' && Array.isArray(block.items)) {
+          return `<ul>${block.items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+        }
+        return `<p>${esc(block.text || '')}</p>`;
+      })
+      .join('\n');
+    return `
+      <section>
+        <h2>${esc(section.num)}. ${esc(section.title)}</h2>
+        ${blocks}
+      </section>`;
+  }).join('\n');
+
+  const toc = `
+    <nav aria-label="Оглавление оферты">
+      <h2>Оглавление</h2>
+      <ol>
+        ${OFFER_SECTIONS.map(
+          (s) => `<li>${esc(s.num)}. ${esc(s.title)}</li>`,
+        ).join('')}
+      </ol>
+    </nav>`;
+
+  return `
+    <h1>${esc(OFFER_TITLE)}</h1>
+    <p>${esc(OFFER_SUBTITLE)}</p>
+    ${toc}
+    ${sections}
+  `;
+}
+
+function blogPostHtml(slug) {
+  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  if (!post) return `<h1>Блог</h1>`;
+  return `
+    <h1>${esc(post.title)}</h1>
+    <p><time datetime="${esc(post.date)}">${esc(post.date)}</time></p>
+    ${(post.content || []).map((p) => `<p>${esc(p)}</p>`).join('\n')}
+    ${factsHtml()}
+  `;
 }
 
 function faqHtml(items) {
@@ -390,14 +442,7 @@ export const PAGE_BODIES = {
   },
   '/public-offer': {
     faq: [],
-    bodyHtml: `
-      <h1>Публичная оферта на оказание услуг хранения в Extra Space</h1>
-      <p>Используя наш сервис, вы принимаете условия Публичной оферты. ТОО «Valar Group», БИН 230240017395.</p>
-      <p>Минимальный срок хранения: индивидуальный бокс и облачное хранение — 1 (один) календарный месяц; камера хранения — 1 (одни) сутки.</p>
-      <p>Доставка имущества на склад и возврат имущества Клиенту оказываются за отдельную плату; стоимость и условия Клиент уточняет у менеджера Оператора. Услуги грузчиков, мебельщиков и упаковщиков Оператор не оказывает.</p>
-      <p>При всех видах хранения имущество не принимается по акту приёма-передачи, не описывается и не инвентаризируется (п. 8.9). Раздел 8 заканчивается пунктом 8.16.</p>
-      <p>Полный текст оферты доступен на странице /public-offer.</p>
-    `,
+    bodyHtml: offerHtml(),
   },
   '/privacy-policy': {
     faq: [],
@@ -415,26 +460,26 @@ export const PAGE_BODIES = {
   },
   '/blog/kak-vybrat-boks-dlya-hraneniya': {
     faq: [],
-    bodyHtml: `<h1>Как выбрать бокс для хранения вещей в Алматы</h1><p>Боксы 3, 6 и 7 м²: что учесть при аренде кладовки и когда лучше облачное хранение.</p>${factsHtml()}`,
+    bodyHtml: blogPostHtml('kak-vybrat-boks-dlya-hraneniya'),
   },
   '/blog/hranenie-shin-na-sezon': {
     faq: [],
-    bodyHtml: `<h1>Хранение шин на сезон: где держать комплект в Алматы</h1><p>Сезонное хранение шин на складе Extra Space — с дисками или без.</p>${factsHtml()}`,
+    bodyHtml: blogPostHtml('hranenie-shin-na-sezon'),
   },
   '/blog/hranenie-mebeli-pri-remonte': {
     faq: [],
-    bodyHtml: `<h1>Хранение мебели на время ремонта</h1><p>Ремонт без мебели в центре комнаты: разместим вещи на складе.</p>${factsHtml()}`,
+    bodyHtml: blogPostHtml('hranenie-mebeli-pri-remonte'),
   },
   '/blog/pereezd-i-vremennoe-hranenie': {
     faq: [],
-    bodyHtml: `<h1>Переезд и временное хранение вещей</h1><p>Между старой и новой квартирой вещи могут подождать на складе.</p>${factsHtml()}`,
+    bodyHtml: blogPostHtml('pereezd-i-vremennoe-hranenie'),
   },
   '/blog/sklad-dlya-biznesa-i-marketplace': {
     faq: [],
-    bodyHtml: `<h1>Склад для бизнеса и товарных остатков</h1><p>Бокс или облачное хранение под товар и архивы для малого бизнеса.</p>${factsHtml()}`,
+    bodyHtml: blogPostHtml('sklad-dlya-biznesa-i-marketplace'),
   },
   '/blog/kamera-hraneniya-na-korotkiy-srok': {
     faq: [],
-    bodyHtml: `<h1>Камера хранения на короткий срок</h1><p>Командировка, пересадка, короткий ремонт — хранение посуточно без долгого договора.</p>${factsHtml()}`,
+    bodyHtml: blogPostHtml('kamera-hraneniya-na-korotkiy-srok'),
   },
 };
