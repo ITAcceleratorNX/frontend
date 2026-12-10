@@ -59,7 +59,7 @@ export default function HeroSection({ onOpenPromoBooking, onBookClick }) {
     return (
         <div
             id="home-hero-section"
-            className="flex-1 relative overflow-hidden -mt-16 pt-16 min-h-[100vh] flex flex-col"
+            className="flex-1 relative overflow-hidden min-h-[100vh] min-h-[100dvh] flex flex-col"
         >
             {videoSrc ? (
                 <video

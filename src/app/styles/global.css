@@ -435,25 +435,14 @@ button, a {
 }
 
 /* ----------------------------------------------------------------------------
- * LP hero height — вытягивает hero-секцию ровно на оставшееся место экрана
- * после sticky LP-хедера (h-14 на мобиле = 3.5rem, sm:h-16 = 4rem).
+ * LP hero height — полный первый экран. Хедер fixed и появляется после
+ * прокрутки, поэтому из высоты не вычитаем.
  *
- * Используется на /lp/* страницах, чтобы первый экран всегда заполнял
- * всю видимую область (как у HomePage).
- *
- * dvh — dynamic viewport height, корректно учитывает address-bar мобильных
- * браузеров. Fallback на vh для старых браузеров.
+ * dvh — dynamic viewport height (address-bar на мобиле). Fallback на vh.
  * ------------------------------------------------------------------------- */
 .lp-hero-min-h {
-  min-height: calc(100vh - 3.5rem);
-  min-height: calc(100dvh - 3.5rem);
-}
-
-@media (min-width: 640px) {
-  .lp-hero-min-h {
-    min-height: calc(100vh - 4rem);
-    min-height: calc(100dvh - 4rem);
-  }
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Responsive 2GIS map height — shorter on mobile to keep CTAs visible. */

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, memo, useMemo, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../shared/context/AuthContext';
 import { User, ArrowRight, Menu, X } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -10,6 +10,10 @@ import { WHATSAPP_LINK, TELEGRAM_LINK } from '../../shared/components/CallbackRe
 
 const PHONE_NUMBER = '+7 (778) 391 1425';
 const PHONE_LINK = 'tel:+77783911425';
+const SCROLL_SHOW_PX = 48;
+
+const ALWAYS_VISIBLE_PATH_RE =
+  /^\/(personal-account|chat|login|register|admin|manager|user\/)/;
 
 const NAV_LINKS = [
   { to: '/individual-storage', label: 'Боксы' },
@@ -21,26 +25,35 @@ const NAV_LINKS = [
 
 export const Header = memo(() => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
   const unreadCount = useUnreadNotificationsCount();
   const { unreadMessages } = useChatStore();
 
   const totalUnreadChatCount = Object.values(unreadMessages).reduce((sum, count) => sum + count, 0);
 
-  const [isScrolled, setIsScrolled] = useState(false);
+  const revealOnScroll = !ALWAYS_VISIBLE_PATH_RE.test(pathname);
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > SCROLL_SHOW_PX : false,
+  );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
+    if (!revealOnScroll) {
+      setIsScrolled(true);
+      return undefined;
+    }
+
     const handleScroll = () => {
-      const scrolled = window.scrollY > 10;
-      if (scrolled !== isScrolled) {
-        setIsScrolled(scrolled);
-      }
+      setIsScrolled(window.scrollY > SCROLL_SHOW_PX);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isScrolled]);
+  }, [revealOnScroll]);
+
+  const headerVisible = !revealOnScroll || isScrolled || isMobileMenuOpen;
 
   const handleStartAuth = useCallback(() => {
     setIsMobileMenuOpen(false);
@@ -89,15 +102,6 @@ export const Header = memo(() => {
     );
   }, [isAuthenticated, handleCabinetClick, handleStartAuth, unreadCount, totalUnreadChatCount]);
 
-  const headerClass = useMemo(
-    () =>
-      clsx(
-        'fixed top-0 left-0 right-0 z-50 w-full bg-white transition-all duration-300',
-        isScrolled && 'shadow-md'
-      ),
-    [isScrolled]
-  );
-
   const messengerIcons = useMemo(
     () => (
       <>
@@ -145,13 +149,22 @@ export const Header = memo(() => {
 
   return (
     <>
-      <header className={clsx(headerClass, 'border-b border-gray-100')}>
+      <header
+        className={clsx(
+          'fixed top-0 left-0 right-0 z-50 w-full border-b border-gray-100 bg-white transition-[transform,opacity,box-shadow] duration-300 ease-out',
+          headerVisible
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none -translate-y-full opacity-0',
+          isScrolled && headerVisible && 'shadow-md',
+        )}
+        aria-hidden={!headerVisible}
+      >
         <div className="mx-auto w-full max-w-[100%] px-4 sm:px-6 lg:px-8">
-          {/* Desktop / tablet bar — logo left, nav center, phone/login right */}
           <div className="relative hidden h-16 items-center justify-between gap-4 md:flex">
             <button
               type="button"
               onClick={handleLogoClick}
+              tabIndex={headerVisible ? 0 : -1}
               className="relative z-10 flex shrink-0 items-center transition-transform duration-300 hover:scale-105 active:scale-95"
               aria-label="Extra Space — на главную"
             >
@@ -168,6 +181,7 @@ export const Header = memo(() => {
             <div className="relative z-10 flex items-center gap-3 sm:gap-4">
               <a
                 href={PHONE_LINK}
+                tabIndex={headerVisible ? 0 : -1}
                 className="whitespace-nowrap text-sm font-medium text-[#374151] transition-colors hover:text-[#31876D]"
                 title={PHONE_NUMBER}
               >
@@ -176,6 +190,7 @@ export const Header = memo(() => {
               <div className="hidden md:block">{authButtons}</div>
               <button
                 onClick={toggleMobileMenu}
+                tabIndex={headerVisible ? 0 : -1}
                 className="p-2 text-[#374151] xl:hidden"
                 aria-label="Меню"
                 aria-expanded={isMobileMenuOpen}
@@ -185,10 +200,10 @@ export const Header = memo(() => {
             </div>
           </div>
 
-          {/* Mobile bar — phone | logo | menu (Figma 36:109 / 39:288) */}
           <div className="relative flex h-14 items-center justify-between md:hidden">
             <a
               href={PHONE_LINK}
+              tabIndex={headerVisible ? 0 : -1}
               className="z-10 max-w-[42%] truncate text-[13px] font-medium text-[#374151]"
               title={PHONE_NUMBER}
             >
@@ -198,6 +213,7 @@ export const Header = memo(() => {
             <button
               type="button"
               onClick={handleLogoClick}
+              tabIndex={headerVisible ? 0 : -1}
               className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
               aria-label="Extra Space — на главную"
             >
@@ -206,6 +222,7 @@ export const Header = memo(() => {
 
             <button
               onClick={toggleMobileMenu}
+              tabIndex={headerVisible ? 0 : -1}
               className="z-10 -mr-1 p-3 text-[#374151] touch-manipulation active:opacity-70"
               aria-label="Меню"
               aria-expanded={isMobileMenuOpen}
@@ -231,7 +248,7 @@ export const Header = memo(() => {
         )}
       </header>
 
-      <div className="pt-14 md:pt-16" />
+      {!revealOnScroll ? <div className="pt-14 md:pt-16" /> : null}
     </>
   );
 });

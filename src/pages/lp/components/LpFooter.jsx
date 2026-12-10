@@ -1,39 +1,55 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { openCookieSettings } from '@/shared/lib/cookieConsent.js';
+import logo from '@/assets/novaloga.png';
+import { ADS_DISPLAY_PHONE, ADS_TEL_HREF } from '../constants/adsTracking.js';
 
-/**
- * Minimal LP footer — only legal links + copyright. No main-site navigation.
- */
-function LpFooter() {
+function LpFooter({ hidePhone = false }) {
   const year = new Date().getFullYear();
+  const linkClass = 'text-sm text-[#393939] transition-opacity hover:opacity-80';
+
   return (
-    <footer className="w-full bg-[#0e1729] py-10 text-sm text-white/80">
-      <div className="container mx-auto flex flex-col gap-4 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div className="flex flex-col gap-1">
-          <span className="font-soyuz-grotesk text-lg font-bold text-white">ExtraSpace</span>
-          <span className="text-xs text-white/60">
-            © {year} ТОО «Valar Group», БИН 230240017395
-          </span>
+    <footer className="w-full bg-[#F7FAF9] pb-6 pt-10 font-sans text-[#393939]">
+      <div className="mx-auto max-w-[1240px] px-4">
+        <div className="mb-8">
+          <img
+            src={logo}
+            alt="ExtraSpace Logo"
+            className="mb-4 h-8 w-auto object-contain"
+          />
+          <p className="max-w-sm text-sm leading-relaxed">
+            Extra Space — индивидуальное и облачное хранение в Алматы. Боксы 3, 6 и 7 м²,
+            охрана и доступ 24/7. Склад в ЖК «Комфорт Сити», проспект Серкебаева, 146.
+          </p>
         </div>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs">
-          <Link to="/privacy-policy" target="_blank" className="hover:text-white">
-            Политика конфиденциальности
-          </Link>
-          <Link to="/public-offer" target="_blank" className="hover:text-white">
-            Публичная оферта
-          </Link>
-          <button
-            type="button"
-            onClick={() => openCookieSettings()}
-            className="hover:text-white"
-          >
-            Настройки cookie
-          </button>
-          <a href="tel:+77783911425" className="hover:text-white">
-            +7 778 391-14-25
-          </a>
-        </nav>
+
+        <hr className="mb-6 border-[#393939] opacity-30" />
+
+        <div className="flex flex-col items-start justify-between gap-4 text-sm md:flex-row md:items-center">
+          <p>
+            Все права защищены. © {year} ТОО «Valar Group», БИН 230240017395
+          </p>
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
+            {!hidePhone ? (
+              <a href={ADS_TEL_HREF} className={linkClass}>
+                Контакты: {ADS_DISPLAY_PHONE}
+              </a>
+            ) : null}
+            <Link to="/public-offer" target="_blank" className={linkClass}>
+              Публичная оферта
+            </Link>
+            <Link to="/privacy-policy" target="_blank" className={linkClass}>
+              Политика конфиденциальности
+            </Link>
+            <button
+              type="button"
+              onClick={() => openCookieSettings()}
+              className={`text-left ${linkClass}`}
+            >
+              Настройки cookie
+            </button>
+          </div>
+        </div>
       </div>
     </footer>
   );

@@ -10,14 +10,6 @@ import {
   buildLpWhatsAppLink,
 } from '../constants/whatsappMessages.js';
 
-/**
- * Reusable phone-gating CTA buttons:
- *  - "Показать номер" — ALWAYS opens the phone gating modal (no tel: link).
- *  - "Написать в WhatsApp" — direct wa.me link, fires whatsapp_click event.
- *
- * Section param is used in GTM events so we can split conversions by hero / final / etc.
- */
-
 export function PhoneGatingButton({
   onClick,
   section,
@@ -63,30 +55,51 @@ export function WhatsAppButton({
   variant = 'whatsapp',
   className = '',
   label = 'Написать в WhatsApp',
+  requireLeadForm = false,
+  onLeadFormOpen,
 }) {
-  const href = buildLpWhatsAppLink(serviceType);
-
   const base =
-    'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition sm:h-14 sm:px-8 sm:text-base';
+    'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium transition-colors duration-300 sm:h-auto sm:min-h-12 sm:px-6 sm:text-base';
   const variants = {
     whatsapp: 'bg-[#128C7E] text-white hover:bg-[#0e7568]',
     outline:
       'border border-[#128C7E] bg-white text-[#128C7E] hover:bg-[#128C7E]/10',
+    secondary:
+      'border border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20',
   };
+  const classNames = `${base} ${variants[variant] || variants.whatsapp} ${className}`;
+
+  const fireClick = () => {
+    trackEvent(LP_EVENTS.WHATSAPP_CLICK, {
+      landing_page: typeof window !== 'undefined' ? window.location.pathname : '',
+      section,
+      service_type: serviceType,
+    });
+  };
+
+  if (requireLeadForm) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          fireClick();
+          onLeadFormOpen?.();
+        }}
+        className={classNames}
+      >
+        <MessageCircle size={16} aria-hidden />
+        {label}
+      </button>
+    );
+  }
 
   return (
     <a
-      href={href}
+      href={buildLpWhatsAppLink(serviceType)}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() =>
-        trackEvent(LP_EVENTS.WHATSAPP_CLICK, {
-          landing_page: typeof window !== 'undefined' ? window.location.pathname : '',
-          section,
-          service_type: serviceType,
-        })
-      }
-      className={`${base} ${variants[variant] || variants.whatsapp} ${className}`}
+      onClick={fireClick}
+      className={classNames}
     >
       <MessageCircle size={16} aria-hidden />
       {label}
@@ -98,9 +111,7 @@ export function BookingCtaButton({
   onClick,
   section,
   serviceType,
-  /** Подпись размера для GTM (напр. «6 м²»); иначе не указывать */
   boxSize,
-  /** false — не отправлять booking_click (напр. «Запросить КП», «Подобрать бокс») */
   enableBookingAnalytics = true,
   variant = 'primary',
   className = '',
@@ -119,12 +130,12 @@ export function BookingCtaButton({
   };
 
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition';
+    'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-300';
   const variants = {
     primary:
-      'h-12 bg-[#31876D] px-6 text-sm text-white hover:bg-[#2a7260] sm:h-14 sm:px-8 sm:text-base',
+      'h-12 bg-[#31876D] px-6 py-3 text-sm text-white hover:bg-[#2a7260] sm:h-auto sm:min-h-12 sm:px-6 sm:text-base',
     outline:
-      'h-11 border border-[#31876D] bg-white px-5 text-sm text-[#31876D] hover:bg-[#31876D]/10',
+      'h-11 border border-[#31876D] bg-white px-5 text-sm text-[#31876D] hover:bg-[#31876D]/8',
     big:
       'h-14 bg-[#31876D] px-8 text-base text-white hover:bg-[#2a7260] sm:h-16 sm:px-10 sm:text-lg',
   };

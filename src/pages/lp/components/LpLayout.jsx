@@ -4,15 +4,13 @@ import { trackBookingClick } from '@/shared/lib/analytics.js';
 import LpHeader from './LpHeader.jsx';
 import LpFooter from './LpFooter.jsx';
 
-/**
- * Wrapper around the LP body. On mount:
- *   - Initializes attribution (GCLID/UTM persistence per ТЗ §3.6).
- *   - Якоря (#ceny, #faq, …) обрабатывает браузер + scroll-margin-top в CSS (без JS).
- *
- * GTM container (GTM-KC2QCVNN) подключён через snippet прямо в frontend/index.html
- * — он покрывает и главную, и все 3 LP. Здесь делать ничего не нужно.
- */
-export default function LpLayout({ children, onHeaderCta, ctaLabel, bookingServiceType }) {
+export default function LpLayout({
+  children,
+  onHeaderCta,
+  ctaLabel,
+  bookingServiceType,
+  adsTracking = false,
+}) {
   useEffect(() => {
     initAttribution();
   }, []);
@@ -29,10 +27,15 @@ export default function LpLayout({ children, onHeaderCta, ctaLabel, bookingServi
   }, [bookingServiceType, onHeaderCta]);
 
   return (
-    <div className="lp-page flex min-h-screen flex-col bg-white text-[#202422]">
-      <LpHeader onBookClick={handleHeaderBookClick} ctaLabel={ctaLabel} />
+    <div className="lp-page flex min-h-screen flex-col bg-white font-['Montserrat'] text-[#202422]">
+      <LpHeader
+        onBookClick={handleHeaderBookClick}
+        ctaLabel={ctaLabel}
+        showPhone={adsTracking}
+        serviceType={bookingServiceType}
+      />
       <main className="flex-1">{children}</main>
-      <LpFooter />
+      <LpFooter hidePhone={adsTracking} />
     </div>
   );
 }

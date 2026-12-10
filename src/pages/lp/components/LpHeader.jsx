@@ -1,37 +1,85 @@
-import React, { memo } from 'react';
-import { ChevronRight } from 'lucide-react';
-// Используем то же лого, что и на главной странице сайта (см. widgets/Header).
+import React, { memo, useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import logo from '@/assets/novaloga.png';
+import { trackEvent, LP_EVENTS } from '@/shared/lib/analytics.js';
+import { ADS_DISPLAY_PHONE, ADS_TEL_HREF } from '../constants/adsTracking.js';
 
-/**
- * Minimal LP header — logo only + a CTA button. No links to the main site
- * navigation per ТЗ §2 (LPs are isolated from the main menu).
- *
- * Лого визуально совпадает с главной страницей (novaloga.png + надпись
- * "EXTRA SPACE"), но клик НЕ ведёт на главную — изоляция LP сохраняется.
- */
-function LpHeader({ onBookClick, ctaLabel = 'Оставить заявку' }) {
+const SCROLL_SHOW_PX = 48;
+
+function LpHeader({
+  onBookClick,
+  ctaLabel = 'Оставить заявку',
+  showPhone = false,
+  serviceType,
+}) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > SCROLL_SHOW_PX);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  const handlePhoneClick = () => {
+    trackEvent(LP_EVENTS.PHONE_CLICK, {
+      landing_page: typeof window !== 'undefined' ? window.location.pathname : '',
+      section: 'header',
+      service_type: serviceType || '',
+    });
+  };
+
+  const ctaButton = (
+    <button
+      type="button"
+      onClick={onBookClick}
+      tabIndex={visible ? 0 : -1}
+      className="inline-flex items-center gap-1.5 rounded-xl border border-[#31876D] bg-white px-3 py-2 text-xs font-medium text-[#31876D] transition-colors hover:bg-[#31876D]/8 sm:px-4 sm:text-sm"
+    >
+      {ctaLabel}
+      <ArrowRight size={16} aria-hidden />
+    </button>
+  );
+
+  const phoneLink = showPhone ? (
+    <a
+      href={ADS_TEL_HREF}
+      onClick={handlePhoneClick}
+      tabIndex={visible ? 0 : -1}
+      className="z-10 max-w-[42%] truncate text-[13px] font-medium text-[#374151] transition-colors hover:text-[#31876D] md:max-w-none md:text-sm"
+      aria-label={`Позвонить ${ADS_DISPLAY_PHONE}`}
+    >
+      {ADS_DISPLAY_PHONE}
+    </a>
+  ) : null;
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-black/5 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="container mx-auto flex h-14 items-center justify-between px-4 sm:h-16 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-1.5 sm:gap-2">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 w-full border-b border-gray-100 bg-white transition-[transform,opacity,box-shadow] duration-300 ease-out ${
+        visible
+          ? 'translate-y-0 opacity-100 shadow-md'
+          : 'pointer-events-none -translate-y-full opacity-0'
+      }`}
+      aria-hidden={!visible}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <div className="relative hidden h-16 items-center justify-between gap-4 md:flex">
+          <img src={logo} alt="Extra Space" className="h-8 w-auto object-contain" />
+          <div className="flex items-center gap-3 sm:gap-4">
+            {phoneLink}
+            {ctaButton}
+          </div>
+        </div>
+
+        <div className="relative flex h-14 items-center justify-between md:hidden">
+          {phoneLink ?? <span className="w-8" aria-hidden />}
           <img
             src={logo}
-            alt="ExtraSpace Logo"
-            className="h-7 sm:h-8 w-auto object-contain"
+            alt="Extra Space"
+            className="absolute left-1/2 top-1/2 h-7 w-auto -translate-x-1/2 -translate-y-1/2 object-contain"
           />
-          <span className="font-bold text-[#1F2937] text-xs sm:text-sm tracking-wide hidden min-[380px]:inline">
-            EXTRA SPACE
-          </span>
+          {ctaButton}
         </div>
-        <button
-          type="button"
-          onClick={onBookClick}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#31876D] px-4 text-xs font-semibold text-white transition hover:bg-[#2a7260] sm:h-11 sm:px-5 sm:text-sm"
-        >
-          {ctaLabel}
-          <ChevronRight size={14} aria-hidden />
-        </button>
       </div>
     </header>
   );

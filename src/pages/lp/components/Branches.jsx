@@ -19,6 +19,7 @@ const BRANCH_DETAILS = BRANCHES.map((b) => ({
 function BranchesSection({
   title = 'Склад в Алматы',
   subtitle = 'Склад в ЖК «Комфорт Сити»: проспект Серкебаева, 146, Алматы. Работаем круглосуточно.',
+  hidePhone = false,
 }) {
   return (
     <section id="geo" className="w-full bg-[#F7FAF9] py-12 sm:py-16 lg:py-24">
@@ -47,11 +48,13 @@ function BranchesSection({
               </header>
 
               <dl className="grid gap-2 text-sm text-[#374151]">
-                <div className="flex items-center gap-2">
-                  <Phone size={16} className="text-[#31876D]" aria-hidden />
-                  <dt className="sr-only">Телефон</dt>
-                  <dd>{branch.phone}</dd>
-                </div>
+                {!hidePhone ? (
+                  <div className="flex items-center gap-2">
+                    <Phone size={16} className="text-[#31876D]" aria-hidden />
+                    <dt className="sr-only">Телефон</dt>
+                    <dd>{branch.phone}</dd>
+                  </div>
+                ) : null}
                 <div className="flex items-center gap-2">
                   <Clock size={16} className="text-[#31876D]" aria-hidden />
                   <dt className="sr-only">Часы работы</dt>
