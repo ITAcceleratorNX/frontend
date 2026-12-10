@@ -21,7 +21,6 @@ import {
   Switch,
 } from "../../components/ui";
 import { DateField } from '@/shared/ui/DateField.jsx';
-import { RentalPeriodSelect } from "../../shared/ui/RentalPeriodSelect";
 import { getTodayLocalDateString } from "../../shared/lib/utils/date";
 
 import { warehouseApi } from "../../shared/api/warehouseApi";
@@ -262,8 +261,6 @@ const HomePage = memo(({
   const [guidedBoxSearchSize, setGuidedBoxSearchSize] = useState(undefined);
   const [individualGuideHighlight, setIndividualGuideHighlight] = useState(null);
   const [individualMonths, setIndividualMonths] = useState("1");
-  /** После выбора срока в селекте — показываем неон на доставке и доп. услугах */
-  const [individualRentalPeriodAcknowledged, setIndividualRentalPeriodAcknowledged] = useState(false);
   const [individualBookingStartDate, setIndividualBookingStartDate] = useState(() => getTodayLocalDateString());
   const [cloudBookingStartDate, setCloudBookingStartDate] = useState(() => getTodayLocalDateString());
   const [includeMoving, setIncludeMoving] = useState(false);
@@ -311,7 +308,6 @@ const HomePage = memo(({
   const [promoSuccess, setPromoSuccess] = useState(false);
   const [isValidatingPromo, setIsValidatingPromo] = useState(false);
   const [showPromoInput, setShowPromoInput] = useState(false);
-  const [showOrderDetails, setShowOrderDetails] = useState(false);
   // Состояние для промокода (облачное хранение)
   const [cloudPromoCode, setCloudPromoCode] = useState("");
   const [cloudPromoCodeInput, setCloudPromoCodeInput] = useState("");
@@ -2406,13 +2402,6 @@ const HomePage = memo(({
     setHighlightedBoxes([]);
   }, [selectedWarehouse?.id, megaSelectedMap, komfortSelectedMap]);
 
-  useEffect(() => {
-    if (!previewStorage || previewStorage.status !== "VACANT") {
-      setIndividualRentalPeriodAcknowledged(false);
-    }
-  }, [previewStorage?.id, previewStorage?.status]);
-
-  /** Подсветка карты (промо / гид) — же условие, что «шаг карты», чтобы не дублировать неон срока */
   const mapStepEmphasisActive = useMemo(
     () =>
       (promoGuidedBooking &&
@@ -2430,39 +2419,8 @@ const HomePage = memo(({
   const individualRentalNeonActive = useMemo(
     () =>
       activeStorageTab === "INDIVIDUAL" &&
-      (individualGuideHighlight === "rental" ||
-        (previewStorage?.status === "VACANT" &&
-          !individualRentalPeriodAcknowledged &&
-          !mapStepEmphasisActive)),
-    [
-      activeStorageTab,
-      individualGuideHighlight,
-      previewStorage?.status,
-      individualRentalPeriodAcknowledged,
-      mapStepEmphasisActive,
-    ],
-  );
-
-  const individualServicesNeonActive = useMemo(
-    () =>
-      activeStorageTab === "INDIVIDUAL" &&
-      (individualGuideHighlight === "moving" ||
-        individualGuideHighlight === "packing" ||
-        (previewStorage?.status === "VACANT" &&
-          individualRentalPeriodAcknowledged &&
-          !mapStepEmphasisActive) ||
-        (promoGuidedBooking &&
-          (promoBookingGuide.highlight === "moving" ||
-            promoBookingGuide.highlight === "packing"))),
-    [
-      activeStorageTab,
-      individualGuideHighlight,
-      previewStorage?.status,
-      individualRentalPeriodAcknowledged,
-      mapStepEmphasisActive,
-      promoGuidedBooking,
-      promoBookingGuide.highlight,
-    ],
+      individualGuideHighlight === "rental",
+    [activeStorageTab, individualGuideHighlight],
   );
 
   const individualPaymentPreviewOptions = useMemo(() => ({
@@ -2780,11 +2738,10 @@ const HomePage = memo(({
               <Tabs value={activeStorageTab} onValueChange={setActiveStorageTab} className="w-full">
 
             <TabsContent value="INDIVIDUAL" className="mt-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-                {/* Левая панель - Карта склада */}
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
                 <div
                   ref={promoMapSectionRef}
-                  className={`flex h-full min-h-[450px] w-full flex-col ${
+                  className={`flex w-full flex-col lg:col-span-7 ${
                     mapStepEmphasisActive
                       ? "rounded-[20px] transition-[box-shadow] duration-500 ease-out"
                       : ""
@@ -2819,7 +2776,7 @@ const HomePage = memo(({
                 </div>
 
                 {/* Правая панель - Форма конфигурации */}
-                <div className="flex h-full min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg">
+                <div className="flex min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg lg:col-span-5 lg:sticky lg:top-24">
                   <h2 className="font-soyuz-grotesk text-2xl sm:text-3xl font-bold text-[#202422] mb-6">
                     Настройте хранение
                   </h2>
@@ -2850,12 +2807,11 @@ const HomePage = memo(({
                     />
                   ) : null}
 
-                  {/* Срок аренды */}
                   <div
                     ref={promoRentalSectionRef}
-                    className={`mb-6 rounded-2xl ${
+                    className={`mb-5 sm:mb-6 ${
                       individualRentalNeonActive
-                        ? "transition-[box-shadow] duration-500 ease-out p-0.5"
+                        ? "rounded-2xl p-0.5 transition-[box-shadow] duration-500 ease-out"
                         : ""
                     }`}
                     style={
@@ -2864,32 +2820,16 @@ const HomePage = memo(({
                         : undefined
                     }
                   >
-                    <RentalPeriodSelect
+                    <CloudMonthStepper
+                      layout="inline"
+                      label="Срок аренды"
                       value={individualMonths}
-                      onChange={(value) => {
-                        setIndividualMonths(value);
-                        if (previewStorage?.status === "VACANT") {
-                          setIndividualRentalPeriodAcknowledged(true);
-                        }
-                      }}
-                      onOpenChange={(open) => {
-                        if (
-                          !open &&
-                          previewStorage?.status === "VACANT" &&
-                          !individualRentalPeriodAcknowledged
-                        ) {
-                          setIndividualRentalPeriodAcknowledged(true);
-                        }
-                      }}
-                      label="Срок аренды (месяцы):"
-                      variant="individual-home"
-                      triggerClassName="bg-transparent"
+                      onChange={setIndividualMonths}
                     />
                   </div>
 
                   {/* Итог */}
                   <IndividualStorageSummary
-                      // обязательные / ключевые пропсы
                       previewStorage={previewStorage}
                       bookingInfo={bookingInfo}
                       isLoadingBookingInfo={isLoadingBookingInfo}
@@ -2904,8 +2844,6 @@ const HomePage = memo(({
                           ? handleIndividualSummaryGuideClick
                           : undefined
                       }
-
-                      // промокод
                       promoSuccess={promoSuccess}
                       promoDiscount={promoDiscount}
                       promoDiscountPercent={promoDiscountPercent}
@@ -2914,18 +2852,11 @@ const HomePage = memo(({
                       promoCodeInput={promoCodeInput}
                       isValidatingPromo={isValidatingPromo}
                       showPromoInput={showPromoInput}
-                      showOrderDetails={showOrderDetails}
-
-                      // сеттеры состояний
-                      setShowOrderDetails={setShowOrderDetails}
                       setShowPromoInput={setShowPromoInput}
                       setPromoCodeInput={setPromoCodeInput}
                       setPromoError={setPromoError}
-
-                      // обработчики
                       handleApplyPromoCode={handleApplyPromoCode}
                       handleRemovePromoCode={handleRemovePromoCode}
-                      selectedWarehouse={selectedWarehouse}
                   />
 
                   {/* Блок выбора клиента для менеджеров/админов */}

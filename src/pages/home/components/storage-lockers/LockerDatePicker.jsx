@@ -17,13 +17,13 @@ export default function LockerDatePicker({
   return (
     <DateField
       id={id}
-      label="Дата начала"
       value={value}
       onChange={onChange}
       error={error}
       allowFutureDates
       minDate={minDate}
       variant="account"
+      placeholder=""
     />
   );
 }

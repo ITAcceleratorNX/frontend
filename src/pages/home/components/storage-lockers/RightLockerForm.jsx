@@ -69,11 +69,11 @@ export default function RightLockerForm({
           <VolumePills value={volumeM3} onChange={onVolumeChange} />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
-          <div>
+        <div className="grid grid-cols-1 items-end gap-5 sm:grid-cols-2 sm:gap-4">
+          <div className="flex w-full flex-col">
             <label
               htmlFor="locker-start-date"
-              className="mb-2 flex items-center gap-2 text-sm font-medium text-[#202422]"
+              className="mb-2 flex h-5 items-center gap-2 text-sm font-medium text-[#202422]"
             >
               <Calendar className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
               Дата начала:
@@ -86,7 +86,7 @@ export default function RightLockerForm({
               minDateISO={minDateISO}
             />
           </div>
-          <div>
+          <div className="flex w-full flex-col">
             <LockerStepper
               label="Срок (дней):"
               labelIcon={Clock}
