@@ -1,5 +1,6 @@
 export const ADS_TRACKING_LP_PATHS = new Set([
   '/lp/arenda-boksa-almaty',
+  '/lp/kamera-hraneniya-almaty',
 ]);
 
 export const ADS_DISPLAY_PHONE = '+7 (778) 391 1425';

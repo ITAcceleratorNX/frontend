@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import {
-  Info,
   ChevronRight,
   Plane,
   Briefcase,
@@ -15,9 +14,9 @@ import {
 import LpLayout from '../components/LpLayout.jsx';
 import LpHelmet from '../components/LpHelmet.jsx';
 import PhoneGatingModal from '../components/PhoneGatingModal.jsx';
+import WhatsAppLeadModal from '../components/WhatsAppLeadModal.jsx';
 import {
   BookingCtaButton,
-  PhoneGatingButton,
   WhatsAppButton,
 } from '../components/CtaButtons.jsx';
 import MiniFormSection from '../components/MiniFormSection.jsx';
@@ -25,11 +24,9 @@ import Branches from '../components/Branches.jsx';
 import FAQAccordion from '../components/FAQAccordion.jsx';
 import LpVideo from '../components/LpVideo.jsx';
 
-// Один из самых лёгких WebP (≈1.4 MB) — баланс качества и скорости LCP.
 import heroBg from '@/assets/komfort-city/20260226-IMG_5216.webp';
 
 const SERVICE_TYPE = 'camera';
-// Organic signal → main site (LP is ads-only, noindex).
 const CANONICAL = 'https://extraspace.kz/';
 
 const USE_CASES = [
@@ -103,22 +100,23 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Можно ли продлить хранение?',
-    a: 'Да, в любой момент по телефону или непосредственно на складе. Доплата только за дополнительные сутки.',
+    a: 'Да, в любой момент — уточняйте у менеджера или непосредственно на складе. Доплата только за дополнительные сутки.',
   },
 ];
 
 export default function KameraHraneniyaAlmatyPage() {
   const [gateOpen, setGateOpen] = useState(false);
+  const [waLeadOpen, setWaLeadOpen] = useState(false);
 
-  const handleBooking = useCallback(() => {
-    setGateOpen(true);
-  }, []);
+  const handleBooking = useCallback(() => setGateOpen(true), []);
+  const openWaLead = useCallback(() => setWaLeadOpen(true), []);
 
   return (
     <LpLayout
       bookingServiceType={SERVICE_TYPE}
-      onHeaderCta={() => setGateOpen(true)}
+      onHeaderCta={handleBooking}
       ctaLabel="Привезу сегодня"
+      adsTracking
     >
       <LpHelmet
         title="Камера хранения в Алматы · от 1 дня · ExtraSpace"
@@ -172,10 +170,12 @@ export default function KameraHraneniyaAlmatyPage() {
               Забронировать место
               <ChevronRight size={16} aria-hidden />
             </BookingCtaButton>
-            <PhoneGatingButton
+            <WhatsAppButton
               section="hero"
               serviceType={SERVICE_TYPE}
-              onClick={() => setGateOpen(true)}
+              variant="secondary"
+              requireLeadForm
+              onLeadFormOpen={openWaLead}
             />
           </div>
         </div>
@@ -294,7 +294,7 @@ export default function KameraHraneniyaAlmatyPage() {
         </div>
       </section>
 
-      <Branches />
+      <Branches hidePhone />
 
       <MiniFormSection
         serviceType={SERVICE_TYPE}
@@ -308,7 +308,6 @@ export default function KameraHraneniyaAlmatyPage() {
         subtitle="Если не нашли ответ — оставьте контакт ниже, и мы перезвоним."
       />
 
-      {/* FINAL CTA */}
       <section className="relative isolate w-full overflow-hidden bg-[#0e1729] py-12 text-white sm:py-16 lg:py-24">
         <div className="absolute inset-0 bg-gradient-to-br from-[#0e1729] via-[#142340] to-[#31876D]/40" aria-hidden />
         <div className="container relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
@@ -329,7 +328,13 @@ export default function KameraHraneniyaAlmatyPage() {
               Привезу сегодня
               <ChevronRight size={18} aria-hidden />
             </BookingCtaButton>
-            <WhatsAppButton serviceType={SERVICE_TYPE} section="final_cta" variant="whatsapp" />
+            <WhatsAppButton
+              serviceType={SERVICE_TYPE}
+              section="final_cta"
+              variant="whatsapp"
+              requireLeadForm
+              onLeadFormOpen={openWaLead}
+            />
           </div>
         </div>
       </section>
@@ -340,6 +345,12 @@ export default function KameraHraneniyaAlmatyPage() {
         serviceType={SERVICE_TYPE}
         pageSection="phone_gating"
         title="Покажем номер сразу — оставьте контакт"
+      />
+      <WhatsAppLeadModal
+        open={waLeadOpen}
+        onOpenChange={setWaLeadOpen}
+        serviceType={SERVICE_TYPE}
+        pageSection="whatsapp"
       />
     </LpLayout>
   );
