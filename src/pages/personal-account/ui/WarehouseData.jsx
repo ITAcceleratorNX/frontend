@@ -7,6 +7,9 @@ import StaffThemeWrapper from './StaffThemeWrapper';
 import { warehouseApi } from '../../../shared/api/warehouseApi';
 import { paymentsApi } from '../../../shared/api/paymentsApi';
 import Sidebar from './Sidebar';
+import MobileSidebar from './MobileSidebar';
+import { useDeviceType } from '../../../shared/lib/hooks/useWindowWidth';
+import ManagerWarehouseOverview from './ManagerWarehouseOverview';
 import WarehouseCanvasViewer from '../../../shared/components/WarehouseCanvasViewer';
 import WarehouseSVGMap from '../../../components/WarehouseSVGMap';
 import { FormSelect } from '@/shared/ui/FormSelect.jsx';
@@ -96,6 +99,8 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
   const { warehouseId: routeWarehouseId } = useParams();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
+  const { isMobile } = useDeviceType();
+  const managerMobile = user?.role === 'MANAGER' && isMobile;
   const [embeddedWarehouseId, setEmbeddedWarehouseId] = useState(null);
   const [embeddedStorageType, setEmbeddedStorageType] = useState('INDIVIDUAL'); // 'INDIVIDUAL' | 'CLOUD'
   const warehouseId = embedded ? embeddedWarehouseId : routeWarehouseId;
@@ -1024,7 +1029,6 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
     setPriceError(null);
     setCloudPricePreview(null);
     setCloudPriceError(null);
-    setSelectedClientUser(null);
     setOrderError(null);
     setServices([]);
     setIncludeMoving(false);
@@ -1428,8 +1432,11 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
     return (
       <StaffThemeWrapper user={user} className="min-h-screen flex flex-col bg-gray-50">
         <div className="flex flex-1">
-          <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />
-          <main className="flex-1 p-6">{loadingContent}</main>
+          {!managerMobile && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
+          <main className="flex-1 p-6">
+            {managerMobile && <div className="manager-mobile-header"><span className="font-bold">EXTRA SPACE</span><MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} /></div>}
+            {loadingContent}
+          </main>
         </div>
       </StaffThemeWrapper>
     );
@@ -1481,8 +1488,11 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
     return (
       <StaffThemeWrapper user={user} className="min-h-screen flex flex-col bg-gray-50">
         <div className="flex flex-1">
-          <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />
-          <main className="flex-1 p-6">{errorContent}</main>
+          {!managerMobile && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
+          <main className="flex-1 p-6">
+            {managerMobile && <div className="manager-mobile-header"><span className="font-bold">EXTRA SPACE</span><MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} /></div>}
+            {errorContent}
+          </main>
         </div>
       </StaffThemeWrapper>
     );
@@ -1491,9 +1501,10 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
   return (
     <StaffThemeWrapper user={user} className={embedded ? '' : 'min-h-screen flex flex-col bg-gray-50'}>
       <div className={embedded ? "" : "flex flex-1"}>
-        {!embedded && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
+        {!embedded && !managerMobile && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
         <main className={embedded ? "" : "flex-1 p-6"}>
-          <div className={embedded ? "space-y-6" : "max-w-6xl mx-auto space-y-6"}>
+          {managerMobile && !embedded && <div className="manager-mobile-header"><span className="font-bold">EXTRA SPACE</span><MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} /></div>}
+          <div className={embedded ? "space-y-6" : "manager-workspace manager-warehouse-detail max-w-6xl mx-auto space-y-6"}>
             {/* Табы INDIVIDUAL / CLOUD — для embedded-режима */}
             {embedded && (
               <div className="flex gap-1 bg-gray-100 p-1 rounded-2xl w-full sm:w-fit">
@@ -1734,6 +1745,13 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
             {/* Информация о складе — только для полной страницы и вкладки "склад" */}
             {!embedded && warehouseTab === 'warehouse' && (
             <>
+            {user?.role === 'MANAGER' && !isEditing && <ManagerWarehouseOverview key={warehouse.id} warehouse={warehouse} onManageBox={async (storage) => {
+              setPreviewStorage(storage);
+              setIsLoadingPendingOrder(true);
+              try { setPendingOrder(await ordersApi.getPendingOrderByStorageId(storage.id)); setIsPendingOrderModalOpen(true); }
+              catch { showErrorToast('Не удалось открыть данные бокса'); }
+              finally { setIsLoadingPendingOrder(false); }
+            }} />}
             {!isEditing && isAdminOrManager && allWarehouses.length > 0 && (
               <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
                 <h2 className="text-lg font-semibold text-gray-900">Площадь всех складов</h2>
@@ -2130,4 +2148,4 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
   );
 };
 
-export default WarehouseData; 
+export default WarehouseData;

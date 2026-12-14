@@ -399,8 +399,8 @@ const PersonalData = memo(({ embeddedMobile = false }) => {
   );
 
   return (
-    <div className={embeddedMobile ? 'min-w-0' : 'min-h-screen bg-gray-50'}>
-      {!embeddedMobile && (
+    <div className={embeddedMobile ? 'manager-workspace manager-personal min-w-0' : 'manager-workspace manager-personal min-h-screen bg-gray-50'}>
+      {!embeddedMobile && user?.role !== 'MANAGER' && (
         <div className="bg-gray-50 px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
@@ -729,4 +729,4 @@ const PersonalData = memo(({ embeddedMobile = false }) => {
 
 PersonalData.displayName = 'PersonalData';
 
-export default PersonalData; 
+export default PersonalData;

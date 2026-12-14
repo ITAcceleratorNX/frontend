@@ -671,7 +671,7 @@ const OrderManagement = () => {
   }
 
   return (
-    <div className="w-full px-2 sm:px-4 lg:px-6 xl:px-8 py-3 sm:py-4 lg:py-6 space-y-4 sm:space-y-5 lg:space-y-6 max-w-[1400px] mx-auto">
+    <div className="manager-workspace manager-orders w-full px-2 sm:px-4 lg:px-6 xl:px-8 py-3 sm:py-4 lg:py-6 space-y-4 sm:space-y-5 lg:space-y-6 max-w-[1400px] mx-auto">
       {/* Заголовок */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>

@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import { useAuth } from '../../../shared/context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { getUserProfilePath } from '../../../shared/lib/utils/staffRoutes';
+import ManagerOrderPreview from './ManagerOrderPreview';
 import { Search, Package, MapPin, User, Phone, Truck, Clock, Edit } from 'lucide-react';
 import { showSuccessToast, showErrorToast } from '../../../shared/lib/toast';
 import { ordersApi } from '../../../shared/api/ordersApi';
@@ -7,6 +11,12 @@ import { Button } from '../../../components/ui/button';
 import EditLocationModal from './EditLocationModal';
 
 const ItemSearch = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const isManager = user?.role === 'MANAGER';
+  const [openedOrderId, setOpenedOrderId] = useState(null);
+  const [searchError, setSearchError] = useState('');
+  const searchSequence = useRef(0);
   const [filters, setFilters] = useState({
     itemId: '',
     clientName: '',
@@ -52,26 +62,34 @@ const ItemSearch = () => {
   const hasActiveFilters = Object.values(filters).some(v => v != null && String(v).trim() !== '');
 
   const handleSearchItems = async (page = 1) => {
+    const request = ++searchSequence.current;
+    setSearchError('');
     setSearchPerformed(true);
     setIsLoading(true);
     try {
       const result = await ordersApi.searchItems(filters, page, 20);
+      if (request !== searchSequence.current) return;
       setSearchResults(result.data || []);
       setSearchMeta(result.meta || null);
       setSearchPage(page);
       if ((result.data || []).length > 0) showSuccessToast('Найдены вещи');
       else if (hasActiveFilters) showErrorToast('Вещи не найдены');
     } catch (error) {
+      if (request !== searchSequence.current) return;
+      setSearchError('Не удалось выполнить поиск вещей. Повторите попытку.');
       console.error('Ошибка при поиске вещей:', error);
       showErrorToast('Не удалось выполнить поиск вещей');
       setSearchResults([]);
       setSearchMeta(null);
     } finally {
-      setIsLoading(false);
+      if (request === searchSequence.current) setIsLoading(false);
     }
   };
 
   const handleResetFilters = () => {
+    searchSequence.current += 1;
+    setIsLoading(false);
+    setSearchError('');
     setFilters({
       itemId: '',
       clientName: '',
@@ -153,7 +171,7 @@ const ItemSearch = () => {
                 {d.storage_type === 'CLOUD' && (
                   <div className="flex items-center gap-2 flex-wrap mt-1">
                     <p className="text-xs sm:text-sm text-gray-600">Расположение: {item.location || 'Пока не определен'}</p>
-                    <Button variant="ghost" size="sm" onClick={() => handleEditLocation(item)} className="h-6 w-6 p-0 text-gray-500 hover:text-[#00A991]">
+                    <Button aria-label="Изменить расположение вещи" title="Изменить расположение вещи" variant="ghost" size="sm" onClick={() => handleEditLocation(item)} className="h-6 w-6 p-0 text-gray-500 hover:text-[#00A991]">
                       <Edit className="w-3 h-3" />
                     </Button>
                   </div>
@@ -164,7 +182,7 @@ const ItemSearch = () => {
               <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#00A991]/10 rounded-lg flex items-center justify-center flex-shrink-0">
                 <User className="w-4 h-4 sm:w-5 sm:h-5 text-[#00A991]" />
               </div>
-              <div><p className="text-xs sm:text-sm text-gray-500">Клиент</p><p className="font-semibold">{d.userName || '—'}</p></div>
+              <div><p className="text-xs sm:text-sm text-gray-500">Клиент</p>{isManager && (d.user_id || d.userId) ? <button type="button" className="manager-payment-order-link" onClick={() => navigate(getUserProfilePath(d.user_id || d.userId, user.role))}>{d.userName || 'Открыть профиль'}</button> : <p className="font-semibold">{d.userName || '—'}</p>}</div>
             </div>
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#00A991]/10 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -174,7 +192,7 @@ const ItemSearch = () => {
             </div>
             <div className="bg-[#00A991]/5 border border-[#00A991]/20 rounded-lg p-3 sm:p-4 mt-3">
               <p className="text-xs sm:text-sm text-gray-600 mb-1">Принадлежит заказу</p>
-              <p className="font-semibold text-[#00A991]">Заказ #{d.order_id}</p>
+              {isManager && d.order_id ? <button type="button" className="manager-payment-order-link" onClick={() => setOpenedOrderId(d.order_id)}>Заказ #{d.order_id}</button> : <p className="font-semibold text-[#00A991]">Заказ #{d.order_id}</p>}
             </div>
           </div>
         </div>
@@ -183,13 +201,20 @@ const ItemSearch = () => {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 min-w-0">
+    <div className="manager-workspace manager-item-search w-full max-w-6xl mx-auto p-4 sm:p-6 min-w-0">
       <h2 className="text-lg sm:text-xl font-bold text-[#00A991] mb-4">Поиск вещей</h2>
 
       {/* Фильтры поиска вещей */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 mb-6">
         <p className="text-sm text-gray-600 mb-4">Используйте один или несколько параметров для поиска вещей</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        {isManager ? <form onSubmit={(event) => { event.preventDefault(); handleSearchItems(1); }}>
+          <div className="manager-search-groups">{[
+            ['Вещь и заказ', [['itemId','ID вещи'], ['boxNumber','Номер бокса'], ['orderId','ID заказа']]],
+            ['Клиент', [['clientName','Имя или фамилия клиента'], ['phone','Телефон'], ['email','Email'], ['iin','ИИН']]],
+          ].map(([title, fields]) => <fieldset key={title}><legend>{title}</legend>{fields.map(([key,label]) => <label key={key}>{label}<input value={filters[key]} onChange={(event) => setFilters((current) => ({...current,[key]:event.target.value}))} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} /></label>)}</fieldset>)}</div>
+          <button type="submit" className="manager-btn manager-btn-primary" disabled={isLoading}>{isLoading ? 'Поиск…' : 'Найти вещи'}</button>
+          {hasActiveFilters && <button type="button" className="manager-btn manager-btn-outline ml-2" onClick={handleResetFilters}>Сбросить фильтры</button>}
+        </form> : <><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <div>
             <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">ID вещи</label>
             <input
@@ -281,9 +306,11 @@ const ItemSearch = () => {
               Сбросить фильтры
             </button>
           )}
-        </div>
+        </div></>}
       </div>
 
+      {searchError && <div role="alert" className="manager-panel p-4 mb-4"><p>{searchError}</p><button type="button" className="manager-btn manager-btn-outline mt-2" onClick={() => handleSearchItems(searchPage)}>Повторить поиск</button></div>}
+      {isManager && <ManagerOrderPreview orderId={openedOrderId} onClose={() => setOpenedOrderId(null)} />}
       {/* Результаты поиска вещей по фильтрам */}
       {searchResults.length > 0 && (
         <div className="mb-8">
@@ -315,7 +342,7 @@ const ItemSearch = () => {
         </div>
       )}
 
-      {!isLoading && searchPerformed && searchResults.length === 0 && (
+      {!isLoading && !searchError && searchPerformed && searchResults.length === 0 && (
         <div className="text-center py-8 bg-white rounded-xl border border-gray-200 text-gray-500 text-sm sm:text-base mb-8">
           Вещи не найдены. Измените параметры поиска или сбросьте фильтры.
         </div>

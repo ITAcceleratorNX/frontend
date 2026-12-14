@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { useTheme } from '../../../shared/context/ThemeContext';
 import { useAuth } from '../../../shared/context/AuthContext';
 import './manager-cabinet.css';
+import './manager-workspaces.css';
 
 const StaffThemeWrapper = ({ children, className, user }) => {
   const { isDark } = useTheme();

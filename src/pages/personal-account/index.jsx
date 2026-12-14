@@ -271,6 +271,7 @@ const PersonalAccountPage = memo(() => {
           )}
 
 
+          <div className={user?.role === 'MANAGER' ? 'manager-workspace' : undefined}>
           {activeNav === 'orders' && <UserOrdersPage initialFilter={ordersInitialFilter} />}
           {activeNav === 'personal' && (user?.user_type === 'LEGAL' ? <PersonalDataLegal /> : <PersonalData />)}
           {activeNav === 'contracts' && <Contracts />}
@@ -297,6 +298,7 @@ const PersonalAccountPage = memo(() => {
           {activeNav === 'statistics' && (user?.role === 'ADMIN' || user?.role === 'MANAGER') && <Statistics />}
           {activeNav === 'lpleads' && (user?.role === 'ADMIN' || user?.role === 'MANAGER') && <LpLeadsSection />}
           {activeNav === 'promocodes' && user?.role === 'ADMIN' && <PromoCodeManagement />}
+          </div>
         </main>
       </div>
     </StaffThemeWrapper>

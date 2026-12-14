@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import clsx from 'clsx';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   PieChart as RechartsPieChart,
   Pie,
@@ -14,6 +14,7 @@ import { usersApi } from '../../../shared/api/usersApi';
 import { useAuth } from '../../../shared/context/AuthContext';
 import { FormSelect } from '@/shared/ui/FormSelect.jsx';
 import { useTheme } from '../../../shared/context/ThemeContext';
+import ManagerAdvancedFilters from './ManagerAdvancedFilters';
 
 const CHART_THEME = {
   light: {
@@ -404,28 +405,28 @@ const adjustValue = (baseValue, filters, seedSuffix, scale = 0.12) => {
 
 const useStatisticsData = (filters) => {
   // Запросы к API
-  const { data: summaryData, isLoading: isSummaryLoading } = useQuery({
+  const { data: summaryData, isLoading: isSummaryLoading, error: summaryError } = useQuery({
     queryKey: ['statistics', 'summary', filters],
     queryFn: () => statisticsApi.getSummary(filters),
     staleTime: 5 * 60 * 1000, // 5 минут
     retry: 2,
   });
 
-  const { data: lineChartData, isLoading: isChartLoading } = useQuery({
+  const { data: lineChartData, isLoading: isChartLoading, error: chartError } = useQuery({
     queryKey: ['statistics', 'line-chart', filters],
     queryFn: () => statisticsApi.getLineChartData(filters),
     staleTime: 5 * 60 * 1000,
     retry: 2,
   });
 
-  const { data: leadSourcesData, isLoading: isLeadSourcesLoading } = useQuery({
+  const { data: leadSourcesData, isLoading: isLeadSourcesLoading, error: leadSourcesError } = useQuery({
     queryKey: ['statistics', 'lead-sources', filters],
     queryFn: () => statisticsApi.getLeadSources(filters),
     staleTime: 5 * 60 * 1000,
     retry: 2,
   });
 
-  const { data: utmStatsData, isLoading: isUtmStatsLoading } = useQuery({
+  const { data: utmStatsData, isLoading: isUtmStatsLoading, error: utmStatsError } = useQuery({
     queryKey: ['statistics', 'utm-stats', filters],
     queryFn: () => statisticsApi.getUtmStats(filters),
     staleTime: 5 * 60 * 1000,
@@ -439,7 +440,7 @@ const useStatisticsData = (filters) => {
     retry: 2,
   });
 
-  const { data: cancelReasonsData, isLoading: isCancelReasonsLoading } = useQuery({
+  const { data: cancelReasonsData, isLoading: isCancelReasonsLoading, error: cancelReasonsError } = useQuery({
     queryKey: ['statistics', 'cancel-reasons', filters],
     queryFn: () => statisticsApi.getCancelReasons(filters),
     staleTime: 5 * 60 * 1000,
@@ -451,7 +452,7 @@ const useStatisticsData = (filters) => {
       isSummaryLoading || isChartLoading || isLeadSourcesLoading || isCancelReasonsLoading || isUtmStatsLoading;
 
     // Если данные загружаются, возвращаем пустые данные
-    if (isLoading || !summaryData || !lineChartData || !leadSourcesData || !cancelReasonsData) {
+    if (isLoading || summaryError || chartError || leadSourcesError || utmStatsError || cancelReasonsError || !summaryData || !lineChartData || !leadSourcesData || !cancelReasonsData || !utmStatsData) {
       return {
         summary: [],
         lineChartData: { labels: [], datasets: [] },
@@ -461,7 +462,8 @@ const useStatisticsData = (filters) => {
         cancelReasons: [],
         cancelReasonComments: [],
         tableRows: [],
-        isLoading: true,
+        isLoading,
+        error: isLoading ? null : 'Не удалось загрузить статистику. Повторите попытку.',
       };
     }
 
@@ -554,6 +556,7 @@ const useStatisticsData = (filters) => {
       isLoading: false,
     };
   }, [
+    summaryError, chartError, leadSourcesError, utmStatsError, cancelReasonsError,
     summaryData,
     lineChartData,
     leadSourcesData,
@@ -572,7 +575,7 @@ const useStatisticsData = (filters) => {
 const SummaryCard = ({ title, value, styleKey }) => (
   <div
     className={clsx(
-      'rounded-2xl px-6 py-5 text-white shadow-lg transition-transform duration-200 hover:-translate-y-1',
+      'manager-metric rounded-2xl px-6 py-5 text-white shadow-lg transition-transform duration-200 hover:-translate-y-1',
       'bg-gradient-to-r',
       CARD_STYLES[styleKey] ?? 'from-slate-600 to-slate-700',
     )}
@@ -1025,6 +1028,7 @@ const FilterSelect = ({ label, value, onChange, options }) => (
 );
 
 const Statistics = () => {
+  const queryClient = useQueryClient();
   const { isDark } = useTheme();
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
@@ -1072,6 +1076,7 @@ const Statistics = () => {
     cancelReasonComments,
     tableRows,
     isLoading: isStatisticsLoading,
+    error: statisticsError,
   } = useStatisticsData(apiFilters);
 
   // Запрос заявок
@@ -1221,7 +1226,7 @@ const Statistics = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="manager-workspace manager-analytics space-y-8">
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -1235,6 +1240,7 @@ const Statistics = () => {
               <button
                 type="button"
                 onClick={exportToExcel}
+                disabled={isStatisticsLoading || !!statisticsError}
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-[#273655] hover:text-[#273655]"
               >
                 Экспорт в Excel
@@ -1242,6 +1248,7 @@ const Statistics = () => {
               <button
                 type="button"
                 onClick={exportToPdf}
+                disabled={isStatisticsLoading || !!statisticsError}
                 className="rounded-xl bg-[#273655] px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#1b2740]"
               >
                 Экспорт в PDF
@@ -1274,6 +1281,7 @@ const Statistics = () => {
               onChange={handleFilterChange('applicationStatus')}
               options={APPLICATION_STATUS_OPTIONS}
             />
+            <ManagerAdvancedFilters count={['paymentStatus','contractStatus','leadSource','utmMedium','utmCampaign'].filter((key) => filters[key] !== 'all').length}>
             <FilterSelect
               label="Оплата"
               value={filters.paymentStatus}
@@ -1324,6 +1332,7 @@ const Statistics = () => {
                 ]}
               />
             )}
+            </ManagerAdvancedFilters>
           </div>
 
           {isManager && (
@@ -1385,6 +1394,7 @@ const Statistics = () => {
         </div>
       </div>
 
+      {statisticsError && <div className="manager-panel p-5" role="alert"><p>{statisticsError}</p><button type="button" className="manager-btn manager-btn-outline mt-3" onClick={() => queryClient.invalidateQueries({ queryKey: ['statistics'] })}>Повторить загрузку статистики</button></div>}
       {isStatisticsLoading ? (
         <div className="flex items-center justify-center py-12">
           <div className="text-slate-500">Загрузка статистики...</div>

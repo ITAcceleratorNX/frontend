@@ -12,6 +12,7 @@
     "serve": "vite preview --port 3000",
     "check:order-terms": "node scripts/check-order-terms.mjs",
     "check:client-profile": "node scripts/check-client-profile.mjs",
+    "check:manager-workspaces": "node scripts/check-manager-workspaces.mjs",
     "optimize:komfort-gallery": "node scripts/optimize-komfort-gallery.mjs",
     "optimize:marketing-images": "node scripts/optimize-marketing-images.mjs",
     "hero:poster": "node scripts/extract-hero-poster.mjs",

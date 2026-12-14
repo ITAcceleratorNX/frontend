@@ -192,10 +192,10 @@ const InfoWarehouses = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-8">
+    <div className="manager-workspace manager-warehouses max-w-7xl mx-auto p-6 space-y-8">
       {/* Заголовок */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-gray-900">Управление складами</h1>
+        <h1 className="text-3xl font-bold text-gray-900">Склады</h1>
         <p className="text-gray-600">Просматривайте и управляйте всеми складами в системе</p>
       </div>
 
@@ -374,4 +374,4 @@ const InfoWarehouses = () => {
   );
 };
 
-export default InfoWarehouses; 
+export default InfoWarehouses;

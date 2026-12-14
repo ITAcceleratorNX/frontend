@@ -274,7 +274,7 @@ const PricingRuleManagement = () => {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="manager-workspace manager-tariffs p-6 max-w-7xl mx-auto">
       {/* Заголовок */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>

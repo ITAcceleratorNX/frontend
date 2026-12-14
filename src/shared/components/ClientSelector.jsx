@@ -13,6 +13,8 @@ import { getTodayLocalDateString, formatCalendarDate } from '../lib/utils/date';
 import { normalizePhoneForSubmit, validateKzPhone } from '../lib/phone';
 import { PhoneInput } from '@/shared/ui/PhoneInput.jsx';
 import OrderTermsBlock from './OrderTermsBlock.jsx';
+import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   buildScheduleRows,
   parseAmountInput,
@@ -221,6 +223,8 @@ const ClientSelector = ({
   onRequestAutoPrice,
   onManualTermsSuccess,
 }) => {
+  const { user: bookingUser } = useAuth();
+  const { isDark: bookingDark } = useTheme();
   const [mode, setMode] = useState(MODE.SEARCH);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -808,7 +812,9 @@ const ClientSelector = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
-        className={`w-[96vw] rounded-3xl border-none p-0 bg-white shadow-xl overflow-hidden flex flex-col ${
+        data-cabinet={bookingUser?.role === 'MANAGER' ? 'manager' : undefined}
+        data-theme={bookingUser?.role === 'MANAGER' && bookingDark ? 'staff-dark' : undefined}
+        className={`${bookingUser?.role === 'MANAGER' ? 'manager-workspace manager-booking' : ''} w-[96vw] rounded-3xl border-none p-0 bg-white shadow-xl overflow-hidden flex flex-col ${
           mode === MODE.LEGACY
             ? 'max-w-[min(1280px,96vw)] xl:max-w-[1400px] max-h-[min(940px,96vh)]'
             : mode === MODE.TERMS

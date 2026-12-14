@@ -24,6 +24,7 @@ import LpLeadModal from './LpLeadModal.jsx';
 import CreateManualLeadModal from './CreateManualLeadModal.jsx';
 import { FormSelect, getFormInputClass } from '@/shared/ui/FormSelect.jsx';
 import { DateField } from '@/shared/ui/DateField.jsx';
+import ManagerAdvancedFilters from './ManagerAdvancedFilters';
 
 const LP_INPUT_CLASS = getFormInputClass('account');
 import {
@@ -340,6 +341,20 @@ function LpLeadsSection() {
     filterLeadOutcome ||
     filterRejectionReason;
 
+  const activeFilters = [
+    ['Услуга', filterService, setFilterService, SERVICE_FILTER_OPTIONS],
+    ['Тип клиента', filterClient, setFilterClient, CLIENT_FILTER_OPTIONS],
+    ['Обработка', filterProcessing, setFilterProcessing, PROCESSING_FILTER_OPTIONS],
+    ['Статус', filterLeadStatus, setFilterLeadStatus, LEAD_STATUS_FILTER_OPTIONS],
+    ['Качество', filterLeadQuality, setFilterLeadQuality, LEAD_QUALITY_FILTER_OPTIONS],
+    ['Интерес', filterActualInterest, setFilterActualInterest, ACTUAL_INTEREST_FILTER_OPTIONS],
+    ['Итог', filterLeadOutcome, setFilterLeadOutcome, LEAD_OUTCOME_FILTER_OPTIONS],
+    ['Причина отказа', filterRejectionReason, setFilterRejectionReason, REJECTION_REASON_FILTER_OPTIONS],
+    ['С', filterDateFrom, setFilterDateFrom], ['По', filterDateTo, setFilterDateTo],
+    ['Поиск', search.trim(), setSearch],
+  ].filter(([, value]) => Boolean(value));
+  const additionalCount = [filterService, filterClient, filterLeadQuality, filterActualInterest, filterLeadOutcome, filterRejectionReason].filter(Boolean).length;
+
   const filterSelect = (label, value, onChange, options) => (
     <FormSelect
       label={label}
@@ -352,7 +367,7 @@ function LpLeadsSection() {
   );
 
   return (
-    <div className="w-full min-w-0 max-w-full">
+    <div className="manager-workspace manager-crm w-full min-w-0 max-w-full">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#202422] flex items-center gap-2">
@@ -395,10 +410,18 @@ function LpLeadsSection() {
 
       <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm mb-4 space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filterSelect('Услуга (LP)', filterService, setFilterService, SERVICE_FILTER_OPTIONS)}
-          {filterSelect('Тип клиента', filterClient, setFilterClient, CLIENT_FILTER_OPTIONS)}
           {filterSelect('Обработка', filterProcessing, setFilterProcessing, PROCESSING_FILTER_OPTIONS)}
           {filterSelect('Статус лида', filterLeadStatus, setFilterLeadStatus, LEAD_STATUS_FILTER_OPTIONS)}
+          <FormSelect
+            label="На странице"
+            value={String(pageSize)}
+            onChange={(v) => setPageSize(Number(v))}
+            options={PAGE_SIZE_OPTIONS.map((n) => ({ value: String(n), label: `${n} записей` }))}
+            variant="account"
+          />
+          <ManagerAdvancedFilters count={additionalCount}>
+          {filterSelect('Услуга (LP)', filterService, setFilterService, SERVICE_FILTER_OPTIONS)}
+          {filterSelect('Тип клиента', filterClient, setFilterClient, CLIENT_FILTER_OPTIONS)}
           {filterSelect('Качество лида', filterLeadQuality, setFilterLeadQuality, LEAD_QUALITY_FILTER_OPTIONS)}
           {filterSelect(
             'Фактический интерес',
@@ -413,16 +436,7 @@ function LpLeadsSection() {
             setFilterRejectionReason,
             REJECTION_REASON_FILTER_OPTIONS,
           )}
-          <FormSelect
-            label="На странице"
-            value={String(pageSize)}
-            onChange={(v) => setPageSize(Number(v))}
-            options={PAGE_SIZE_OPTIONS.map((n) => ({
-              value: String(n),
-              label: `${n} записей`,
-            }))}
-            variant="account"
-          />
+          </ManagerAdvancedFilters>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DateField
@@ -457,6 +471,8 @@ function LpLeadsSection() {
           </label>
         </div>
         {hasActiveFilters && (
+          <div className="manager-filter-chips">
+          {activeFilters.map(([label, value, setter, options]) => <button key={label} type="button" onClick={() => setter('')} aria-label={`Убрать фильтр ${label}`}>{label}: {options?.find((option) => option.value === value)?.label || value} ×</button>)}
           <button
             type="button"
             onClick={resetFilters}
@@ -464,6 +480,7 @@ function LpLeadsSection() {
           >
             Сбросить фильтры
           </button>
+          </div>
         )}
       </div>
 
@@ -472,7 +489,7 @@ function LpLeadsSection() {
           <p className="font-semibold">Не удалось загрузить заявки</p>
           <p className="mt-1 text-amber-800">
             {error?.response?.status === 404 || error?.response?.status === 501
-              ? 'На сервере нужен метод GET /leads/landing-pages (и миграция 108 для полей обработки).'
+              ? 'Раздел временно недоступен. Обновите страницу или попробуйте позже.'
               : error?.response?.data?.message ||
                 error?.message ||
                 'Проверьте доступ или попробуйте позже.'}
