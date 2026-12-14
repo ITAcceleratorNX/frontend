@@ -67,10 +67,12 @@ import HomePricesFaqSection from "@/components/home/HomePricesFaqSection.jsx";
 import PageSeo from "../../shared/seo/PageSeo";
 import { PAGE_SEO, buildSelfStorageJsonLd, buildFaqPageJsonLd, RU_KK_HREFLANG } from "../../shared/seo/pageMeta";
 import { HOME_FAQ } from "../../shared/seo/siteContent.js";
+import ServiceFactsBlock from "../../shared/seo/ServiceFactsBlock.jsx";
 import WarehouseSchemePanel from "../../../src/pages/home/components/order/WarehouseSchemePanel.jsx";
 import StorageWarnings from "../../../src/pages/home/components/order/StorageWarnings.jsx";
 import IndividualStorageSummary from "../../../src/pages/home/components/order/IndividualStorageSummary.jsx";
 import SelectedBoxCard from "../../../src/pages/home/components/order/SelectedBoxCard.jsx";
+import MobileSelectedBoxDock from "../../../src/pages/home/components/order/MobileSelectedBoxDock.jsx";
 import CloudTariffs from "../../../src/pages/home/components/order/CloudTariffs.jsx";
 import CloudStorageExamples from "../../../src/pages/home/components/order/CloudStorageExamples.jsx";
 import CloudPriceTiers from "../../../src/pages/home/components/order/CloudPriceTiers.jsx";
@@ -2742,6 +2744,8 @@ const HomePage = memo(({
                 <div
                   ref={promoMapSectionRef}
                   className={`flex w-full flex-col lg:col-span-7 ${
+                    previewStorage?.status === "VACANT" ? "max-lg:pb-48" : ""
+                  } ${
                     mapStepEmphasisActive
                       ? "rounded-[20px] transition-[box-shadow] duration-500 ease-out"
                       : ""
@@ -2775,8 +2779,8 @@ const HomePage = memo(({
                   />
                 </div>
 
-                {/* Правая панель - Форма конфигурации */}
-                <div className="flex min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg lg:col-span-5 lg:sticky lg:top-24">
+                {/* Правая панель - Форма конфигурации (desktop рядом; mobile — + нижний dock) */}
+                <div className="hidden min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg lg:col-span-5 lg:sticky lg:top-24 lg:flex">
                   <h2 className="font-soyuz-grotesk text-2xl sm:text-3xl font-bold text-[#202422] mb-6">
                     Настройте хранение
                   </h2>
@@ -2920,6 +2924,19 @@ const HomePage = memo(({
                     </button>
                   </div>
                 </div>
+
+                {activeStorageTab === "INDIVIDUAL" && (
+                  <MobileSelectedBoxDock
+                    storage={previewStorage}
+                    selectedWarehouse={selectedWarehouse}
+                    individualMonths={individualMonths}
+                    setIndividualMonths={setIndividualMonths}
+                    finalIndividualTotal={finalIndividualTotal}
+                    isSubmittingOrder={isSubmittingOrder}
+                    bookingReady={individualMandatoryBookingReady}
+                    onBook={handleIndividualBookButtonClick}
+                  />
+                )}
               </div>
             </TabsContent>
 
@@ -3382,6 +3399,8 @@ const HomePage = memo(({
       )}
 
       {!isEmbed && <div className="w-full bg-[#FFF] h-8 sm:h-16"></div>}
+
+      {!isEmbed && <ServiceFactsBlock />}
 
       {!isEmbed && <Footer />}
     </div>

@@ -28,7 +28,7 @@ export default function OtherFormatsBlock({ exclude }) {
   const items = Object.entries(ALL_FORMATS).filter(([key]) => key !== exclude);
 
   return (
-    <section className="w-full bg-white py-10 sm:py-12">
+    <section className="w-full bg-white py-14 lg:py-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="mb-5 text-base font-semibold text-[#5C625F] sm:text-lg">
           Другие форматы хранения

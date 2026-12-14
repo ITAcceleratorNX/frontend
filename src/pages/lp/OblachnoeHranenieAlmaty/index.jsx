@@ -26,6 +26,16 @@ import MiniFormSection from '../components/MiniFormSection.jsx';
 import Branches from '../components/Branches.jsx';
 import FAQAccordion from '../components/FAQAccordion.jsx';
 import LpVideo from '../components/LpVideo.jsx';
+import ServiceFactsBlock from '../../../shared/seo/ServiceFactsBlock.jsx';
+import {
+  CLOUD_FAQ_EXTRA,
+  CLOUD_PICKUP_FAQ,
+  CLOUD_PRICE_EXAMPLE,
+  CLOUD_WAREHOUSE_NOTE,
+  CLOUD_VOLUME_EXAMPLES,
+  DELIVERY_HOW_ANSWER,
+} from '../../../shared/seo/siteContent.js';
+import CloudPriceTiers from '../../home/components/order/CloudPriceTiers.jsx';
 
 // Один из самых лёгких WebP (≈1.5 MB) вместо тяжёлого 5210 (3.1 MB) — LCP.
 import heroBg from '@/assets/komfort-city/20260226-IMG_5215.webp';
@@ -34,41 +44,14 @@ const SERVICE_TYPE = 'cloud';
 // Organic signal → main site (LP is ads-only, noindex).
 const CANONICAL = 'https://extraspace.kz/';
 
-const TARIFFS = [
-  {
-    Icon: Package,
-    title: 'Сумка / коробка вещей',
-    volume: 'пример объёма 0.25 м³',
-    description: 'Сезонная одежда, обувь, личные архивы — то, что не помещается в шкаф. Минимальный объём — 1 м³.',
-  },
-  {
-    Icon: Disc,
-    title: 'Шины (комплект)',
-    volume: 'пример объёма 0.5 м³',
-    description: 'Храните комплект шин до следующего сезона. Минимальный объём — 1 м³.',
-  },
-  {
-    Icon: Bike,
-    title: 'Мотоцикл',
-    volume: 'пример объёма 1.8 м³',
-    description: 'Склад с охраной — для зимней консервации мотоцикла. Минимальный объём — 1 м³.',
-  },
-  {
-    Icon: Ruler,
-    title: 'Свой объём',
-    volume: 'от 1 м³',
-    description: 'Платите ровно за объём вещей. Менеджер рассчитает стоимость после уточнения объёма.',
-  },
-];
+const EXAMPLE_ICONS = [Package, Disc, Bike, Ruler];
 
-// Цена за 1 м³ в месяц — зависит от объёма хранения.
-const VOLUME_TIERS = [
-  { volume: 'от 1 м³', price: '10 000 ₸', note: 'за 1 м³ в месяц' },
-  { volume: 'от 2 м³', price: '8 000 ₸', note: 'за 1 м³ в месяц' },
-  { volume: 'от 3 м³', price: '6 000 ₸', note: 'за 1 м³ в месяц' },
-  { volume: 'от 5 м³', price: '5 000 ₸', note: 'за 1 м³ в месяц' },
-  { volume: 'от 15 м³', price: '4 000 ₸', note: 'за 1 м³ в месяц' },
-];
+const TARIFFS = CLOUD_VOLUME_EXAMPLES.map((item, index) => ({
+  Icon: EXAMPLE_ICONS[index] || Package,
+  title: item.title,
+  volume: `пример объёма ${item.volume}`,
+  description: 'Ориентир по объёму для расчёта. Минимальный объём хранения — 1 м³.',
+}));
 
 const COMPARISON = [
   {
@@ -129,7 +112,7 @@ const STEPS = [
     num: '2',
     Icon: Truck,
     title: 'Передаёте вещи на хранение',
-    text: 'Сами или платной доставкой Extra Space. Стоимость и условия доставки уточняйте у менеджера по телефону или в WhatsApp +7 778 391 1425. Грузчиков мы не предоставляем: по запросу дадим их контакты, с ними вы договариваетесь напрямую.',
+    text: DELIVERY_HOW_ANSWER,
   },
   {
     num: '3',
@@ -141,11 +124,12 @@ const STEPS = [
     num: '4',
     Icon: Package,
     title: 'Получаете вещи обратно по запросу',
-    text: 'Получаете вещи по запросу — забираете на складе.',
+    text: 'Получаете вещи по запросу — забираете на складе или заказываете платную доставку Extra Space.',
   },
 ];
 
 const FAQ_ITEMS = [
+  ...CLOUD_FAQ_EXTRA,
   { q: 'Минимальный срок?', a: 'От 1 месяца. Дальше — гибкое продление с любого числа месяца.' },
   {
     q: 'Как платить — картой или безналом?',
@@ -159,10 +143,7 @@ const FAQ_ITEMS = [
     q: 'Я могу приехать на склад и забрать сам?',
     a: 'Нет, в облачном формате доступ только у сотрудников. Если нужен прямой доступ — выбирайте Индивидуальное хранение от 1 месяца.',
   },
-  {
-    q: 'Как забрать вещи обратно?',
-    a: 'Вещи можно забрать на складе самостоятельно или заказать платную доставку Extra Space. Стоимость и условия доставки уточняйте у менеджера по телефону или в WhatsApp +7 778 391 1425. Грузчиков мы не предоставляем: по запросу дадим их контакты.',
-  },
+  CLOUD_PICKUP_FAQ,
   {
     q: 'Есть ли договор для юр.лиц?',
     a: 'Да: договор, счёт и акт. Подключение «как офис» — только безнал.',
@@ -258,27 +239,11 @@ export default function OblachnoeHranenieAlmatyPage() {
 
           {/* Цена за м³ — тем ниже, чем больше объём */}
           <div className="mx-auto mb-10 max-w-4xl rounded-3xl border border-[#e5e9ed] bg-[#F7FAF9] p-5 sm:p-7">
-            <h3 className="text-center text-base font-bold text-[#273655] sm:text-lg">
-              Цена за 1 м³ в месяц
-            </h3>
-            <p className="mt-2 text-center text-sm text-[#6b7280]">
-              Чем больше объём — тем ниже стоимость куба.
+            <CloudPriceTiers />
+            <p className="mt-3 text-center text-sm font-medium text-[#273655]">
+              {CLOUD_PRICE_EXAMPLE}
             </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {VOLUME_TIERS.map((tier) => (
-                <div
-                  key={tier.volume}
-                  className="flex flex-col items-center gap-1 rounded-2xl bg-white px-4 py-5 text-center shadow-sm"
-                >
-                  <p className="text-xs uppercase tracking-wide text-[#6b7280]">{tier.volume}</p>
-                  <p className="text-2xl font-bold text-[#31876D]">{tier.price}</p>
-                  <p className="text-xs text-[#6b7280]">{tier.note}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-center text-sm text-[#6b7280]">
-              Общая комната 300 м² (690 м³). Расчёт за м³, оплачивается фактически занятая площадь.
-            </p>
+            <p className="mt-2 text-center text-sm text-[#6b7280]">{CLOUD_WAREHOUSE_NOTE}</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -497,6 +462,8 @@ export default function OblachnoeHranenieAlmatyPage() {
         title="Частые вопросы про облачное хранение"
         subtitle="Если не нашли ответ — оставьте контакт ниже, и мы перезвоним."
       />
+
+      <ServiceFactsBlock />
 
       {/* FINAL CTA */}
       <section className="relative isolate w-full overflow-hidden bg-[#0e1729] py-12 text-white sm:py-16 lg:py-24">

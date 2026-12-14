@@ -3,9 +3,59 @@ import { Link, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import ServiceShell from '../services/components/ServiceShell.jsx';
 import PageSeo from '../../shared/seo/PageSeo.jsx';
-import { buildBreadcrumbJsonLd } from '../../shared/seo/pageMeta.js';
+import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from '../../shared/seo/pageMeta.js';
+import FAQAccordion from '../lp/components/FAQAccordion.jsx';
+import CallbackRequestSection from '../../shared/components/CallbackRequestSection.jsx';
 import NotFoundPage from '../not-found/index.jsx';
 import { getPostBySlug, buildBlogPostingJsonLd } from './posts.js';
+
+function PostBlocks({ blocks = [], content = [] }) {
+  if (blocks.length > 0) {
+    return (
+      <div className="space-y-4 text-sm leading-relaxed text-[#374151] sm:text-base sm:leading-7">
+        {blocks.map((block, i) => {
+          if (block.type === 'h2') {
+            return (
+              <h2
+                key={`h2-${i}`}
+                className="font-soyuz-grotesk pt-4 text-xl font-bold text-[#202422] sm:text-2xl"
+              >
+                {block.text}
+              </h2>
+            );
+          }
+          if (block.type === 'ul' && block.items?.length) {
+            return (
+              <ul key={`ul-${i}`} className="list-disc space-y-1.5 pl-5">
+                {block.items.map((item) => (
+                  <li key={item.slice(0, 40)}>{item}</li>
+                ))}
+              </ul>
+            );
+          }
+          if (block.type === 'ol' && block.items?.length) {
+            return (
+              <ol key={`ol-${i}`} className="list-decimal space-y-1.5 pl-5">
+                {block.items.map((item) => (
+                  <li key={item.slice(0, 40)}>{item}</li>
+                ))}
+              </ol>
+            );
+          }
+          return <p key={`p-${i}`}>{block.text}</p>;
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 text-sm leading-relaxed text-[#374151] sm:text-base sm:leading-7">
+      {content.map((paragraph) => (
+        <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+      ))}
+    </div>
+  );
+}
 
 export default function BlogArticlePage() {
   const { slug } = useParams();
@@ -13,20 +63,32 @@ export default function BlogArticlePage() {
 
   if (!post) return <NotFoundPage />;
 
+  const jsonLd = [
+    buildBreadcrumbJsonLd([
+      { name: 'Главная', path: '/' },
+      { name: 'Блог', path: '/blog' },
+      { name: post.title, path: `/blog/${post.slug}` },
+    ]),
+    buildBlogPostingJsonLd(post),
+  ];
+  if (post.faq?.length) {
+    jsonLd.push(buildFaqPageJsonLd(post.faq));
+  }
+
+  const scrollToCallback = () => {
+    document.getElementById('callback-request-section')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
+
   return (
     <ServiceShell>
       <PageSeo
         title={post.metaTitle}
         description={post.metaDescription}
         path={`/blog/${post.slug}`}
-        jsonLd={[
-          buildBreadcrumbJsonLd([
-            { name: 'Главная', path: '/' },
-            { name: 'Блог', path: '/blog' },
-            { name: post.title, path: `/blog/${post.slug}` },
-          ]),
-          buildBlogPostingJsonLd(post),
-        ]}
+        jsonLd={jsonLd}
         jsonLdId={`blog-${post.slug}`}
       />
 
@@ -65,26 +127,58 @@ export default function BlogArticlePage() {
         </header>
 
         <div className="container mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-          <div className="space-y-4 text-sm leading-relaxed text-[#374151] sm:text-base sm:leading-7">
-            {post.content.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-            ))}
-          </div>
+          <PostBlocks blocks={post.blocks} content={post.content} />
 
-          {post.relatedTo && (
-            <div className="mt-10 rounded-2xl border border-gray-200 bg-[#F7FAF9] p-5 sm:p-6">
-              <p className="mb-4 text-sm text-[#5C625F]">Смотрите также услугу:</p>
-              <Link
-                to={post.relatedTo}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-[#31876D] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#2a7260]"
-              >
-                Перейти к услуге
-                <ChevronRight size={16} aria-hidden />
-              </Link>
-            </div>
+          {post.links?.length > 0 && (
+            <nav className="mt-10 border-t border-gray-100 pt-8" aria-label="Связанные страницы">
+              <p className="mb-3 text-sm font-semibold text-[#273655]">Полезные ссылки</p>
+              <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                {post.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      to={link.href}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-[#31876D] hover:underline"
+                    >
+                      {link.label}
+                      <ChevronRight size={14} aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
+
+          <div className="mt-10 rounded-2xl border border-gray-200 bg-[#F7FAF9] p-5 sm:p-6">
+            <p className="mb-4 text-sm text-[#5C625F]">
+              Готовы сдать вещи на хранение? Оставьте заявку — менеджер уточнит объём и срок.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={scrollToCallback}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#31876D] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#2a7260]"
+              >
+                Оставить заявку
+              </button>
+              {post.relatedTo && (
+                <Link
+                  to={post.relatedTo}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#31876D] px-6 text-sm font-semibold text-[#31876D] transition-colors hover:bg-white"
+                >
+                  Перейти к услуге
+                  <ChevronRight size={16} aria-hidden />
+                </Link>
+              )}
+            </div>
+          </div>
         </div>
       </article>
+
+      {post.faq?.length > 0 && (
+        <FAQAccordion items={post.faq} title="Частые вопросы" defaultOpenIndex={0} />
+      )}
+
+      <CallbackRequestSection />
     </ServiceShell>
   );
 }

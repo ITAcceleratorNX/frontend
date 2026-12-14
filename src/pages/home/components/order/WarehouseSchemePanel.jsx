@@ -80,6 +80,9 @@ function WarehouseSchemePanel({ dropdownItems = [],
                 <div style={{ width: "100%", height: "100%", overflow: "hidden", position: "relative" }}>
                     {renderWarehouseScheme({ isFullscreen: true })}
                 </div>
+                <p className="pointer-events-none absolute bottom-3 left-0 right-0 px-3 text-center text-[11px] font-medium text-white/90 drop-shadow lg:hidden">
+                    Увеличивайте схему двумя пальцами или кнопками
+                </p>
             </div>
         </div>
     );

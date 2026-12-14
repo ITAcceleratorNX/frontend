@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Box, FileText, CreditCard, Truck, Play, MessageSquareText } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui";
 import arendaBoksaVideo from "@/video/arenda_boksa.mp4";
+import { DELIVERY_STEP_TEXT } from "@/shared/seo/siteContent.js";
 
 const steps = [
     {
@@ -27,7 +28,7 @@ const steps = [
     {
         Icon: Truck,
         title: "Привезите вещи на склад",
-        text: "Сами или платной доставкой Extra Space. Контакты грузчиков дадим по запросу.",
+        text: DELIVERY_STEP_TEXT,
     },
 ];
 

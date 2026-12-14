@@ -10,6 +10,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { PAGE_BODIES } from './prerender-bodies.mjs';
 import { SAME_AS } from '../src/shared/seo/siteContent.js';
+import { BLOG_POSTS } from '../src/pages/blog/posts.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, '..', 'dist');
@@ -63,9 +64,9 @@ const ROUTES = [
   {
     path: '/about-warehouse-rental',
     file: 'about-warehouse-rental/index.html',
-    title: 'Склад индивидуального хранения в Алматы — о компании',
+    title: 'Аренда склада для хранения вещей в Алматы | Extra Space',
     description:
-      'Охрана, видеонаблюдение и доступ 24/7 на складе Extra Space в ЖК «Комфорт Сити», Алматы.',
+      'Склад Extra Space в Алматы: боксы 3, 6 и 7 м², облачное хранение и камера хранения. Цены, условия аренды, охрана и доступ 24/7. Проспект Серкебаева, 146.',
   },
   {
     path: '/arenda-kladovki',
@@ -181,49 +182,16 @@ const ROUTES = [
     description:
       'Как оплатить хранение в Extra Space онлайн и как вернуть деньги. Реквизиты ТОО «Valar Group».',
   },
-  {
-    path: '/blog/kak-vybrat-boks-dlya-hraneniya',
-    file: 'blog/kak-vybrat-boks-dlya-hraneniya/index.html',
-    title: 'Как выбрать бокс для хранения — гид Extra Space',
-    description:
-      'Размер бокса, срок аренды, индивидуальное или облачное хранение: краткий гид, как подобрать склад Extra Space в Алматы.',
-  },
-  {
-    path: '/blog/hranenie-shin-na-sezon',
-    file: 'blog/hranenie-shin-na-sezon/index.html',
-    title: 'Хранение шин на сезон в Алматы — советы Extra Space',
-    description:
-      'Куда убрать зимнюю или летнюю резину: условия хранения, шины с дисками, облачное хранение или бокс на складе Extra Space.',
-  },
-  {
-    path: '/blog/hranenie-mebeli-pri-remonte',
-    file: 'blog/hranenie-mebeli-pri-remonte/index.html',
-    title: 'Хранение мебели при ремонте в Алматы — Extra Space',
-    description:
-      'Куда деть диван и шкаф на время ремонта: бокс или облачное хранение на складе Extra Space в Алматы.',
-  },
-  {
-    path: '/blog/pereezd-i-vremennoe-hranenie',
-    file: 'blog/pereezd-i-vremennoe-hranenie/index.html',
-    title: 'Переезд + временное хранение в Алматы — Extra Space',
-    description:
-      'Хранение между квартирами, ожидание ключей и переезд без хаоса.',
-  },
-  {
-    path: '/blog/sklad-dlya-biznesa-i-marketplace',
-    file: 'blog/sklad-dlya-biznesa-i-marketplace/index.html',
-    title: 'Склад для бизнеса в Алматы — Extra Space',
-    description:
-      'Ответственное хранение для ИП и ТОО: договор, безнал, архивы, сток маркетплейса на складе Extra Space.',
-  },
-  {
-    path: '/blog/kamera-hraneniya-na-korotkiy-srok',
-    file: 'blog/kamera-hraneniya-na-korotkiy-srok/index.html',
-    title: 'Камера хранения в Алматы от 1 дня — Extra Space',
-    description:
-      'Куда сдать чемодан или коробки на несколько дней: камера хранения Extra Space от 1 дня до 2 недель.',
-  },
 ];
+
+for (const post of BLOG_POSTS) {
+  ROUTES.push({
+    path: `/blog/${post.slug}`,
+    file: `blog/${post.slug}/index.html`,
+    title: post.metaTitle,
+    description: post.metaDescription,
+  });
+}
 
 function escapeHtml(str) {
   return String(str)

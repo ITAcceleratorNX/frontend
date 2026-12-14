@@ -8,6 +8,127 @@ import komfortLayoutData2 from '../assets/second_ZHK_Komfort_storage.json';
 import exitIcon from '../assets/exit.png';
 import { MEGA_TOWER_CEILING_M } from '../shared/components/MegaTowerVolumeLegend.jsx';
 
+/** Pinch-to-zoom + one-finger pan for mobile (ТЗ §7). */
+function createPinchPanEventsHandler() {
+  return {
+    haltEventListeners: ['touchstart', 'touchend', 'touchmove', 'touchleave', 'touchcancel'],
+    init({ svgElement, instance }) {
+      let lastDistance = null;
+      let lastCenter = null;
+      let lastSingle = null;
+      let listeners = [];
+
+      const bind = (type, handler, opts) => {
+        svgElement.addEventListener(type, handler, opts);
+        listeners.push([type, handler, opts]);
+      };
+
+      const touchDistance = (touches) =>
+        Math.hypot(
+          touches[0].clientX - touches[1].clientX,
+          touches[0].clientY - touches[1].clientY
+        );
+
+      const touchCenter = (touches) => ({
+        x: (touches[0].clientX + touches[1].clientX) / 2,
+        y: (touches[0].clientY + touches[1].clientY) / 2,
+      });
+
+      const toSvgPoint = (clientX, clientY) => {
+        const rect = svgElement.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+        };
+      };
+
+      bind(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 2) {
+            lastDistance = touchDistance(e.touches);
+            lastCenter = touchCenter(e.touches);
+            lastSingle = null;
+          } else if (e.touches.length === 1) {
+            lastSingle = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            lastDistance = null;
+            lastCenter = null;
+          }
+        },
+        { passive: true }
+      );
+
+      bind(
+        'touchmove',
+        (e) => {
+          if (e.touches.length === 2 && lastDistance != null) {
+            e.preventDefault();
+            const nextDistance = touchDistance(e.touches);
+            const nextCenter = touchCenter(e.touches);
+            const scale = nextDistance / lastDistance;
+            if (Number.isFinite(scale) && scale > 0) {
+              const point = toSvgPoint(nextCenter.x, nextCenter.y);
+              instance.zoomAtPoint(instance.getZoom() * scale, point);
+            }
+            if (lastCenter) {
+              instance.panBy({
+                x: nextCenter.x - lastCenter.x,
+                y: nextCenter.y - lastCenter.y,
+              });
+            }
+            lastDistance = nextDistance;
+            lastCenter = nextCenter;
+            lastSingle = null;
+          } else if (e.touches.length === 1 && lastSingle) {
+            e.preventDefault();
+            const x = e.touches[0].clientX;
+            const y = e.touches[0].clientY;
+            instance.panBy({ x: x - lastSingle.x, y: y - lastSingle.y });
+            lastSingle = { x, y };
+          }
+        },
+        { passive: false }
+      );
+
+      bind(
+        'touchend',
+        (e) => {
+          if (e.touches.length === 1) {
+            lastSingle = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            lastDistance = null;
+            lastCenter = null;
+          } else if (e.touches.length === 0) {
+            lastDistance = null;
+            lastCenter = null;
+            lastSingle = null;
+          }
+        },
+        { passive: true }
+      );
+
+      bind(
+        'touchcancel',
+        () => {
+          lastDistance = null;
+          lastCenter = null;
+          lastSingle = null;
+        },
+        { passive: true }
+      );
+
+      this._destroy = () => {
+        listeners.forEach(([type, handler, opts]) => {
+          svgElement.removeEventListener(type, handler, opts);
+        });
+        listeners = [];
+      };
+    },
+    destroy() {
+      this._destroy?.();
+    },
+  };
+}
+
 const WarehouseSVGMap = React.forwardRef(({ 
   warehouse,
   storageBoxes = [], 
@@ -514,7 +635,7 @@ const WarehouseSVGMap = React.forwardRef(({
         zoomEnabled: true,
         dblClickZoomEnabled: !isMobileRef.current,
         mouseWheelZoomEnabled: !isMobileRef.current,
-        preventMouseEventsDefault: !isMobileRef.current,
+        preventMouseEventsDefault: true,
         zoomScaleSensitivity: isMobileRef.current ? 0.08 : 0.2,
         minZoom: zoomLimits.minZoom,
         maxZoom: zoomLimits.maxZoom,
@@ -522,11 +643,8 @@ const WarehouseSVGMap = React.forwardRef(({
         contain: false,
         center: false,
         refreshRate: 60,
-        beforeMouseDown: (e) => {
-          // На мобилке разрешаем native touch
-          if (isMobileRef.current) return true;
-          return e.button === 0;
-        },
+        customEventsHandler: isMobileRef.current ? createPinchPanEventsHandler() : undefined,
+        beforeMouseDown: (e) => e.button === 0,
         beforePan: (oldPan, newPan) => {
           if (!getPanBoundsRef.current) {
             return { x: newPan.x, y: newPan.y };
@@ -625,7 +743,7 @@ const WarehouseSVGMap = React.forwardRef(({
         zoomEnabled: true,
         dblClickZoomEnabled: !isMobileRef.current,
         mouseWheelZoomEnabled: !isMobileRef.current,
-        preventMouseEventsDefault: !isMobileRef.current,
+        preventMouseEventsDefault: true,
         zoomScaleSensitivity: isMobileRef.current ? 0.08 : 0.2,
         minZoom: zoomLimits.minZoom,
         maxZoom: zoomLimits.maxZoom,
@@ -633,11 +751,8 @@ const WarehouseSVGMap = React.forwardRef(({
         contain: false,
         center: false,
         refreshRate: 60,
-        beforeMouseDown: (e) => {
-          // На мобилке разрешаем native touch
-          if (isMobileRef.current) return true;
-          return e.button === 0;
-        },
+        customEventsHandler: isMobileRef.current ? createPinchPanEventsHandler() : undefined,
+        beforeMouseDown: (e) => e.button === 0,
         beforePan: (oldPan, newPan) => {
           if (!getPanBoundsRef.current) {
             return { x: newPan.x, y: newPan.y };

@@ -13,6 +13,7 @@ import {
   SERVICE_FACTS_BLOCK,
   INDIVIDUAL_FAQ_EXTRA,
   CLOUD_FAQ_EXTRA,
+  CLOUD_PICKUP_FAQ,
   STORAGE_ROOM_FAQ_EXTRA,
   KLADOVKA_FAQ_EXTRA,
   SHINY_FAQ_EXTRA,
@@ -28,6 +29,7 @@ import {
   OFFER_SECTIONS,
 } from '../src/pages/public-offer/offerContent.js';
 import { BLOG_POSTS } from '../src/pages/blog/posts.js';
+import { ABOUT_FAQ_ITEMS } from '../src/shared/seo/pageMeta.js';
 
 function esc(str) {
   return String(str)
@@ -72,13 +74,44 @@ function offerHtml() {
   `;
 }
 
+function blogBlocksHtml(post) {
+  if (post.blocks?.length) {
+    return post.blocks
+      .map((block) => {
+        if (block.type === 'h2') return `<h2>${esc(block.text)}</h2>`;
+        if (block.type === 'ul' && block.items?.length) {
+          return `<ul>${block.items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+        }
+        if (block.type === 'ol' && block.items?.length) {
+          return `<ol>${block.items.map((item) => `<li>${esc(item)}</li>`).join('')}</ol>`;
+        }
+        return `<p>${esc(block.text || '')}</p>`;
+      })
+      .join('\n');
+  }
+  return (post.content || []).map((p) => `<p>${esc(p)}</p>`).join('\n');
+}
+
+function blogLinksHtml(post) {
+  if (!post.links?.length) return '';
+  return `
+    <nav aria-label="Связанные страницы">
+      <h2>Полезные ссылки</h2>
+      <ul>
+        ${post.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('')}
+      </ul>
+    </nav>`;
+}
+
 function blogPostHtml(slug) {
   const post = BLOG_POSTS.find((p) => p.slug === slug);
   if (!post) return `<h1>Блог</h1>`;
   return `
     <h1>${esc(post.title)}</h1>
     <p><time datetime="${esc(post.date)}">${esc(post.date)}</time></p>
-    ${(post.content || []).map((p) => `<p>${esc(p)}</p>`).join('\n')}
+    ${blogBlocksHtml(post)}
+    ${blogLinksHtml(post)}
+    ${faqHtml(post.faq)}
     ${factsHtml()}
   `;
 }
@@ -175,10 +208,7 @@ const CLOUD_BASE_FAQ = [
     q: 'Я могу приехать на склад и забрать сам?',
     a: 'Нет, в облачном формате доступ только у сотрудников. Если нужен прямой доступ — выбирайте индивидуальное хранение от 1 месяца.',
   },
-  {
-    q: 'Как забрать вещи обратно?',
-    a: 'Вещи можно забрать на складе самостоятельно или заказать платную доставку Extra Space. Стоимость и условия доставки уточняйте у менеджера по телефону или в WhatsApp +7 778 391 1425. Грузчиков мы не предоставляем: по запросу дадим их контакты.',
-  },
+  CLOUD_PICKUP_FAQ,
   {
     q: 'Есть ли договор для юр.лиц?',
     a: 'Да: договор, счёт и акт. Подключение «как офис» — только безнал.',
@@ -366,34 +396,45 @@ export const PAGE_BODIES = {
     `,
   },
   '/about-warehouse-rental': {
-    faq: [
-      {
-        q: 'Есть ли охрана и видеонаблюдение?',
-        a: 'Да: круглосуточная охрана и видеонаблюдение на территории склада Extra Space.',
-      },
-      {
-        q: 'Есть ли страхование?',
-        a: 'Нет. Страхование вещей договором не предусмотрено. Ответственность склада описана в разделе 10 публичной оферты.',
-      },
-      {
-        q: 'Какой формат хранения выбрать?',
-        a: 'Индивидуальный бокс — если нужен доступ 24/7; облачное хранение — если платите за объём без отдельного бокса; камера хранения — для срока от 1 дня.',
-      },
-    ],
+    faq: ABOUT_FAQ_ITEMS,
     bodyHtml: `
-      <h1>Склад индивидуального хранения Extra Space в Алматы</h1>
-      <p>Охрана, видеонаблюдение и доступ 24/7 на складе Extra Space в ЖК «Комфорт Сити», Алматы.</p>
+      <h1>Аренда склада для хранения вещей в Алматы</h1>
+      <p>Когда дома или в офисе заканчивается место, удобнее не складировать вещи на балконе, а арендовать склад для хранения вещей. Extra Space — современный склад индивидуального хранения в Алматы: охрана, видеонаблюдение и доступ к боксу 24/7.</p>
+      <p>Склад один — в ЖК «Комфорт Сити», проспект Серкебаева, 146, Бостандыкский район. Подходит частным клиентам и малому бизнесу.</p>
+      <h2>Форматы хранения</h2>
+      <ul>
+        <li>Индивидуальный бокс 3, 6 или 7 м² — доступ 24/7</li>
+        <li>Облачное хранение — от 10 000 ₸ за 1 м³ в месяц</li>
+        <li>Камера хранения — 4 000 ₸ в сутки за 1 м²</li>
+      </ul>
+      <h2>Цены на аренду склада</h2>
+      <ul>
+        <li>Бокс 3 м² — 24 000 ₸/мес (нижний ярус), 18 000 ₸/мес (верхний)</li>
+        <li>Бокс 6 м² — 48 000 ₸/мес (нижний), 36 000 ₸/мес (верхний)</li>
+        <li>Бокс 7 м² — 56 000 ₸/мес (нижний), 42 000 ₸/мес (верхний)</li>
+        <li>Облачное хранение — от 10 000 ₸ за 1 м³ в месяц</li>
+        <li>Камера хранения — 4 000 ₸ в сутки за 1 м²</li>
+      </ul>
+      <p>При разовой оплате за 6 месяцев — скидка 10%, за 12 месяцев — 15%.</p>
+      <h2>Условия аренды</h2>
+      <ul>
+        <li>Минимальный срок аренды бокса — 1 месяц, договор до 12 месяцев</li>
+        <li>Доступ к боксу 24/7 по электронному ключу</li>
+        <li>Охрана и видеонаблюдение круглосуточно</li>
+        <li>Страхование договором не предусмотрено — ответственность склада в разделе 10 оферты</li>
+        <li>Безналичная оплата и закрывающие документы для ТОО и ИП</li>
+      </ul>
+      <h2>Как арендовать склад</h2>
+      <ol>
+        <li>Выберите формат и размер на сайте или по телефону</li>
+        <li>Оформите заявку онлайн или через менеджера</li>
+        <li>Подпишите договор и внесите оплату</li>
+        <li>Получите доступ и завезите вещи — сами или с нашей доставкой</li>
+      </ol>
+      <h2>Наш склад</h2>
+      <p>Один склад в Алматы — ЖК «Комфорт Сити», проспект Серкебаева, 146. Работает круглосуточно.</p>
       ${factsHtml()}
-      ${faqHtml([
-        {
-          q: 'Есть ли охрана и видеонаблюдение?',
-          a: 'Да: круглосуточная охрана и видеонаблюдение на территории склада Extra Space.',
-        },
-        {
-          q: 'Есть ли страхование?',
-          a: 'Нет. Страхование вещей договором не предусмотрено.',
-        },
-      ])}
+      ${faqHtml(ABOUT_FAQ_ITEMS)}
     `,
   },
   '/blog': {
@@ -401,6 +442,11 @@ export const PAGE_BODIES = {
     bodyHtml: `
       <h1>Блог Extra Space</h1>
       <p>Практические материалы про хранение вещей, переезд и аренду бокса в Алматы.</p>
+      <ul>
+        ${BLOG_POSTS.map(
+          (p) => `<li><a href="/blog/${esc(p.slug)}">${esc(p.title)}</a></li>`,
+        ).join('')}
+      </ul>
       ${factsHtml()}
     `,
   },
@@ -458,28 +504,11 @@ export const PAGE_BODIES = {
       <p>Безопасная онлайн-оплата и возврат. Реквизиты ТОО «Valar Group».</p>
     `,
   },
-  '/blog/kak-vybrat-boks-dlya-hraneniya': {
-    faq: [],
-    bodyHtml: blogPostHtml('kak-vybrat-boks-dlya-hraneniya'),
-  },
-  '/blog/hranenie-shin-na-sezon': {
-    faq: [],
-    bodyHtml: blogPostHtml('hranenie-shin-na-sezon'),
-  },
-  '/blog/hranenie-mebeli-pri-remonte': {
-    faq: [],
-    bodyHtml: blogPostHtml('hranenie-mebeli-pri-remonte'),
-  },
-  '/blog/pereezd-i-vremennoe-hranenie': {
-    faq: [],
-    bodyHtml: blogPostHtml('pereezd-i-vremennoe-hranenie'),
-  },
-  '/blog/sklad-dlya-biznesa-i-marketplace': {
-    faq: [],
-    bodyHtml: blogPostHtml('sklad-dlya-biznesa-i-marketplace'),
-  },
-  '/blog/kamera-hraneniya-na-korotkiy-srok': {
-    faq: [],
-    bodyHtml: blogPostHtml('kamera-hraneniya-na-korotkiy-srok'),
-  },
 };
+
+for (const post of BLOG_POSTS) {
+  PAGE_BODIES[`/blog/${post.slug}`] = {
+    faq: post.faq || [],
+    bodyHtml: blogPostHtml(post.slug),
+  };
+}

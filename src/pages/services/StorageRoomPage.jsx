@@ -154,6 +154,7 @@ export default function StorageRoomPage() {
         items={STORE_ITEMS}
         columns={4}
         background="bg-[#F7FAF9]"
+        iconOnly
       />
 
       <FAQAccordion

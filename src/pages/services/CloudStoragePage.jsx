@@ -10,6 +10,9 @@ import {
   Baby,
   Archive,
   Boxes,
+  Disc,
+  Bike,
+  Ruler,
 } from 'lucide-react';
 
 import ServiceShell from './components/ServiceShell.jsx';
@@ -23,10 +26,15 @@ import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import {
   CLOUD_FAQ_EXTRA,
-  CLOUD_PRICE_TIERS,
+  CLOUD_PICKUP_FAQ,
   CLOUD_PRICE_EXAMPLE,
   CLOUD_WAREHOUSE_NOTE,
+  CLOUD_VOLUME_EXAMPLES,
+  DELIVERY_HOW_ANSWER,
 } from '../../shared/seo/siteContent.js';
+import CloudPriceTiers from '../home/components/order/CloudPriceTiers.jsx';
+
+const VOLUME_EXAMPLE_ICONS = [Package, Disc, Bike, Ruler];
 
 const STEPS = [
   {
@@ -39,7 +47,7 @@ const STEPS = [
     num: '2',
     Icon: Truck,
     title: 'Передаёте вещи на хранение',
-    text: 'Сами или платной доставкой Extra Space. Стоимость и условия доставки уточняйте у менеджера по телефону или в WhatsApp +7 778 391 1425. Грузчиков мы не предоставляем: по запросу дадим их контакты, с ними вы договариваетесь напрямую.',
+    text: DELIVERY_HOW_ANSWER,
   },
   {
     num: '3',
@@ -51,7 +59,7 @@ const STEPS = [
     num: '4',
     Icon: Package,
     title: 'Получаете вещи обратно по запросу',
-    text: 'Получаете вещи по запросу — забираете на складе.',
+    text: 'Получаете вещи по запросу — забираете на складе или заказываете платную доставку Extra Space.',
   },
 ];
 
@@ -82,10 +90,7 @@ const FAQ_ITEMS = [
     q: 'Я могу приехать на склад и забрать сам?',
     a: 'Нет, в облачном формате доступ только у сотрудников. Если нужен прямой доступ — выбирайте индивидуальное хранение от 1 месяца.',
   },
-  {
-    q: 'Как забрать вещи обратно?',
-    a: 'Перевозку мы не делаем. Вещи можно забрать на складе. По запросу дадим контакты грузчиков.',
-  },
+  CLOUD_PICKUP_FAQ,
   {
     q: 'Есть ли договор для юр.лиц?',
     a: 'Да: договор, счёт и акт. Подключение «как офис» — только безнал.',
@@ -128,25 +133,46 @@ export default function CloudStoragePage() {
         videoTitle="Облачное хранение — Extra Space"
       />
 
-      <section id="ceny-oblako" className="w-full bg-white py-10 sm:py-12">
+      <section id="primery-obyoma" className="w-full bg-[#F7FAF9] py-14 lg:py-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-soyuz-grotesk mb-3 text-2xl font-bold text-[#202422] sm:text-3xl">
-            Цены облачного хранения
+          <h2 className="font-soyuz-grotesk mb-2 text-center text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
+            Примеры объёма
           </h2>
-          <p className="mb-4 max-w-2xl text-sm text-[#5C625F]">{CLOUD_PRICE_EXAMPLE}</p>
-          <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
-            <div className="grid grid-cols-2 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
-              <div className="p-4">Объём</div>
-              <div className="p-4">Цена</div>
-            </div>
-            {CLOUD_PRICE_TIERS.map((row) => (
-              <div key={row.volume} className="grid grid-cols-2 border-t border-[#e5e9ed] text-sm text-[#374151]">
-                <div className="p-4 font-medium">{row.volume}</div>
-                <div className="p-4">{row.price}</div>
-              </div>
-            ))}
+          <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-[#5C625F]">
+            Ориентиры для расчёта. Точную стоимость покажет калькулятор ниже.
+          </p>
+          <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {CLOUD_VOLUME_EXAMPLES.map((item, index) => {
+              const Icon = VOLUME_EXAMPLE_ICONS[index] || PackageIcon;
+              return (
+                <article
+                  key={item.title}
+                  className="flex flex-col items-center gap-2 rounded-2xl border border-[#e5e9ed] bg-white p-5 text-center shadow-sm"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#31876D]/10 text-[#31876D]">
+                    <Icon size={22} aria-hidden />
+                  </div>
+                  <p className="text-sm font-semibold text-[#273655]">{item.title}</p>
+                  <p className="text-lg font-bold text-[#31876D]">{item.volume}</p>
+                </article>
+              );
+            })}
           </div>
-          <p className="mx-auto mt-4 max-w-2xl text-sm text-[#5C625F]">{CLOUD_WAREHOUSE_NOTE}</p>
+        </div>
+      </section>
+
+      <section id="ceny-oblako" className="w-full bg-white py-14 lg:py-24">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <header className="mx-auto mb-8 max-w-3xl text-center">
+            <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
+              Цены облачного хранения
+            </h2>
+            <p className="mt-3 text-sm text-[#5C625F]">{CLOUD_PRICE_EXAMPLE}</p>
+          </header>
+          <div className="mx-auto max-w-4xl rounded-3xl border border-[#e5e9ed] bg-[#F7FAF9] p-5 sm:p-7">
+            <CloudPriceTiers />
+            <p className="mt-4 text-center text-sm text-[#5C625F]">{CLOUD_WAREHOUSE_NOTE}</p>
+          </div>
         </div>
       </section>
 
@@ -162,6 +188,7 @@ export default function CloudStoragePage() {
         columns={4}
         background="bg-[#F7FAF9]"
         ordered
+        showIconWithStep
       />
 
       <UsefulGrid

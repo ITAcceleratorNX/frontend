@@ -121,10 +121,10 @@ export default function IndividualStoragePage() {
 
       <OtherFormatsBlock exclude="INDIVIDUAL" />
 
-      <section id="ceny" className="w-full bg-white py-12 sm:py-16">
+      <section id="ceny" className="w-full bg-white py-14 lg:py-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <header className="mx-auto mb-8 max-w-2xl text-center">
-            <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl">Цены</h2>
+            <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">Цены</h2>
             <p className="mt-3 text-sm text-[#555A65]">{BOX_PRICE_NOTE}</p>
           </header>
           <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#e5e9ed]">

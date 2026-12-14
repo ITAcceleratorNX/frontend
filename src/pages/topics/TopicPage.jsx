@@ -76,10 +76,12 @@ export default function TopicPage({ slug: slugProp }) {
       </section>
 
       {topic.showBoxPrices ? (
-        <section className="w-full bg-white py-10 sm:py-12">
+        <section className="w-full bg-white py-14 lg:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-soyuz-grotesk mb-3 text-2xl font-bold text-[#202422] sm:text-3xl">Цены</h2>
-            <p className="mb-4 max-w-2xl text-sm text-[#5C625F]">{BOX_PRICE_NOTE}</p>
+            <header className="mx-auto mb-8 max-w-3xl text-center">
+              <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">Цены</h2>
+              <p className="mt-3 text-sm text-[#5C625F]">{BOX_PRICE_NOTE}</p>
+            </header>
             <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
               <div className="grid grid-cols-3 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
                 <div className="p-4">Размер</div>
@@ -127,33 +129,26 @@ export default function TopicPage({ slug: slugProp }) {
         subtitle="Не нашли ответ — напишите в WhatsApp или оставьте заявку на бронирование."
       />
 
-      <section className="w-full bg-white py-10 sm:py-12 border-t border-gray-100">
+      <section className="w-full border-t border-gray-100 bg-white py-14 lg:py-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-5 text-base font-semibold text-[#5C625F] sm:text-lg">
+          <h2 className="font-soyuz-grotesk mb-6 text-center text-2xl font-bold text-[#202422] sm:text-3xl">
             Смотрите также
           </h2>
-          <div className="flex flex-wrap gap-2">
-            {otherTopics.map((item) => (
+          <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ...otherTopics.map((item) => ({ to: item.to, label: item.label, title: item.title })),
+              { to: '/individual-storage', label: 'Индивидуальное хранение', title: 'Аренда бокса' },
+              { to: '/cloud-storage', label: 'Облачное хранение', title: 'Хранение за объём' },
+            ].map((item) => (
               <Link
-                key={item.slug}
+                key={item.to + item.label}
                 to={item.to}
-                className="rounded-full border border-gray-200 bg-[#F7FAF9] px-4 py-2 text-sm text-[#273655] hover:border-[#31876D]/40 hover:text-[#31876D] transition-colors"
+                className="rounded-2xl border border-[#e5e9ed] bg-[#F7FAF9] px-5 py-4 transition-colors hover:border-[#31876D]/40 hover:bg-white"
               >
-                {item.label}
+                <p className="text-sm font-semibold text-[#31876D]">{item.label}</p>
+                <p className="mt-1 text-sm text-[#5C625F]">{item.title}</p>
               </Link>
             ))}
-            <Link
-              to="/individual-storage"
-              className="rounded-full border border-gray-200 bg-[#F7FAF9] px-4 py-2 text-sm text-[#273655] hover:border-[#31876D]/40 hover:text-[#31876D] transition-colors"
-            >
-              Индивидуальное хранение
-            </Link>
-            <Link
-              to="/cloud-storage"
-              className="rounded-full border border-gray-200 bg-[#F7FAF9] px-4 py-2 text-sm text-[#273655] hover:border-[#31876D]/40 hover:text-[#31876D] transition-colors"
-            >
-              Облачное хранение
-            </Link>
           </div>
         </div>
       </section>
