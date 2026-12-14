@@ -149,6 +149,7 @@ const MobileSidebar = ({ activeNav, setActiveNav }) => {
               credentials: 'include'
             });
           } catch (error) {
+            // Локальные cookies уже очищены, завершаем выход при недоступном API.
           }
           
           updateToast(logoutToast, "Выход выполнен успешно!", "success");
@@ -199,7 +200,7 @@ const MobileSidebar = ({ activeNav, setActiveNav }) => {
           isDark
             ? 'staff-mobile-menu-btn bg-[#3a4040] border-[#484e4e] text-[#b0e4dd]'
             : 'bg-white border-gray-200'
-        )}>
+        )} aria-label="Открыть меню личного кабинета">
           <Menu className={clsx('w-6 h-6', !isDark && 'text-[#273655]')} />
         </MenuButton>
       }

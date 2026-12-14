@@ -157,6 +157,7 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
 
   const navItems = getNavItemsByRole(user?.role);
   const { isDark } = useTheme();
+  const isManager = user?.role === 'MANAGER';
 
   const handleNavClick = async (key) => {
     if (key === 'delivery') {
@@ -261,10 +262,11 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
   return (
     <aside className={clsx(
       'w-[280px] min-h-screen flex flex-col py-6 px-6 flex-shrink-0 border-r',
+      isManager && 'manager-sidebar',
       isDark ? 'staff-sidebar border-[var(--staff-border-light)] bg-[var(--staff-surface)]' : 'bg-white border-[#f5f5f5]'
     )}>
       {/* Logo */}
-      <div className="mb-8">
+      <div className="manager-sidebar-heading mb-8">
         <div className="flex items-center gap-2 mb-6">
           <img 
             src={lichkaLogo} 
@@ -280,20 +282,20 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
         {/* Book Boxes Button */}
         <button
           onClick={() => navigate('/')}
-          className="bg-[#00A991] text-white py-2.5 px-4 rounded-full font-medium hover:bg-[#009882] transition-colors mb-6 font-sf-pro-text text-sm"
+          className="manager-book-button bg-[#00A991] text-white py-2.5 px-4 rounded-full font-medium hover:bg-[#009882] transition-colors mb-6 font-sf-pro-text text-sm"
         >
           Забронировать боксы
         </button>
 
         {/* Profile Section */}
-        <div className="mb-6">
+        <div className="manager-sidebar-profile mb-6">
           <h3 className={clsx(
             'text-xs font-medium mb-3',
             isDark ? 'text-[var(--staff-text-muted)]' : 'text-[#737373]'
           )}>Профиль:</h3>
           <div className="flex items-start gap-3">
             {/* Avatar with gradient */}
-            <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#004743] to-[#00A991] flex items-center justify-center text-white font-semibold text-xl flex-shrink-0">
+            <div className={clsx('w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-xl flex-shrink-0', isManager ? 'bg-[#00A991]' : 'bg-gradient-to-r from-[#004743] to-[#00A991]')}>
               {(user?.name || user?.email || 'U').charAt(0).toUpperCase()}
             </div>
             
@@ -317,7 +319,7 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
                 )}
               </div>
               <button
-                onClick={() => setActiveNav('personal')}
+                onClick={() => handleNavClick('personal')}
                 className={clsx(
                   'staff-profile-link flex items-center gap-1 text-xs transition-colors focus:outline-none focus:ring-0 hover:shadow-none active:shadow-none',
                   isDark ? 'text-[#B0E4DD] hover:text-[#00A991]' : 'text-[#00A991] hover:text-[#009882]'
@@ -333,6 +335,10 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
             <div className="relative flex-shrink-0" ref={notificationsRef}>
               <button
                 onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                type="button"
+                aria-label={`Уведомления${totalUnread > 0 ? `, непрочитанных: ${totalUnread}` : ''}`}
+                aria-expanded={isNotificationsOpen}
+                title="Уведомления"
                 className={clsx(
                   'staff-bell-btn flex items-center gap-1 focus:outline-none focus:ring-0 hover:shadow-none active:shadow-none hover:bg-transparent hover:scale-100 active:scale-100 hover:transform-none active:transform-none',
                   isDark ? 'text-[#B0E4DD] hover:text-[#00A991]' : 'text-[#00A991]'
@@ -404,14 +410,14 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
 
       {/* Theme toggle */}
       <div className={clsx(
-        'mb-4 pb-4 border-b',
+        'manager-sidebar-theme mb-4 pb-4 border-b',
         isDark ? 'border-[var(--staff-border-light)]' : 'border-[#f5f5f5]'
       )}>
         <ThemeToggle />
       </div>
 
       {/* Navigation */}
-      <nav className="flex flex-col gap-1 flex-1">
+      <nav className="flex flex-col gap-1 flex-1" aria-label="Разделы личного кабинета">
         {navItems.map((item, idx) => {
           if (item.divider) {
             return <hr key={idx} className={clsx(
@@ -423,6 +429,8 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
             <button
               key={item.key}
               onClick={() => handleNavClick(item.key)}
+              type="button"
+              aria-current={activeNav === item.key ? 'page' : undefined}
               className={clsx(
                 'staff-nav-item flex items-center gap-3 px-4 py-2.5 text-[16px] font-normal leading-normal relative whitespace-nowrap',
                 activeNav === item.key
@@ -438,7 +446,7 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
                 {typeof item.icon === 'string' ? (
                   <img 
                     src={item.icon} 
-                    alt="icon" 
+                    alt=""
                     className={clsx(
                       'w-5 h-5 flex-shrink-0',
                       activeNav !== item.key && !isDark && 'filter brightness-0 opacity-60',
