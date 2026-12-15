@@ -20,6 +20,7 @@ import { formatCalendarDate } from '../../../shared/lib/utils/date';
 import { CONTRACT_EXPIRY_STATUS, getOrderContractExpiry } from '../../../shared/lib/orderContractExpiry';
 import { useAuth } from '../../../shared/context/AuthContext';
 import { getUserProfilePath } from '../../../shared/lib/utils/staffRoutes';
+import { getSavedMonthlyPayment } from '../../../shared/lib/clientOrderPresentation';
 
 const getStorageTypeText = (type) => {
   if (type === 'INDIVIDUAL') {
@@ -30,7 +31,7 @@ const getStorageTypeText = (type) => {
   return type || 'Не указано';
 };
 
-const OrderDetailView = ({ order, onUpdate, onDelete, onApprove, isLoading = false, onApproveReturn, onUnlockStorage, onCancelOrder}) => {
+const OrderDetailView = ({ order, onUpdate, onDelete, onApprove, isLoading = false, onApproveReturn, onUnlockStorage, onCancelOrder, savedScheduleOnly = false }) => {
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
@@ -87,7 +88,10 @@ const OrderDetailView = ({ order, onUpdate, onDelete, onApprove, isLoading = fal
   const isMonthlyPayment = order.payment_type === 'MONTHLY';
   let monthlyAmount = null;
   if (isMonthlyPayment) {
-    if (order.order_payment && order.order_payment.length > 0) {
+    if (savedScheduleOnly) {
+      const amount = getSavedMonthlyPayment(order)?.amount;
+      monthlyAmount = amount != null && amount !== '' && Number.isFinite(Number(amount)) ? Number(amount) : null;
+    } else if (order.order_payment && order.order_payment.length > 0) {
       monthlyAmount = Number(order.order_payment[0].amount);
     } else if (order.start_date && order.end_date) {
       try {
@@ -675,21 +679,21 @@ const OrderDetailView = ({ order, onUpdate, onDelete, onApprove, isLoading = fal
           )}
           {order.status === 'INACTIVE' && (
             <>
-              <Button
+              {onUpdate && <Button
                 onClick={onUpdate}
                 disabled={isLoading}
                 variant="secondary"
                 className="flex-1 sm:flex-none rounded-xl border-gray-200 text-[#273655] hover:bg-gray-100"
               >
                 Редактировать
-              </Button>
-              <Button
+              </Button>}
+              {onApprove && <Button
                 onClick={onApprove}
                 disabled={isLoading}
                 className="flex-1 sm:flex-none bg-[#31876D] hover:bg-[#31876D]/90 rounded-xl"
               >
                 Подтвердить
-              </Button>
+              </Button>}
             </>
           )}
         </div>

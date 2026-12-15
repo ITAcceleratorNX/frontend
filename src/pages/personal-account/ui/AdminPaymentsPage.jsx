@@ -125,7 +125,7 @@ const AdminPaymentsPage = () => {
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-8 space-y-6">
+    <div className="manager-workspace manager-payments w-full max-w-6xl mx-auto p-8 space-y-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-[#273655] mb-2">Оплаты</h1>
         <p className="text-gray-600">Платежи по заказам. Подтверждение ручной оплаты.</p>

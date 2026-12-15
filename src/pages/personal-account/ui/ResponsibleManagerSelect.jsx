@@ -13,6 +13,7 @@ export default function ResponsibleManagerSelect({
   label = 'Ответственный менеджер',
   placeholder = 'Не выбран',
   emptyLabel = 'Не выбран',
+  disabled = false,
 }) {
   const { user } = useAuth();
 
@@ -39,10 +40,10 @@ export default function ResponsibleManagerSelect({
       }));
 
     if (!allowEmpty) {
-      return managerOptions;
+      return value ? managerOptions : [{ value: '', label: placeholder, disabled: true }, ...managerOptions];
     }
     return [{ value: '', label: emptyLabel }, ...managerOptions];
-  }, [managers, user, excludeUserId, allowEmpty, emptyLabel]);
+  }, [managers, user, excludeUserId, allowEmpty, emptyLabel, placeholder, value]);
 
   return (
     <FormSelect
@@ -51,7 +52,7 @@ export default function ResponsibleManagerSelect({
       onChange={onChange}
       options={options}
       placeholder={placeholder}
-      disabled={isLoading}
+      disabled={isLoading || disabled}
       variant="account"
     />
   );

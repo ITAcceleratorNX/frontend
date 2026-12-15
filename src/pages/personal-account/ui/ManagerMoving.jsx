@@ -491,9 +491,9 @@ const ManagerMoving = () => {
   const filteredOrders = getFilteredOrders();
 
   return (
-    <div className="max-w-7xl mx-auto w-full px-3 py-4 sm:px-4 sm:py-5 md:p-6 space-y-4 sm:space-y-6 min-w-0">
+    <div className="manager-workspace manager-delivery max-w-7xl mx-auto w-full px-3 py-4 sm:px-4 sm:py-5 md:p-6 space-y-4 sm:space-y-6 min-w-0">
       <div className="space-y-1 sm:space-y-2">
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">Заказы на перевозку</h1>
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">Доставка</h1>
         <p className="text-sm sm:text-base text-gray-600">Управление заказами на перевозку</p>
       </div>
 

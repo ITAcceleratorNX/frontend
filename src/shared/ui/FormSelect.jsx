@@ -91,6 +91,7 @@ export function FormSelect({
             <SelectItem
               key={`${itemValue}-${index}`}
               value={itemValue}
+              disabled={o.disabled}
               className={o.itemClassName || itemClassName}
             >
               {o.label}

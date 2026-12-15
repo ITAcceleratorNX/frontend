@@ -1,0 +1,989 @@
+/* Manager-only tokens from Figma: 137:782 (components), 138:789 (clients).
+   Dialog portals carry the same attribute so both themes stay scoped. */
+[data-cabinet='manager'] {
+  --manager-bg: #f8f9fa;
+  --manager-surface: #fff;
+  --manager-hover: #f3f4f6;
+  --manager-border: #e0e4eb;
+  --manager-input-border: #cfd5df;
+  --manager-text: #111827;
+  --manager-secondary: #4b5563;
+  --manager-muted: #6b7280;
+  --manager-accent: #00a991;
+  --manager-accent-hover: #008a77;
+  --manager-soft: #e5f6f3;
+  --manager-selected: #cceee9;
+  color: var(--manager-text);
+  font-family:
+    Montserrat,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
+[data-cabinet='manager'][data-theme='staff-dark'] {
+  --manager-bg: var(--staff-bg);
+  --manager-surface: var(--staff-surface);
+  --manager-hover: var(--staff-surface-hover);
+  --manager-border: var(--staff-border-light);
+  --manager-input-border: var(--staff-border);
+  --manager-text: var(--staff-text);
+  --manager-secondary: var(--staff-text-secondary);
+  --manager-muted: var(--staff-text-muted);
+  --manager-accent: #40d2be;
+  --manager-accent-hover: #6ce0d0;
+  --manager-soft: #294f49;
+  --manager-selected: #285b52;
+}
+[data-cabinet='manager'] > .flex > main {
+  background: var(--manager-bg);
+  padding: 24px 32px 40px;
+}
+[data-cabinet='manager'] :is(button, input, select, a):focus-visible {
+  outline: 2px solid var(--manager-accent);
+  outline-offset: 3px;
+}
+[data-cabinet='manager'] button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+[data-cabinet='manager'] .manager-sidebar {
+  background: var(--manager-surface);
+  border-color: var(--manager-border);
+}
+[data-cabinet='manager'] .manager-sidebar-heading {
+  margin-bottom: 16px;
+}
+[data-cabinet='manager'] .manager-sidebar-profile {
+  margin-bottom: 0;
+}
+[data-cabinet='manager'] .manager-book-button {
+  font-family: inherit;
+  padding: 10px 16px;
+}
+[data-cabinet='manager'] .manager-sidebar-theme {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+}
+[data-cabinet='manager'] .manager-sidebar .staff-nav-item {
+  min-height: 42px;
+  margin-bottom: 0 !important;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 16px;
+}
+[data-cabinet='manager'] .manager-sidebar .staff-nav-item span {
+  font-size: inherit;
+}
+[data-cabinet='manager'] .manager-sidebar .staff-nav-item--active {
+  background: var(--manager-selected) !important;
+  color: var(--manager-accent) !important;
+}
+[data-cabinet='manager'] .manager-sidebar .staff-profile-link {
+  line-height: 1.5;
+}
+[data-cabinet='manager'] .staff-section-tabs {
+  min-height: 64px;
+  margin-bottom: 20px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  padding: 8px;
+  background: var(--manager-surface);
+}
+[data-cabinet='manager'] .staff-section-tabs [role='tab'] {
+  border: 1px solid var(--manager-border);
+  color: var(--manager-secondary);
+  min-height: 40px;
+  font-size: 15px;
+  padding: 8px 18px;
+  box-shadow: none;
+}
+[data-cabinet='manager'] .staff-section-tabs [role='tab'][data-state='active'] {
+  background: var(--manager-selected);
+  color: var(--manager-accent);
+  border-color: transparent;
+}
+[data-cabinet='manager'] .staff-section-tabs [role='tab'] svg {
+  display: none;
+}
+[data-cabinet='manager'] .manager-page-heading {
+  margin-bottom: 20px;
+}
+[data-cabinet='manager'] .manager-page-heading h1 {
+  margin: 0;
+  color: var(--manager-text);
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+[data-cabinet='manager'] .manager-page-heading p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--manager-secondary);
+}
+[data-cabinet='manager'] .manager-count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--manager-soft);
+  color: var(--manager-accent);
+  font-size: 12px;
+}
+[data-cabinet='manager'] .manager-panel {
+  border: 1px solid var(--manager-border);
+  border-radius: 12px;
+  background: var(--manager-surface);
+  box-shadow: 0 1px 2px #11182708;
+}
+[data-cabinet='manager'] .manager-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(130px, 180px));
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+[data-cabinet='manager'] .manager-input {
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--manager-input-border);
+  border-radius: 8px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--manager-text);
+  background: var(--manager-surface);
+}
+[data-cabinet='manager'] .manager-input::placeholder {
+  color: var(--manager-muted);
+}
+[data-cabinet='manager'] .manager-select-label {
+  min-width: 0;
+}
+[data-cabinet='manager'] .manager-select-label select,
+[data-cabinet='manager'] select.manager-input {
+  appearance: none;
+  padding-right: 36px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+[data-cabinet='manager'] .manager-search {
+  position: relative;
+  min-width: 0;
+}
+[data-cabinet='manager'] .manager-search > svg {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: var(--manager-muted);
+  pointer-events: none;
+}
+[data-cabinet='manager'] .manager-search .manager-input {
+  padding-left: 38px;
+}
+[data-cabinet='manager'] .manager-reset {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--manager-accent);
+  font-size: 12px;
+}
+[data-cabinet='manager'] .manager-desktop-table {
+  overflow-x: auto;
+  border-radius: 12px 12px 0 0;
+}
+[data-cabinet='manager'] .manager-desktop-table table {
+  width: 100%;
+  min-width: 980px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+[data-cabinet='manager'] .manager-desktop-table th {
+  padding: 16px 20px;
+  text-align: left;
+  color: var(--manager-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--manager-border);
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-desktop-table th:nth-child(1) {
+  width: 24%;
+}
+[data-cabinet='manager'] .manager-desktop-table th:nth-child(2) {
+  width: 19%;
+}
+[data-cabinet='manager'] .manager-desktop-table th:nth-child(3) {
+  width: 9%;
+}
+[data-cabinet='manager'] .manager-desktop-table th:nth-child(4) {
+  width: 13%;
+}
+[data-cabinet='manager'] .manager-desktop-table th:nth-child(5) {
+  width: 13%;
+}
+[data-cabinet='manager'] .manager-desktop-table th:nth-child(6) {
+  width: 22%;
+}
+[data-cabinet='manager'] .manager-desktop-table td {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--manager-border);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-desktop-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+[data-cabinet='manager'] .manager-desktop-table tbody tr:hover {
+  background: var(--manager-hover);
+}
+[data-cabinet='manager'] .manager-client-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+[data-cabinet='manager'] .manager-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #004743, #00a991);
+  color: #fff;
+  font-weight: 500;
+}
+[data-cabinet='manager'] .manager-client-name {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-secondary {
+  color: var(--manager-muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+[data-cabinet='manager'] .manager-contacts {
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-responsible {
+  color: var(--manager-secondary);
+}
+[data-cabinet='manager'] .manager-date {
+  font-size: 14px;
+}
+[data-cabinet='manager'] .manager-badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  margin: 2px 0;
+  border-radius: 999px;
+  background: var(--manager-selected);
+  color: #00806e;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+[data-cabinet='manager'][data-theme='staff-dark'] .manager-badge {
+  color: var(--manager-accent);
+}
+[data-cabinet='manager'] .manager-badge-neutral {
+  background: var(--manager-hover);
+  color: var(--manager-secondary);
+}
+[data-cabinet='manager'] .manager-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+[data-cabinet='manager'] .manager-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+[data-cabinet='manager'] .manager-btn-outline,
+[data-cabinet='manager'] .manager-icon-btn {
+  color: var(--manager-secondary);
+  border-color: var(--manager-input-border);
+  background: var(--manager-surface);
+}
+[data-cabinet='manager'] .manager-btn-soft {
+  background: var(--manager-soft);
+  color: var(--manager-accent);
+}
+[data-cabinet='manager'] .manager-btn-primary {
+  color: #fff;
+  background: #00a991;
+}
+[data-cabinet='manager'] .manager-btn-primary:hover:not(:disabled) {
+  background: #008a77;
+}
+[data-cabinet='manager'] .manager-btn-outline:hover:not(:disabled),
+[data-cabinet='manager'] .manager-btn-soft:hover:not(:disabled),
+[data-cabinet='manager'] .manager-icon-btn:hover:not(:disabled) {
+  border-color: var(--manager-accent);
+  background: var(--manager-soft);
+}
+[data-cabinet='manager'] .manager-icon-btn {
+  width: 36px;
+  padding: 7px;
+  position: relative;
+}
+[data-cabinet='manager'] .manager-claim-label {
+  display: none;
+}
+[data-cabinet='manager'] [data-tooltip]:is(:hover, :focus-visible)::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  white-space: nowrap;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 12px;
+}
+[data-cabinet='manager'] .manager-state {
+  min-height: 260px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--manager-muted);
+}
+[data-cabinet='manager'] .manager-state h2 {
+  color: var(--manager-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+[data-cabinet='manager'] .manager-state p {
+  font-size: 14px;
+}
+[data-cabinet='manager'] .manager-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--manager-border);
+}
+[data-cabinet='manager'] .manager-page-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--manager-secondary);
+  font-size: 12px;
+}
+[data-cabinet='manager'] .manager-page-summary select {
+  border: 1px solid var(--manager-input-border);
+  border-radius: 6px;
+  background: var(--manager-surface);
+  color: var(--manager-text);
+  padding: 5px;
+}
+[data-cabinet='manager'] .manager-pagination nav {
+  display: flex;
+  gap: 6px;
+}
+[data-cabinet='manager'] .manager-page-number,
+[data-cabinet='manager'] .manager-page-gap {
+  min-width: 36px;
+  padding: 7px;
+  text-align: center;
+}
+[data-cabinet='manager'] .manager-mobile-clients {
+  display: none;
+}
+.manager-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: #11182766;
+  z-index: 100;
+}
+[data-cabinet='manager'].manager-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 16px;
+  border: 1px solid var(--manager-border);
+  background: var(--manager-surface);
+  box-shadow: 0 16px 48px #11182726;
+}
+[data-cabinet='manager'] .manager-dialog-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--manager-soft);
+  color: var(--manager-accent);
+  margin: 0 auto 16px;
+}
+[data-cabinet='manager'] .manager-dialog-icon-warning {
+  background: #fef3c7;
+  color: #b45309;
+}
+[data-cabinet='manager'] .manager-btn-warning {
+  color: #fff;
+  background: #d97706;
+}
+[data-cabinet='manager'] .manager-btn-warning:hover:not(:disabled) {
+  background: #b45309;
+}
+[data-cabinet='manager'][data-theme='staff-dark'] .manager-dialog-icon-warning {
+  background: #594526;
+  color: #fcd98a;
+}
+[data-cabinet='manager'].manager-dialog h2 {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+[data-cabinet='manager'] .manager-dialog-description {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--manager-secondary);
+  margin: 12px 0 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-dialog-description p + p {
+  margin-top: 12px;
+}
+[data-cabinet='manager'] .manager-dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+[data-cabinet='manager'] .manager-dialog-actions > button {
+  flex: 1;
+  min-height: 40px;
+}
+[data-cabinet='manager'] .manager-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border-color: transparent;
+}
+[data-cabinet='manager'] .manager-inline-error {
+  color: #dc2626;
+  background: #fef2f2;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+[data-cabinet='manager'] .manager-mobile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+[data-cabinet='manager'] .manager-mobile-header .mobile-menu-button {
+  position: static;
+  box-shadow: none;
+  padding: 8px;
+  border-radius: 8px;
+}
+@media (max-width: 1199px) {
+  [data-cabinet='manager'] .manager-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-cabinet='manager'] .manager-search {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 767px) {
+  [data-cabinet='manager'] > .flex > main {
+    padding: 16px;
+  }
+  [data-cabinet='manager'] .staff-section-tabs {
+    min-height: 56px;
+    margin-bottom: 16px;
+  }
+  [data-cabinet='manager'] .staff-section-tabs [role='tab'] {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  [data-cabinet='manager'] .manager-page-heading h1 {
+    font-size: 24px;
+  }
+  [data-cabinet='manager'] .manager-page-heading p {
+    font-size: 13px;
+  }
+  [data-cabinet='manager'] .manager-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+    gap: 10px;
+  }
+  [data-cabinet='manager'] .manager-select-label:last-of-type {
+    grid-column: 1 / -1;
+  }
+  [data-cabinet='manager'] .manager-input {
+    font-size: 16px;
+  }
+  [data-cabinet='manager'] .manager-desktop-table {
+    display: none;
+  }
+  [data-cabinet='manager'] .manager-mobile-clients {
+    display: block;
+  }
+  [data-cabinet='manager'] .manager-client-card {
+    position: relative;
+    padding: 16px;
+    border-bottom: 1px solid var(--manager-border);
+    font-size: 14px;
+  }
+  [data-cabinet='manager'] .manager-client-card:last-child {
+    border-bottom: 0;
+  }
+  [data-cabinet='manager'] .manager-client-card > .manager-badge {
+    margin: 10px 0;
+  }
+  [data-cabinet='manager'] .manager-client-card dl {
+    margin: 12px 0;
+    font-size: 12px;
+  }
+  [data-cabinet='manager'] .manager-client-card dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  [data-cabinet='manager'] .manager-client-card dt {
+    color: var(--manager-muted);
+  }
+  [data-cabinet='manager'] .manager-client-card dd {
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  [data-cabinet='manager'] .manager-client-card .manager-row-actions {
+    justify-content: flex-start;
+  }
+  [data-cabinet='manager'] .manager-client-card .manager-btn {
+    min-height: 44px;
+  }
+  [data-cabinet='manager'] .manager-client-card .manager-claim-btn {
+    width: auto;
+    padding: 7px 14px;
+  }
+  [data-cabinet='manager'] .manager-claim-label {
+    display: inline;
+  }
+  [data-cabinet='manager'] .manager-pagination {
+    padding: 14px 12px;
+  }
+  [data-cabinet='manager'] .manager-pagination nav {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  [data-cabinet='manager'] .manager-pagination nav .manager-btn {
+    min-height: 40px;
+    min-width: 36px;
+    padding: 6px;
+  }
+  [data-cabinet='manager'] .manager-pagination nav .manager-btn > span {
+    display: none;
+  }
+}
+
+/* Client profile and saved payments: Figma 139:913 and 139:1099. */
+[data-cabinet='manager'] .manager-profile-back {
+  margin-bottom: 20px;
+  min-height: 40px;
+}
+[data-cabinet='manager'] .manager-client-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: flex-start;
+  gap: 16px;
+}
+[data-cabinet='manager'] .manager-profile-card {
+  min-width: 0;
+  overflow: hidden;
+}
+[data-cabinet='manager'] .manager-profile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+  text-align: center;
+  gap: 8px;
+}
+[data-cabinet='manager'] .manager-profile-identity .manager-avatar {
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+  font-size: 22px;
+  font-weight: 700;
+}
+[data-cabinet='manager'] .manager-profile-identity h1 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+[data-cabinet='manager'] .manager-profile-section {
+  padding: 20px 24px;
+  border-top: 1px solid var(--manager-border);
+}
+[data-cabinet='manager'] .manager-profile-section h2 {
+  font-size: 14px;
+  font-weight: 500;
+}
+[data-cabinet='manager'] .manager-profile-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+[data-cabinet='manager'] .manager-profile-section-heading .manager-icon-btn {
+  margin-left: auto;
+  width: 32px;
+  min-height: 32px;
+}
+[data-cabinet='manager'] .manager-profile-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--manager-border);
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-cabinet='manager'] .manager-profile-details dt {
+  color: var(--manager-muted);
+  flex-shrink: 0;
+  max-width: 45%;
+}
+[data-cabinet='manager'] .manager-profile-details dd {
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-missing {
+  color: var(--manager-muted);
+  font-style: italic;
+}
+[data-cabinet='manager'] .manager-profile-card form {
+  padding-top: 12px;
+}
+[data-cabinet='manager'] .manager-profile-card form .grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-cabinet='manager'] .manager-profile-card form .sm\:col-span-2 {
+  grid-column: auto;
+}
+[data-cabinet='manager'] .manager-profile-assignment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-profile-assignment-row .manager-reset {
+  font-size: 13px;
+}
+[data-cabinet='manager'] .manager-profile-assignment > label {
+  margin-top: 14px;
+}
+[data-cabinet='manager'] .manager-profile-limit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+[data-cabinet='manager'] .manager-profile-limit button {
+  flex-shrink: 0;
+}
+[data-cabinet='manager'] .manager-profile-section > .manager-secondary + .manager-secondary {
+  margin-top: 8px;
+}
+[data-cabinet='manager'] .manager-client-order-section {
+  min-width: 0;
+}
+[data-cabinet='manager'] .manager-client-order-panel {
+  padding: 20px;
+}
+[data-cabinet='manager'] .manager-profile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  background: transparent;
+  height: auto;
+  padding: 0;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+[data-cabinet='manager'] .manager-profile-tabs [role='tab'] {
+  min-height: 40px;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--manager-secondary);
+  border: 1px solid var(--manager-border);
+  box-shadow: none;
+  white-space: normal;
+}
+[data-cabinet='manager'] .manager-profile-tabs [role='tab'][data-state='active'] {
+  background: var(--manager-selected);
+  color: var(--manager-accent);
+  border-color: transparent;
+}
+[data-cabinet='manager'] .manager-profile-tab-content {
+  margin-top: 0;
+}
+[data-cabinet='manager'] .manager-order-card {
+  padding: 16px;
+  border: 1px solid var(--manager-border);
+  border-radius: 12px;
+  background: var(--manager-surface);
+}
+[data-cabinet='manager'] .manager-order-card + .manager-order-card {
+  margin-top: 16px;
+}
+[data-cabinet='manager'] .manager-order-card > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+[data-cabinet='manager'] .manager-order-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+[data-cabinet='manager'] .manager-order-badges strong {
+  color: var(--manager-accent);
+  font-size: 18px;
+}
+[data-cabinet='manager'] .manager-order-open {
+  color: var(--manager-accent);
+  border-color: var(--manager-accent);
+}
+[data-cabinet='manager'] .manager-order-open:hover {
+  background: var(--manager-soft);
+}
+[data-cabinet='manager'] .manager-order-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  font-size: 13px;
+}
+[data-cabinet='manager'] .manager-order-fields dt {
+  color: var(--manager-muted);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+[data-cabinet='manager'] .manager-order-fields dd {
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-payment-period {
+  display: block;
+}
+[data-cabinet='manager'] .manager-badge.manager-status-neutral {
+  background: var(--manager-hover);
+  color: var(--manager-secondary);
+}
+[data-cabinet='manager'] .manager-status-success {
+  background: var(--manager-soft);
+  color: #00806e;
+}
+[data-cabinet='manager'] .manager-status-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+[data-cabinet='manager'] .manager-status-danger {
+  background: #fff1f2;
+  color: #dc2626;
+  border: 1px solid #fecdd3;
+}
+[data-cabinet='manager'] .manager-days-danger {
+  color: #dc2626;
+}
+[data-cabinet='manager'] .manager-days-warning {
+  color: #92400e;
+}
+[data-cabinet='manager'] .manager-days-success {
+  color: #00806e;
+}
+[data-cabinet='manager'][data-theme='staff-dark']
+  :is(.manager-status-success, .manager-days-success) {
+  color: var(--manager-accent);
+}
+[data-cabinet='manager'][data-theme='staff-dark'] .manager-status-warning {
+  background: #594526;
+  color: #fcd98a;
+}
+[data-cabinet='manager'][data-theme='staff-dark'] .manager-status-danger {
+  background: #582d32;
+  color: #ffb3bc;
+  border-color: #8a4650;
+}
+[data-cabinet='manager'][data-theme='staff-dark'] .manager-days-danger {
+  color: #ffb3bc;
+}
+[data-cabinet='manager'][data-theme='staff-dark'] .manager-days-warning {
+  color: #fcd98a;
+}
+[data-cabinet='manager'] .manager-payments-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+[data-cabinet='manager'] .manager-payments-scroll table {
+  width: 100%;
+  min-width: 480px;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+[data-cabinet='manager'] .manager-payments-scroll :is(th, td) {
+  padding: 13px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--manager-border);
+  overflow-wrap: anywhere;
+}
+[data-cabinet='manager'] .manager-payments-scroll th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--manager-muted);
+}
+[data-cabinet='manager'] .manager-payments-scroll td:nth-child(3) {
+  white-space: nowrap;
+}
+[data-cabinet='manager'] .manager-payment-order-link {
+  text-align: left;
+  color: var(--manager-accent);
+}
+[data-cabinet='manager'] .manager-payments-expand {
+  margin-top: 16px;
+  font-size: 13px;
+}
+[data-cabinet='manager'] .manager-order-history {
+  margin-top: 16px;
+  padding: 16px 20px;
+}
+[data-cabinet='manager'] .manager-order-history > summary {
+  color: var(--manager-secondary);
+  font-size: 14px;
+  cursor: pointer;
+}
+[data-cabinet='manager'] .manager-order-history > summary:focus-visible {
+  outline: 2px solid var(--manager-accent);
+  outline-offset: 4px;
+}
+[data-cabinet='manager'] .manager-order-history > div {
+  margin-top: 16px;
+}
+[data-cabinet='manager'].manager-dialog.manager-order-dialog {
+  width: min(1100px, calc(100vw - 32px));
+}
+[data-cabinet='manager'].manager-dialog.manager-order-dialog > h2 {
+  text-align: left;
+  padding-right: 32px;
+}
+[data-cabinet='manager'].manager-order-dialog > div:last-child {
+  margin-top: 20px;
+}
+@media (max-width: 1279px) {
+  [data-cabinet='manager'] .manager-client-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  [data-cabinet='manager'] .manager-profile-section {
+    padding: 16px;
+  }
+  [data-cabinet='manager'] .manager-order-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1100px) {
+  [data-cabinet='manager'] .manager-client-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  [data-cabinet='manager'] .manager-client-order-panel {
+    padding: 12px;
+  }
+  [data-cabinet='manager'] .manager-profile-tabs {
+    gap: 6px;
+  }
+  [data-cabinet='manager'] .manager-profile-tabs [role='tab'] {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  [data-cabinet='manager'] .manager-order-card {
+    padding: 12px;
+  }
+  [data-cabinet='manager'] .manager-order-card > header {
+    flex-wrap: wrap;
+  }
+  [data-cabinet='manager'] .manager-order-fields {
+    gap: 14px 12px;
+  }
+  [data-cabinet='manager'] .manager-order-card .manager-badge {
+    white-space: normal;
+  }
+  [data-cabinet='manager'] .manager-profile-card input {
+    font-size: 16px;
+  }
+  [data-cabinet='manager'] .manager-profile-limit button {
+    min-height: 24px;
+  }
+  [data-cabinet='manager'].manager-order-dialog {
+    padding: 20px 12px;
+  }
+}

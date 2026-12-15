@@ -7,11 +7,20 @@ import StaffThemeWrapper from './StaffThemeWrapper';
 import { warehouseApi } from '../../../shared/api/warehouseApi';
 import { paymentsApi } from '../../../shared/api/paymentsApi';
 import Sidebar from './Sidebar';
+import MobileSidebar from './MobileSidebar';
+import { useDeviceType } from '../../../shared/lib/hooks/useWindowWidth';
+import ManagerWarehouseOverview from './ManagerWarehouseOverview';
 import WarehouseCanvasViewer from '../../../shared/components/WarehouseCanvasViewer';
 import WarehouseSVGMap from '../../../components/WarehouseSVGMap';
 import { FormSelect } from '@/shared/ui/FormSelect.jsx';
 import { Popover, PopoverTrigger, PopoverContent } from '../../../components/ui/popover';
-import { X, Info, User } from 'lucide-react';
+import { X, Info, User, ChevronDown, ChevronLeft, MapPin } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '../../../components/ui/dropdown-menu';
 import { Dropdown } from '../../../shared/components/Dropdown';
 import PendingOrderModal from './PendingOrderModal';
 import { ordersApi } from '../../../shared/api/ordersApi';
@@ -96,6 +105,8 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
   const { warehouseId: routeWarehouseId } = useParams();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
+  const { isMobile } = useDeviceType();
+  const managerMobile = user?.role === 'MANAGER' && isMobile;
   const [embeddedWarehouseId, setEmbeddedWarehouseId] = useState(null);
   const [embeddedStorageType, setEmbeddedStorageType] = useState('INDIVIDUAL'); // 'INDIVIDUAL' | 'CLOUD'
   const warehouseId = embedded ? embeddedWarehouseId : routeWarehouseId;
@@ -187,6 +198,7 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
 
   // Проверка, является ли пользователь менеджером или админом
   const isAdminOrManager = user?.role === 'ADMIN' || user?.role === 'MANAGER';
+  const isManagerView = user?.role === 'MANAGER';
 
   const {
     register,
@@ -1024,7 +1036,6 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
     setPriceError(null);
     setCloudPricePreview(null);
     setCloudPriceError(null);
-    setSelectedClientUser(null);
     setOrderError(null);
     setServices([]);
     setIncludeMoving(false);
@@ -1428,8 +1439,11 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
     return (
       <StaffThemeWrapper user={user} className="min-h-screen flex flex-col bg-gray-50">
         <div className="flex flex-1">
-          <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />
-          <main className="flex-1 p-6">{loadingContent}</main>
+          {!managerMobile && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
+          <main className="flex-1 p-6">
+            {managerMobile && <div className="manager-mobile-header"><span className="font-bold">EXTRA SPACE</span><MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} /></div>}
+            {loadingContent}
+          </main>
         </div>
       </StaffThemeWrapper>
     );
@@ -1481,8 +1495,11 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
     return (
       <StaffThemeWrapper user={user} className="min-h-screen flex flex-col bg-gray-50">
         <div className="flex flex-1">
-          <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />
-          <main className="flex-1 p-6">{errorContent}</main>
+          {!managerMobile && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
+          <main className="flex-1 p-6">
+            {managerMobile && <div className="manager-mobile-header"><span className="font-bold">EXTRA SPACE</span><MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} /></div>}
+            {errorContent}
+          </main>
         </div>
       </StaffThemeWrapper>
     );
@@ -1491,9 +1508,10 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
   return (
     <StaffThemeWrapper user={user} className={embedded ? '' : 'min-h-screen flex flex-col bg-gray-50'}>
       <div className={embedded ? "" : "flex flex-1"}>
-        {!embedded && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
+        {!embedded && !managerMobile && <Sidebar activeNav={activeNav} setActiveNav={setActiveNav} />}
         <main className={embedded ? "" : "flex-1 p-6"}>
-          <div className={embedded ? "space-y-6" : "max-w-6xl mx-auto space-y-6"}>
+          {managerMobile && !embedded && <div className="manager-mobile-header"><span className="font-bold">EXTRA SPACE</span><MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} /></div>}
+          <div className={embedded ? "space-y-6" : "manager-workspace manager-warehouse-detail max-w-6xl mx-auto space-y-6"}>
             {/* Табы INDIVIDUAL / CLOUD — для embedded-режима */}
             {embedded && (
               <div className="flex gap-1 bg-gray-100 p-1 rounded-2xl w-full sm:w-fit">
@@ -1526,8 +1544,73 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
               </div>
             )}
 
+            {/* Шапка склада менеджера: название, статус, адрес и вкладки в одной карточке (Figma 140:1074) */}
+            {!embedded && isManagerView && (
+              <header className="manager-panel manager-warehouse-header">
+                <button type="button" onClick={handleBackToList} className="manager-back-link">
+                  <ChevronLeft size={16} aria-hidden="true" />
+                  Все склады
+                </button>
+                <div className="manager-warehouse-header-row">
+                  <div className="min-w-0">
+                    <div className="manager-warehouse-title">
+                      <h1>{warehouse?.name}</h1>
+                      {allWarehouses.length > 1 && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="manager-warehouse-switch" aria-label="Сменить склад">
+                            <ChevronDown size={18} aria-hidden="true" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start" className="manager-warehouse-menu">
+                            {allWarehouses.map((item) => (
+                              <DropdownMenuItem
+                                key={item.id}
+                                onSelect={() => handleWarehouseChange(String(item.id))}
+                                aria-current={String(item.id) === String(warehouseId) ? 'true' : undefined}
+                              >
+                                {item.name}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                      {warehouse && (
+                        <span className={`manager-badge ${warehouse.status === 'AVAILABLE' ? 'manager-status-success' : 'manager-badge-neutral'}`}>
+                          {warehouse.status === 'AVAILABLE' ? 'Активный' : 'Неактивный'}
+                        </span>
+                      )}
+                    </div>
+                    {warehouse?.address && (
+                      <p className="manager-warehouse-address">
+                        <MapPin size={16} aria-hidden="true" />
+                        {warehouse.address}
+                      </p>
+                    )}
+                  </div>
+                  {!isEditing && (
+                    <button type="button" onClick={handleEditClick} className="manager-btn manager-btn-accent-outline">
+                      Редактировать
+                    </button>
+                  )}
+                </div>
+                <div className="manager-warehouse-tabs" role="tablist" aria-label="Раздел склада">
+                  {[['warehouse', 'Управление складом'], ['pricing', 'Тарифы и акции']].map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="tab"
+                      aria-selected={warehouseTab === value}
+                      className={warehouseTab === value ? 'is-active' : ''}
+                      onClick={() => setWarehouseTab(value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </header>
+            )}
+
             {/* Breadcrumb и заголовок — только для полной страницы */}
-            {!embedded && (
+            {!embedded && !isManagerView && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                 <button
@@ -1570,7 +1653,7 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
             )}
 
             {/* Табы переключения: Склад / Тарифы и акции — только для полной страницы */}
-            {!embedded && isAdminOrManager && (
+            {!embedded && isAdminOrManager && !isManagerView && (
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex gap-1 bg-gray-100 p-1 rounded-xl w-fit">
                   <button
@@ -1600,7 +1683,10 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
             {/* Контент: Тарифы и акции — только для полной страницы */}
             {!embedded && warehouseTab === 'pricing' && isAdminOrManager && (
               <div className="space-y-6">
-                <PricingRuleManagement />
+                <PricingRuleManagement
+                  variant={isManagerView ? 'manager' : 'default'}
+                  defaultWarehouseId={isManagerView && warehouseId ? String(warehouseId) : undefined}
+                />
 
                 <CameraStorageAdminPanel warehouseId={warehouseId} />
 
@@ -1734,6 +1820,13 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
             {/* Информация о складе — только для полной страницы и вкладки "склад" */}
             {!embedded && warehouseTab === 'warehouse' && (
             <>
+            {user?.role === 'MANAGER' && !isEditing && <ManagerWarehouseOverview key={warehouse.id} warehouse={warehouse} onManageBox={async (storage) => {
+              setPreviewStorage(storage);
+              setIsLoadingPendingOrder(true);
+              try { setPendingOrder(await ordersApi.getPendingOrderByStorageId(storage.id)); setIsPendingOrderModalOpen(true); }
+              catch { showErrorToast('Не удалось открыть данные бокса'); }
+              finally { setIsLoadingPendingOrder(false); }
+            }} />}
             {!isEditing && isAdminOrManager && allWarehouses.length > 0 && (
               <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
                 <h2 className="text-lg font-semibold text-gray-900">Площадь всех складов</h2>
@@ -2130,4 +2223,4 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
   );
 };
 
-export default WarehouseData; 
+export default WarehouseData;

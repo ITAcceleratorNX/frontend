@@ -136,7 +136,10 @@ const WarehouseSVGMap = React.forwardRef(({
   selectedStorage,
   highlightedBoxes = [],
   selectedMap: initialSelectedMap = 1,
-  onMapChange
+  onMapChange,
+  // 'status' — цвета по статусам бокса для кабинета менеджера (Figma 140:1074); по умолчанию — схема бронирования
+  palette = 'booking',
+  hideMapSelector = false,
 }, ref) => {
   const svgRef = useRef(null);
   const panZoomRef = useRef(null);
@@ -977,6 +980,24 @@ const WarehouseSVGMap = React.forwardRef(({
     const isHovered = hoveredId === boxName;
     const isOccupied = isBoxOccupied(status);
 
+    if (palette === 'status') {
+      const known = Boolean(getBoxData(boxName));
+      const tone = !known
+        ? { fill: '#c9cfcc', text: '#374151' }
+        : status === 'VACANT'
+          ? { fill: '#9ed5c4', text: '#004743' }
+          : status === 'PENDING'
+            ? { fill: '#f5c451', text: '#4a3500' }
+            : { fill: '#008675', text: '#ffffff' };
+      return {
+        fillColor: tone.fill,
+        strokeColor: isSelected ? '#ffffff' : isHovered ? '#ffffff' : 'rgba(0,0,0,0.12)',
+        strokeWidth: isSelected ? 4 : isHovered ? 2.5 : 1,
+        textColor: tone.text,
+        isOccupied,
+      };
+    }
+
     let fillColor, strokeColor, strokeWidth, textColor;
 
     const baseColor = isOccupied ? '#4A5568' : '#07574F';
@@ -1109,7 +1130,7 @@ const WarehouseSVGMap = React.forwardRef(({
       perspectiveOrigin: '50% 50%'
     }}>
       {/* Селектор карт для Комфорт и Mega Towers - вверху слева */}
-      {(isKomfortWarehouse || isMegaWarehouse) && (
+      {(isKomfortWarehouse || isMegaWarehouse) && !hideMapSelector && (
         <div style={{
           position: 'absolute',
           top: '16px',
@@ -1208,7 +1229,7 @@ const WarehouseSVGMap = React.forwardRef(({
                 y={bounds.minY}
                 width={width}
                 height={height}
-                fill="#C5E0DB"
+                fill={palette === 'status' ? '#3a4441' : '#C5E0DB'}
                 stroke="none"
                 rx="8"
                 style={{ pointerEvents: 'none' }}

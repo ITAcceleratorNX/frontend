@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 const CABINET_PATH_RE = /^\/(personal-account|user\/delivery|admin\/users\/|admin\/moving\/|manager\/moving\/)/;
 
@@ -11,10 +12,13 @@ const CABINET_PATH_RE = /^\/(personal-account|user\/delivery|admin\/users\/|admi
 const CabinetThemeSync = () => {
   const { isDark } = useTheme();
   const { pathname } = useLocation();
+  const { user } = useAuth();
 
   useEffect(() => {
     const root = document.documentElement;
     const inCabinet = CABINET_PATH_RE.test(pathname);
+    if (inCabinet && user?.role === 'MANAGER') root.setAttribute('data-cabinet', 'manager');
+    else root.removeAttribute('data-cabinet');
 
     if (inCabinet && isDark) {
       root.setAttribute('data-theme', 'staff-dark');
@@ -25,7 +29,8 @@ const CabinetThemeSync = () => {
       root.classList.remove('staff-cabinet');
       root.style.colorScheme = '';
     }
-  }, [isDark, pathname]);
+    return () => { root.removeAttribute('data-cabinet'); };
+  }, [isDark, pathname, user?.role]);
 
   return null;
 };

@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import { useAuth } from '../../../shared/context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { getUserProfilePath } from '../../../shared/lib/utils/staffRoutes';
+import ManagerOrderPreview from './ManagerOrderPreview';
 import { Search, Package, MapPin, User, Phone, Truck, Clock, Edit } from 'lucide-react';
 import { showSuccessToast, showErrorToast } from '../../../shared/lib/toast';
 import { ordersApi } from '../../../shared/api/ordersApi';
@@ -6,7 +10,36 @@ import { Card } from '../../../components/ui/card';
 import { Button } from '../../../components/ui/button';
 import EditLocationModal from './EditLocationModal';
 
+const MANAGER_SEARCH_GROUPS = [
+  ['Вещь и заказ', [
+    ['itemId', 'ID вещи', 'Например: 26328001'],
+    ['boxNumber', 'Номер бокса', 'Например: 59'],
+    ['orderId', 'ID заказа', 'Номер заявки, например: 371'],
+  ]],
+  ['Клиент', [
+    ['clientName', 'Имя или фамилия', 'Например: Сапаров'],
+    ['phone', 'Телефон', '+7 (___) ___-__-__'],
+    ['email', 'Email', 'Почта клиента'],
+    ['iin', 'ИИН', '12 цифр'],
+  ]],
+];
+
+const pluralItems = (count) => {
+  const n = Math.abs(Number(count)) % 100;
+  const last = n % 10;
+  if (n > 10 && n < 20) return 'вещей';
+  if (last === 1) return 'вещь';
+  if (last >= 2 && last <= 4) return 'вещи';
+  return 'вещей';
+};
+
 const ItemSearch = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const isManager = user?.role === 'MANAGER';
+  const [openedOrderId, setOpenedOrderId] = useState(null);
+  const [searchError, setSearchError] = useState('');
+  const searchSequence = useRef(0);
   const [filters, setFilters] = useState({
     itemId: '',
     clientName: '',
@@ -52,26 +85,34 @@ const ItemSearch = () => {
   const hasActiveFilters = Object.values(filters).some(v => v != null && String(v).trim() !== '');
 
   const handleSearchItems = async (page = 1) => {
+    const request = ++searchSequence.current;
+    setSearchError('');
     setSearchPerformed(true);
     setIsLoading(true);
     try {
       const result = await ordersApi.searchItems(filters, page, 20);
+      if (request !== searchSequence.current) return;
       setSearchResults(result.data || []);
       setSearchMeta(result.meta || null);
       setSearchPage(page);
       if ((result.data || []).length > 0) showSuccessToast('Найдены вещи');
       else if (hasActiveFilters) showErrorToast('Вещи не найдены');
     } catch (error) {
+      if (request !== searchSequence.current) return;
+      setSearchError('Не удалось выполнить поиск вещей. Повторите попытку.');
       console.error('Ошибка при поиске вещей:', error);
       showErrorToast('Не удалось выполнить поиск вещей');
       setSearchResults([]);
       setSearchMeta(null);
     } finally {
-      setIsLoading(false);
+      if (request === searchSequence.current) setIsLoading(false);
     }
   };
 
   const handleResetFilters = () => {
+    searchSequence.current += 1;
+    setIsLoading(false);
+    setSearchError('');
     setFilters({
       itemId: '',
       clientName: '',
@@ -153,7 +194,7 @@ const ItemSearch = () => {
                 {d.storage_type === 'CLOUD' && (
                   <div className="flex items-center gap-2 flex-wrap mt-1">
                     <p className="text-xs sm:text-sm text-gray-600">Расположение: {item.location || 'Пока не определен'}</p>
-                    <Button variant="ghost" size="sm" onClick={() => handleEditLocation(item)} className="h-6 w-6 p-0 text-gray-500 hover:text-[#00A991]">
+                    <Button aria-label="Изменить расположение вещи" title="Изменить расположение вещи" variant="ghost" size="sm" onClick={() => handleEditLocation(item)} className="h-6 w-6 p-0 text-gray-500 hover:text-[#00A991]">
                       <Edit className="w-3 h-3" />
                     </Button>
                   </div>
@@ -164,7 +205,7 @@ const ItemSearch = () => {
               <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#00A991]/10 rounded-lg flex items-center justify-center flex-shrink-0">
                 <User className="w-4 h-4 sm:w-5 sm:h-5 text-[#00A991]" />
               </div>
-              <div><p className="text-xs sm:text-sm text-gray-500">Клиент</p><p className="font-semibold">{d.userName || '—'}</p></div>
+              <div><p className="text-xs sm:text-sm text-gray-500">Клиент</p>{isManager && (d.user_id || d.userId) ? <button type="button" className="manager-payment-order-link" onClick={() => navigate(getUserProfilePath(d.user_id || d.userId, user.role))}>{d.userName || 'Открыть профиль'}</button> : <p className="font-semibold">{d.userName || '—'}</p>}</div>
             </div>
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#00A991]/10 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -174,7 +215,7 @@ const ItemSearch = () => {
             </div>
             <div className="bg-[#00A991]/5 border border-[#00A991]/20 rounded-lg p-3 sm:p-4 mt-3">
               <p className="text-xs sm:text-sm text-gray-600 mb-1">Принадлежит заказу</p>
-              <p className="font-semibold text-[#00A991]">Заказ #{d.order_id}</p>
+              {isManager && d.order_id ? <button type="button" className="manager-payment-order-link" onClick={() => setOpenedOrderId(d.order_id)}>Заказ #{d.order_id}</button> : <p className="font-semibold text-[#00A991]">Заказ #{d.order_id}</p>}
             </div>
           </div>
         </div>
@@ -183,13 +224,46 @@ const ItemSearch = () => {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 min-w-0">
-      <h2 className="text-lg sm:text-xl font-bold text-[#00A991] mb-4">Поиск вещей</h2>
+    <div className={isManager ? 'manager-workspace manager-item-search w-full min-w-0' : 'manager-workspace manager-item-search w-full max-w-6xl mx-auto p-4 sm:p-6 min-w-0'}>
+      {isManager ? (
+        <header className="manager-page-heading">
+          <h1>Поиск вещей</h1>
+        </header>
+      ) : (
+        <h2 className="text-lg sm:text-xl font-bold text-[#00A991] mb-4">Поиск вещей</h2>
+      )}
 
       {/* Фильтры поиска вещей */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 mb-6">
-        <p className="text-sm text-gray-600 mb-4">Используйте один или несколько параметров для поиска вещей</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div className={isManager ? 'manager-panel manager-item-search-form' : 'bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 mb-6'}>
+        <p className={isManager ? 'manager-item-search-hint' : 'text-sm text-gray-600 mb-4'}>
+          {isManager ? 'Заполните одно или несколько полей' : 'Используйте один или несколько параметров для поиска вещей'}
+        </p>
+        {isManager ? <form onSubmit={(event) => { event.preventDefault(); handleSearchItems(1); }}>
+          <div className="manager-search-groups">{MANAGER_SEARCH_GROUPS.map(([title, fields]) => (
+            <fieldset key={title}>
+              <legend>{title}</legend>
+              <div className={fields.length === 3 ? 'manager-search-row manager-search-row-3' : 'manager-search-row'}>
+                {fields.map(([key, label, placeholder]) => (
+                  <label key={key} className="manager-field">
+                    <span>{label}</span>
+                    <input
+                      className="manager-input"
+                      value={filters[key]}
+                      placeholder={placeholder}
+                      onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}
+                      type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
+                      inputMode={key === 'iin' || key === 'itemId' || key === 'orderId' ? 'numeric' : undefined}
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}</div>
+          <div className="manager-form-actions manager-item-search-actions">
+            {hasActiveFilters && <button type="button" className="manager-btn manager-btn-outline" onClick={handleResetFilters}>Сбросить</button>}
+            <button type="submit" className="manager-btn manager-btn-primary" disabled={isLoading}>{isLoading ? 'Поиск…' : 'Найти вещи'}</button>
+          </div>
+        </form> : <><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <div>
             <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">ID вещи</label>
             <input
@@ -281,11 +355,88 @@ const ItemSearch = () => {
               Сбросить фильтры
             </button>
           )}
-        </div>
+        </div></>}
       </div>
 
+      {searchError && <div role="alert" className="manager-panel p-4 mb-4"><p>{searchError}</p><button type="button" className="manager-btn manager-btn-outline mt-2" onClick={() => handleSearchItems(searchPage)}>Повторить поиск</button></div>}
+      {isManager && <ManagerOrderPreview orderId={openedOrderId} onClose={() => setOpenedOrderId(null)} />}
       {/* Результаты поиска вещей по фильтрам */}
-      {searchResults.length > 0 && (
+      {isManager && searchResults.length > 0 && (
+        <section className="manager-panel manager-item-results" aria-label="Результаты поиска вещей">
+          <header>
+            <h2>Найдено: {searchMeta?.total ?? searchResults.length} {pluralItems(searchMeta?.total ?? searchResults.length)}</h2>
+          </header>
+          <div className="manager-item-results-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">ID вещи</th>
+                  <th scope="col">Название</th>
+                  <th scope="col">Объём</th>
+                  <th scope="col">Тип груза</th>
+                  <th scope="col">Склад и бокс</th>
+                  <th scope="col">Клиент</th>
+                  <th scope="col">Заказ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {searchResults.map((d) => {
+                  const item = d.item || {};
+                  const clientId = d.user_id || d.userId;
+                  return (
+                    <tr key={item.id || `${d.order_id}-${item.public_id}`}>
+                      <td className="manager-item-id">{item.public_id || '—'}</td>
+                      <td>
+                        {item.name || '—'}
+                        {d.status != null && (
+                          <span className="manager-secondary manager-item-delivery">{getMovingStatusText(d.status, d.direction)}</span>
+                        )}
+                      </td>
+                      <td className="manager-nowrap">{item.volume != null ? `${item.volume} м³` : '—'}</td>
+                      <td><span className="manager-badge manager-badge-neutral">{getCargoMarkText(item.cargo_mark)}</span></td>
+                      <td>
+                        {d.warehouseAddress || '—'}
+                        {d.storageName && <span className="manager-secondary">Бокс {d.storageName}</span>}
+                        {d.storage_type === 'CLOUD' && (
+                          <span className="manager-secondary manager-item-location">
+                            {item.location || 'Расположение не определено'}
+                            <button type="button" className="manager-link-icon" aria-label="Изменить расположение вещи" title="Изменить расположение вещи" onClick={() => handleEditLocation(item)}>
+                              <Edit size={12} aria-hidden="true" />
+                            </button>
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        {clientId ? (
+                          <button type="button" className="manager-payment-order-link" onClick={() => navigate(getUserProfilePath(clientId, user.role))}>{d.userName || 'Открыть профиль'}</button>
+                        ) : (d.userName || '—')}
+                        {d.userPhone && <span className="manager-secondary">{d.userPhone}</span>}
+                      </td>
+                      <td>
+                        {d.order_id ? (
+                          <button type="button" className="manager-item-order" onClick={() => setOpenedOrderId(d.order_id)}>Заказ #{d.order_id}</button>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <footer className="manager-pagination">
+            <span className="manager-page-summary">
+              {searchMeta?.totalPages > 1 ? `Страница ${searchPage} из ${searchMeta.totalPages}` : `1–${searchResults.length} из ${searchMeta?.total ?? searchResults.length}`}
+            </span>
+            {searchMeta && searchMeta.totalPages > 1 && (
+              <nav aria-label="Страницы результатов">
+                <button type="button" className="manager-btn manager-btn-outline" onClick={() => handleSearchItems(searchPage - 1)} disabled={searchPage <= 1}>Назад</button>
+                <button type="button" className="manager-btn manager-btn-outline" onClick={() => handleSearchItems(searchPage + 1)} disabled={searchPage >= searchMeta.totalPages}>Вперёд</button>
+              </nav>
+            )}
+          </footer>
+        </section>
+      )}
+      {!isManager && searchResults.length > 0 && (
         <div className="mb-8">
           <p className="text-sm text-gray-600 mb-3">
             Найдено: <span className="font-semibold text-[#00A991]">{searchMeta?.total ?? searchResults.length}</span> вещей
@@ -315,7 +466,7 @@ const ItemSearch = () => {
         </div>
       )}
 
-      {!isLoading && searchPerformed && searchResults.length === 0 && (
+      {!isLoading && !searchError && searchPerformed && searchResults.length === 0 && (
         <div className="text-center py-8 bg-white rounded-xl border border-gray-200 text-gray-500 text-sm sm:text-base mb-8">
           Вещи не найдены. Измените параметры поиска или сбросьте фильтры.
         </div>

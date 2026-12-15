@@ -262,10 +262,16 @@ const PersonalAccountPage = memo(() => {
         )}
         <main className="flex-1 min-w-0 overflow-x-hidden px-4 py-4 sm:px-5 sm:py-5 md:px-6 md:py-6 max-w-full mx-auto bg-gray-50">
           {isMobile && (
-            <MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} />
+            user?.role === 'MANAGER' ? (
+              <div className="manager-mobile-header">
+                <span className="text-[#004743] font-bold">EXTRA SPACE</span>
+                <MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} />
+              </div>
+            ) : <MobileSidebar activeNav={activeNav} setActiveNav={setActiveNav} />
           )}
 
 
+          <div className={user?.role === 'MANAGER' ? 'manager-workspace' : undefined}>
           {activeNav === 'orders' && <UserOrdersPage initialFilter={ordersInitialFilter} />}
           {activeNav === 'personal' && (user?.user_type === 'LEGAL' ? <PersonalDataLegal /> : <PersonalData />)}
           {activeNav === 'contracts' && <Contracts />}
@@ -292,6 +298,7 @@ const PersonalAccountPage = memo(() => {
           {activeNav === 'statistics' && (user?.role === 'ADMIN' || user?.role === 'MANAGER') && <Statistics />}
           {activeNav === 'lpleads' && (user?.role === 'ADMIN' || user?.role === 'MANAGER') && <LpLeadsSection />}
           {activeNav === 'promocodes' && user?.role === 'ADMIN' && <PromoCodeManagement />}
+          </div>
         </main>
       </div>
     </StaffThemeWrapper>
@@ -303,4 +310,4 @@ const PersonalAccountPage = memo(() => {
 
 PersonalAccountPage.displayName = 'PersonalAccountPage';
 
-export default PersonalAccountPage; 
+export default PersonalAccountPage;

@@ -398,9 +398,284 @@ const PersonalData = memo(({ embeddedMobile = false }) => {
     </>
   );
 
+  const modals = (
+    <>
+      {/* Модалка изменения пароля - только для пользователей с паролем */}
+      {user?.auth_method !== 'oauth' && (
+        <ChangePasswordModal
+          isOpen={isChangePasswordModalOpen}
+          onClose={() => setIsChangePasswordModalOpen(false)}
+          userEmail={user?.email}
+        />
+      )}
+
+      {/* Модалка верификации телефона */}
+      <Dialog open={isPhoneVerificationModalOpen} onOpenChange={setIsPhoneVerificationModalOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Верификация телефона</DialogTitle>
+            <DialogDescription>
+              Введите 6-значный код подтверждения, отправленный на номер {formatPhoneForDisplay(formValues.phone || user?.phone)}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              label="Код подтверждения"
+              placeholder="000000"
+              value={verificationCode}
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setVerificationCode(value);
+              }}
+              maxLength={6}
+              className="bg-white rounded-lg text-center text-2xl tracking-widest"
+              labelClassName="font-sf-pro-text text-[#000000]"
+            />
+          </div>
+          <DialogFooter className="gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setIsPhoneVerificationModalOpen(false);
+                setVerificationCode('');
+              }}
+              disabled={verifying}
+              className="px-5 py-2.5 rounded-[25px] bg-gray-200 text-gray-700 hover:bg-gray-300 font-medium transition-colors disabled:opacity-60"
+            >
+              Отмена
+            </button>
+            <button
+              type="button"
+              onClick={handleVerifyPhone}
+              disabled={verifying || verificationCode.length !== 6}
+              className="px-5 py-2.5 rounded-[25px] bg-[#00A991] text-white hover:bg-[#00A991]/90 font-medium transition-colors disabled:opacity-60"
+            >
+              {verifying ? 'Проверка...' : 'Подтвердить'}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+
+  // Кабинет менеджера: макет Figma 188:2553 — карточка менеджера и форма «Контакты» / «Документы и адрес».
+  // Поля, правила валидации, сохранение, верификация телефона и смена пароля — прежние.
+  if (user?.role === 'MANAGER' && !embeddedMobile) {
+    const fieldError = (name) =>
+      errors[name]?.message ? (
+        <p className="manager-field-error" role="alert">
+          {errors[name].message}
+        </p>
+      ) : null;
+    const initial = (user?.name || user?.email || 'M').trim().charAt(0).toUpperCase();
+    return (
+      <div className="manager-workspace manager-personal-page">
+        <header className="manager-page-heading">
+          <h1>Личные данные</h1>
+          <p>Ваши контакты в кабинете Extra Space</p>
+        </header>
+        <div className="manager-personal-layout">
+          <aside className="manager-panel manager-personal-card" aria-label="Профиль менеджера">
+            <span className="manager-avatar manager-personal-avatar" aria-hidden="true">
+              {initial}
+            </span>
+            <h2>{user?.name || 'Без имени'}</h2>
+            <span className="manager-badge">Менеджер</span>
+            <dl>
+              <div>
+                <dt className="sr-only">Телефон</dt>
+                <dd>{user?.phone ? formatPhoneForDisplay(user.phone) : 'Телефон не указан'}</dd>
+              </div>
+              <div>
+                <dt className="sr-only">Email</dt>
+                <dd>{user?.email || 'Email не указан'}</dd>
+              </div>
+            </dl>
+            {user?.auth_method !== 'oauth' && (
+              <button
+                type="button"
+                className="manager-btn manager-btn-outline manager-personal-password"
+                onClick={() => setIsChangePasswordModalOpen(true)}
+              >
+                Изменить пароль
+              </button>
+            )}
+          </aside>
+
+          <form className="manager-panel manager-personal-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+            <section aria-labelledby="manager-personal-contacts">
+              <h2 id="manager-personal-contacts">Контакты</h2>
+              <div className="manager-form-grid">
+                <label className="manager-field">
+                  <span>Имя и фамилия</span>
+                  <input
+                    className="manager-input"
+                    placeholder="Например: Иван Иванов"
+                    aria-invalid={Boolean(errors.name)}
+                    {...register('name', { required: 'Имя обязательно для заполнения' })}
+                  />
+                  {fieldError('name')}
+                </label>
+                <label className="manager-field">
+                  <span>Электронная почта</span>
+                  <input
+                    className="manager-input"
+                    type="email"
+                    placeholder="email@example.com"
+                    aria-invalid={Boolean(errors.email)}
+                    {...register('email', {
+                      required: 'Email обязателен для заполнения',
+                      pattern: {
+                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                        message: 'Некорректный email адрес',
+                      },
+                    })}
+                  />
+                  {fieldError('email')}
+                </label>
+                <div className="manager-field">
+                  <label htmlFor="manager-personal-phone">Телефон</label>
+                  <div className="manager-phone-row">
+                    <input
+                      id="manager-personal-phone"
+                      className="manager-input"
+                      type="tel"
+                      placeholder="+7 (XXX) XXX-XX-XX"
+                      aria-invalid={Boolean(errors.phone)}
+                      {...register('phone', { ...RHF_PHONE_RULES, onChange: handlePhoneChange })}
+                    />
+                    {user?.phone &&
+                      (user?.phone_verified ? (
+                        <span className="manager-verified">
+                          <CheckCircle2 size={16} aria-hidden="true" />
+                          Верифицирован
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="manager-btn manager-btn-accent-outline"
+                          onClick={handleSendVerificationCode}
+                          disabled={sendingCode}
+                        >
+                          {sendingCode ? 'Отправка…' : 'Верифицировать'}
+                        </button>
+                      ))}
+                  </div>
+                  {fieldError('phone')}
+                </div>
+                <div className="manager-field">
+                  <span>Дата рождения</span>
+                  <Controller
+                    name="bday"
+                    control={control}
+                    rules={{
+                      required: 'Дата рождения обязательна для заполнения',
+                      validate: (value) => {
+                        if (!value || (typeof value === 'string' && !value.trim())) {
+                          return 'Дата рождения обязательна для заполнения';
+                        }
+                        const birthDate = new Date(value);
+                        const today = new Date();
+                        if (isNaN(birthDate.getTime()) || birthDate > today) {
+                          return 'Некорректная дата рождения';
+                        }
+                        const age = today.getFullYear() - birthDate.getFullYear();
+                        const monthDiff = today.getMonth() - birthDate.getMonth();
+                        const dayDiff = today.getDate() - birthDate.getDate();
+                        if (age < 18 || (age === 18 && (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)))) {
+                          return 'Возраст должен быть не менее 18 лет';
+                        }
+                        return true;
+                      },
+                    }}
+                    render={({ field }) => (
+                      <DateField
+                        value={field.value || ''}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        error={errors.bday?.message}
+                        captionLayout="dropdown"
+                        allowFutureDates={false}
+                        variant="input"
+                        placeholder=""
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section aria-labelledby="manager-personal-address">
+              <h2 id="manager-personal-address">Документы и адрес</h2>
+              <div className="manager-form-grid">
+                <label className="manager-field">
+                  <span className="manager-field-label-row">
+                    ИИН <IinTooltip />
+                  </span>
+                  <input
+                    className="manager-input"
+                    inputMode="numeric"
+                    placeholder="12 цифр"
+                    aria-invalid={Boolean(errors.iin)}
+                    {...register('iin', {
+                      required: 'ИИН обязателен для заполнения',
+                      pattern: { value: /^[0-9]{12}$/, message: 'ИИН должен содержать 12 цифр' },
+                    })}
+                  />
+                  {fieldError('iin')}
+                </label>
+                <label className="manager-field">
+                  <span>Микрорайон или улица</span>
+                  <input
+                    className="manager-input"
+                    placeholder="Например: мкр. Орбита-1"
+                    aria-invalid={Boolean(errors.addressStreet)}
+                    {...register('addressStreet', { required: 'Улица обязательна для заполнения' })}
+                  />
+                  {fieldError('addressStreet')}
+                </label>
+              </div>
+              <div className="manager-form-grid manager-form-grid-3">
+                <label className="manager-field">
+                  <span>Дом</span>
+                  <input
+                    className="manager-input"
+                    placeholder="—"
+                    aria-invalid={Boolean(errors.addressHouse)}
+                    {...register('addressHouse', { required: 'Дом обязателен для заполнения' })}
+                  />
+                  {fieldError('addressHouse')}
+                </label>
+                <label className="manager-field">
+                  <span>Этаж</span>
+                  <input className="manager-input" placeholder="—" {...register('addressFloor')} />
+                </label>
+                <label className="manager-field">
+                  <span>Квартира</span>
+                  <input className="manager-input" placeholder="—" {...register('addressApartment')} />
+                </label>
+              </div>
+            </section>
+
+            <div className="manager-form-actions">
+              <button
+                type="submit"
+                className="manager-btn manager-btn-primary"
+                disabled={saving || isSubmitting}
+              >
+                {saving || isSubmitting ? 'Сохранение…' : 'Сохранить изменения'}
+              </button>
+            </div>
+          </form>
+        </div>
+        {modals}
+      </div>
+    );
+  }
+
   return (
-    <div className={embeddedMobile ? 'min-w-0' : 'min-h-screen bg-gray-50'}>
-      {!embeddedMobile && (
+    <div className={embeddedMobile ? 'manager-workspace manager-personal min-w-0' : 'manager-workspace manager-personal min-h-screen bg-gray-50'}>
+      {!embeddedMobile && user?.role !== 'MANAGER' && (
         <div className="bg-gray-50 px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
@@ -667,61 +942,7 @@ const PersonalData = memo(({ embeddedMobile = false }) => {
         </div>
       </div>
 
-      {/* Модалка изменения пароля - только для пользователей с паролем */}
-      {user?.auth_method !== 'oauth' && (
-        <ChangePasswordModal
-          isOpen={isChangePasswordModalOpen}
-          onClose={() => setIsChangePasswordModalOpen(false)}
-          userEmail={user?.email}
-        />
-      )}
-
-      {/* Модалка верификации телефона */}
-      <Dialog open={isPhoneVerificationModalOpen} onOpenChange={setIsPhoneVerificationModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Верификация телефона</DialogTitle>
-            <DialogDescription>
-              Введите 6-значный код подтверждения, отправленный на номер {formatPhoneForDisplay(formValues.phone || user?.phone)}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4">
-            <Input
-              label="Код подтверждения"
-              placeholder="000000"
-              value={verificationCode}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, '').slice(0, 6);
-                setVerificationCode(value);
-              }}
-              maxLength={6}
-              className="bg-white rounded-lg text-center text-2xl tracking-widest"
-              labelClassName="font-sf-pro-text text-[#000000]"
-            />
-          </div>
-          <DialogFooter className="gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setIsPhoneVerificationModalOpen(false);
-                setVerificationCode('');
-              }}
-              disabled={verifying}
-              className="px-5 py-2.5 rounded-[25px] bg-gray-200 text-gray-700 hover:bg-gray-300 font-medium transition-colors disabled:opacity-60"
-            >
-              Отмена
-            </button>
-            <button
-              type="button"
-              onClick={handleVerifyPhone}
-              disabled={verifying || verificationCode.length !== 6}
-              className="px-5 py-2.5 rounded-[25px] bg-[#00A991] text-white hover:bg-[#00A991]/90 font-medium transition-colors disabled:opacity-60"
-            >
-              {verifying ? 'Проверка...' : 'Подтвердить'}
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {modals}
     </div>
 
   );
@@ -729,4 +950,4 @@ const PersonalData = memo(({ embeddedMobile = false }) => {
 
 PersonalData.displayName = 'PersonalData';
 
-export default PersonalData; 
+export default PersonalData;

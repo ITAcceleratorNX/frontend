@@ -14,6 +14,7 @@ import { DateField } from '@/shared/ui/DateField.jsx';
 import UserActiveOrders from './UserActiveOrders';
 import StaffThemeWrapper from './StaffThemeWrapper';
 import ResponsibleManagerSelect from './ResponsibleManagerSelect';
+import ManagerClientProfile from './ManagerClientProfile';
 
 const ROLE_OPTIONS = [
   { value: 'ADMIN', label: 'Администратор' },
@@ -37,17 +38,20 @@ const inputCls = (err) =>
 
 const Field = ({ label, name, type = 'text', rules, placeholder, maxLength, onChange, register, errors }) => (
   <div className="flex flex-col gap-1">
-    <label className="text-xs font-medium text-gray-600">
+    <label htmlFor={`client-profile-${name}`} className="text-xs font-medium text-gray-600">
       {label}{rules?.required && <span className="text-red-500 ml-0.5">*</span>}
     </label>
     <input
+      id={`client-profile-${name}`}
+      aria-invalid={Boolean(errors[name])}
+      aria-describedby={errors[name] ? `client-profile-${name}-error` : undefined}
       type={type}
       placeholder={placeholder}
       maxLength={maxLength}
       className={inputCls(errors[name])}
       {...register(name, { ...rules, ...(onChange ? { onChange } : {}) })}
     />
-    {errors[name] && <p className="text-xs text-red-500">{errors[name].message}</p>}
+    {errors[name] && <p id={`client-profile-${name}-error`} className="text-xs text-red-500">{errors[name].message}</p>}
   </div>
 );
 
@@ -363,7 +367,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, userName, isDeleting }
           {/* Описание */}
           <p className="text-sm text-gray-600 text-center mb-6">
             Вы уверены, что хотите удалить пользователя{' '}
-            <span className="font-semibold text-gray-900">"{userName}"</span>?{' '}
+            <span className="font-semibold text-gray-900">«{userName}»</span>?{' '}
             <br />
             <span className="text-red-600 font-medium">Это действие нельзя отменить.</span>
           </p>
@@ -413,6 +417,8 @@ const UserProfile = () => {
   const [isUpdatingOrderLimit, setIsUpdatingOrderLimit] = useState(false);
   const [isUpdatingManager, setIsUpdatingManager] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileError, setProfileError] = useState('');
+  const [profileAttempt, setProfileAttempt] = useState(0);
 
   // Функция для обработки навигации в сайдбаре
   const handleNavClick = (navKey) => {
@@ -431,12 +437,17 @@ const UserProfile = () => {
   const isAdminOrManager = isAdmin || isManager;
 
   useEffect(() => {
+    let cancelled = false;
     const fetchUser = async () => {
       try {
         setLoading(true);
+        setProfileError('');
+        setSelectedUser(null);
+        setIsEditingProfile(false);
         const user = await usersApi.getUserById(userId);
-        setSelectedUser(user);
+        if (!cancelled) setSelectedUser(user);
       } catch (error) {
+        if (cancelled) return;
         console.error('Ошибка при загрузке пользователя:', error);
         if (error.response?.status === 403) {
           showErrorToast('Нет доступа к этому клиенту');
@@ -447,15 +458,17 @@ const UserProfile = () => {
           showErrorToast('Не удалось загрузить данные пользователя');
         }
         setSelectedUser(null);
+        setProfileError(error.response?.status === 404 ? 'Клиент не найден.' : error.response?.status === 403 ? 'Нет доступа к этому клиенту.' : 'Не удалось загрузить данные клиента. Попробуйте ещё раз.');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     if (userId) {
       fetchUser();
     }
-  }, [userId]);
+    return () => { cancelled = true; };
+  }, [userId, navigate, profileAttempt]);
 
   // Обновление роли пользователя (только для ADMIN)
   const handleRoleUpdate = async (newRole) => {
@@ -481,13 +494,13 @@ const UserProfile = () => {
   };
 
   const handleManagerAssignment = async (managerId, { onTransferred } = {}) => {
-    if (!selectedUser || selectedUser.role !== 'USER') return;
+    if (!selectedUser || selectedUser.role !== 'USER' || isUpdatingManager) return;
 
     const parsedId = managerId ? Number(managerId) : null;
 
     if (isManager) {
       const isFreeClient = !selectedUser.responsible_manager_id;
-      const isOwnClient = selectedUser.responsible_manager_id === currentUser.id;
+      const isOwnClient = String(selectedUser.responsible_manager_id) === String(currentUser.id);
 
       if (isFreeClient) {
         if (!parsedId || parsedId !== currentUser.id) {
@@ -519,7 +532,7 @@ const UserProfile = () => {
         return;
       }
 
-      setSelectedUser(updated);
+      setSelectedUser((previous) => ({ ...previous, ...updated }));
       showSuccessToast(parsedId ? 'Ответственный менеджер назначен' : 'Назначение менеджера снято');
     } catch (error) {
       showErrorToast(error.response?.data?.message || 'Не удалось обновить ответственного менеджера');
@@ -544,6 +557,7 @@ const UserProfile = () => {
 
   // Обновление разрешения на превышение лимита заказов (для MANAGER и ADMIN)
   const handleOrderLimitPermissionUpdate = async (canExceed) => {
+    if (isUpdatingOrderLimit) return;
     if (!isAdminOrManager || !selectedUser) {
       showErrorToast('Только менеджер или администратор может изменять разрешения');
       return;
@@ -654,6 +668,32 @@ const UserProfile = () => {
       setDeleteModal(prev => ({ ...prev, isDeleting: false }));
     }
   };
+
+  if (isManager) {
+    return <ManagerClientProfile
+      client={selectedUser}
+      currentUser={currentUser}
+      isMobile={isMobile}
+      loading={loading}
+      error={profileError}
+      onRetry={() => setProfileAttempt((attempt) => attempt + 1)}
+      onBack={handleBackToUsers}
+      onNavigate={handleNavClick}
+      editing={isEditingProfile}
+      onEdit={() => setIsEditingProfile(true)}
+      profileForm={selectedUser && <EditProfileForm
+        key={selectedUser.id}
+        user={selectedUser}
+        onSaved={(updated) => { setSelectedUser(updated); setIsEditingProfile(false); }}
+        onCancel={() => setIsEditingProfile(false)}
+      />}
+      onClaim={handleClaimClient}
+      onTransfer={handleTransferClient}
+      updatingManager={isUpdatingManager}
+      onOrderLimit={handleOrderLimitPermissionUpdate}
+      updatingOrderLimit={isUpdatingOrderLimit}
+    />;
+  }
 
   if (loading) {
     return (
@@ -1056,4 +1096,4 @@ const UserProfile = () => {
   );
 };
 
-export default UserProfile; 
+export default UserProfile;

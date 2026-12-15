@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usersApi } from '../../../shared/api/usersApi';
 import { useAuth } from '../../../shared/context/AuthContext';
@@ -6,6 +6,7 @@ import { showSuccessToast, showErrorToast } from '../../../shared/lib/toast';
 import { formatCalendarDate } from '../../../shared/lib/utils/date';
 import { getUserProfilePath } from '../../../shared/lib/utils/staffRoutes';
 import { FormSelect } from '@/shared/ui/FormSelect.jsx';
+import ManagerClientsView from './ManagerClientsView';
 
 const ARCHIVE_FILTER_OPTIONS = [
   { value: 'active', label: 'Активные' },
@@ -62,7 +63,7 @@ const ArchiveConfirmModal = ({ isOpen, onClose, onConfirm, userName, isProcessin
           </h3>
           <p className="text-sm text-gray-600 text-center mb-6">
             Клиент{' '}
-            <span className="font-semibold text-gray-900">"{userName}"</span>{' '}
+            <span className="font-semibold text-gray-900">«{userName}»</span>{' '}
             и все его заказы будут перенесены в архив.
           </p>
           <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:space-x-3">
@@ -110,7 +111,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, userName, isDeleting }
           {/* Описание */}
           <p className="text-sm text-gray-600 text-center mb-6">
             Вы уверены, что хотите удалить пользователя{' '}
-            <span className="font-semibold text-gray-900">"{userName}"</span>?{' '}
+            <span className="font-semibold text-gray-900">«{userName}»</span>?{' '}
             <br />
             <span className="text-red-600 font-medium">Это действие нельзя отменить.</span>
           </p>
@@ -240,8 +241,9 @@ const AllUsers = () => {
   const { user: currentUser } = useAuth();
   
   const [users, setUsers] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const requestSequence = useRef(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRole, setSelectedRole] = useState('');
   const [archiveStatusFilter, setArchiveStatusFilter] = useState('active');
@@ -249,6 +251,7 @@ const AllUsers = () => {
   const [managerFilter, setManagerFilter] = useState('');
   const [managers, setManagers] = useState([]);
   const [isClaiming, setIsClaiming] = useState(null);
+  const [restoringId, setRestoringId] = useState(null);
   const [isUpdatingRole, setIsUpdatingRole] = useState(null);
   
   const [archiveModal, setArchiveModal] = useState({
@@ -278,33 +281,44 @@ const AllUsers = () => {
     usersApi.getManagers().then(setManagers).catch(() => setManagers([]));
   }, [isAdmin]);
 
-  const listParams = () => ({
-    archiveStatus: archiveStatusFilter,
-    assignment: assignmentFilter,
-    ...(isAdmin && managerFilter ? { managerId: Number(managerFilter) } : {}),
-  });
-
   // Загрузка пользователей
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
+    const request = ++requestSequence.current;
     try {
       setLoading(true);
-      const data = await usersApi.getAllUsers(listParams());
-      setUsers(Array.isArray(data) ? data : []);
-      setFilteredUsers(Array.isArray(data) ? data : []);
+      setLoadError('');
+      // «Все» объединяет два существующих запроса без нового контракта API.
+      const statuses = archiveStatusFilter === 'all' ? ['active', 'archived'] : [archiveStatusFilter];
+      const results = await Promise.all(statuses.map(async (archiveStatus) => {
+        const data = await usersApi.getAllUsers({
+          archiveStatus,
+          assignment: assignmentFilter,
+          ...(isAdmin && managerFilter ? { managerId: Number(managerFilter) } : {}),
+        });
+        if (!Array.isArray(data)) throw new Error('Некорректный ответ списка клиентов');
+        return data.map((client) => ({ ...client, _archiveStatus: archiveStatus }));
+      }));
+      if (request === requestSequence.current) {
+        setUsers([...new Map(results.flat().map((client) => [client.id, client])).values()]);
+      }
     } catch (error) {
+      if (request !== requestSequence.current) return;
       console.error('Ошибка при загрузке пользователей:', error);
+      setUsers([]);
+      setLoadError('Не удалось загрузить список клиентов. Попробуйте ещё раз.');
       showErrorToast('Не удалось загрузить список пользователей');
     } finally {
-      setLoading(false);
+      if (request === requestSequence.current) setLoading(false);
     }
-  };
+  }, [archiveStatusFilter, assignmentFilter, isAdmin, managerFilter]);
 
   useEffect(() => {
     fetchUsers();
-  }, [archiveStatusFilter, assignmentFilter, managerFilter]);
+    return () => { requestSequence.current += 1; };
+  }, [fetchUsers]);
 
   const handleClaimClient = async (user) => {
-    if (!isManager || !currentUser?.id) return;
+    if (!isManager || !currentUser?.id || user.role !== 'USER' || user.responsible_manager_id || isClaiming !== null) return;
     try {
       setIsClaiming(user.id);
       await usersApi.assignResponsibleManager(user.id, currentUser.id);
@@ -339,7 +353,6 @@ const AllUsers = () => {
         user.id === userId ? { ...user, role: newRole } : user
       );
       setUsers(updatedUsers);
-      setFilteredUsers(updatedUsers);
       
       showSuccessToast('Роль пользователя успешно обновлена');
     } catch (error) {
@@ -371,7 +384,7 @@ const AllUsers = () => {
   };
 
   const openArchiveModal = (user) => {
-    setArchiveModal({ isOpen: true, user, isProcessing: false });
+    setArchiveModal({ isOpen: true, user, isProcessing: false, error: '' });
   };
 
   const closeArchiveModal = () => {
@@ -381,13 +394,13 @@ const AllUsers = () => {
   };
 
   const confirmArchiveUser = async () => {
-    if (!canManageArchive || !archiveModal.user) return;
+    if (!canManageArchive || !archiveModal.user || archiveModal.isProcessing) return;
 
     try {
       setArchiveModal((prev) => ({ ...prev, isProcessing: true }));
       await usersApi.archiveUser(archiveModal.user.id);
-      showSuccessToast('Клиент и его заказы перенесены в архив');
-      closeArchiveModal();
+      showSuccessToast('Клиент перенесён в архив');
+      setArchiveModal({ isOpen: false, user: null, isProcessing: false });
       await fetchUsers();
       if (archiveStatusFilter === 'archived') {
         setArchiveStatusFilter('active');
@@ -395,20 +408,23 @@ const AllUsers = () => {
     } catch (error) {
       console.error('Ошибка при архивации пользователя:', error);
       showErrorToast(error.response?.data?.message || 'Не удалось перенести клиента в архив');
-      setArchiveModal((prev) => ({ ...prev, isProcessing: false }));
+      setArchiveModal((prev) => ({ ...prev, isProcessing: false, error: error.response?.data?.message || 'Не удалось перенести клиента в архив' }));
     }
   };
 
   const handleUnarchiveUser = async (user) => {
-    if (!canManageArchive) return;
+    if (!canManageArchive || restoringId !== null) return;
 
     try {
+      setRestoringId(user.id);
       await usersApi.unarchiveUser(user.id);
       showSuccessToast('Клиент восстановлен из архива');
       await fetchUsers();
     } catch (error) {
       console.error('Ошибка при восстановлении пользователя:', error);
       showErrorToast(error.response?.data?.message || 'Не удалось восстановить клиента');
+    } finally {
+      setRestoringId(null);
     }
   };
 
@@ -427,10 +443,9 @@ const AllUsers = () => {
       // Удаляем пользователя из локального состояния
       const updatedUsers = users.filter(user => user.id !== deleteModal.user.id);
       setUsers(updatedUsers);
-      setFilteredUsers(updatedUsers);
       
       showSuccessToast('Клиент успешно удален');
-      closeDeleteModal();
+      setDeleteModal({ isOpen: false, user: null, isDeleting: false });
     } catch (error) {
       console.error('Ошибка при удалении пользователя:', error);
       showErrorToast('Не удалось удалить пользователя');
@@ -480,15 +495,16 @@ const AllUsers = () => {
   };
 
   // Фильтрация пользователей
-  useEffect(() => {
-    let filtered = users;
+  const filteredUsers = useMemo(() => {
+    let filtered = isManager ? users.filter((user) => user.role === 'USER') : users;
 
     // Фильтр по поисковому запросу
-    if (searchTerm) {
+    const query = searchTerm.trim().toLowerCase();
+    if (query) {
       filtered = filtered.filter(user =>
-        user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.phone?.includes(searchTerm)
+        user.name?.toLowerCase().includes(query) ||
+        user.email?.toLowerCase().includes(query) ||
+        user.phone?.includes(query)
       );
     }
 
@@ -497,9 +513,12 @@ const AllUsers = () => {
       filtered = filtered.filter(user => user.role === selectedRole);
     }
 
-    setFilteredUsers(filtered);
+    return filtered;
+  }, [searchTerm, selectedRole, users, isManager]);
+
+  useEffect(() => {
     setCurrentPage(1); // Сброс на первую страницу при фильтрации
-  }, [searchTerm, selectedRole, users]);
+  }, [searchTerm, selectedRole, users, archiveStatusFilter, assignmentFilter]);
 
   // Вычисления для пагинации
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
@@ -552,6 +571,41 @@ const AllUsers = () => {
     
     return pages;
   };
+
+  if (isManager) {
+    return (
+      <ManagerClientsView
+        clients={currentUsers}
+        count={filteredUsers.length}
+        loading={loading}
+        error={loadError}
+        onRetry={fetchUsers}
+        search={searchTerm}
+        onSearch={setSearchTerm}
+        archiveStatus={archiveStatusFilter}
+        onArchiveStatus={setArchiveStatusFilter}
+        assignment={assignmentFilter}
+        onAssignment={setAssignmentFilter}
+        selectedRole={selectedRole}
+        onRole={setSelectedRole}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageNumbers={getPageNumbers()}
+        onPage={handlePageChange}
+        itemsPerPage={itemsPerPage}
+        onItemsPerPage={handleItemsPerPageChange}
+        onProfile={handleProfileClick}
+        onClaim={handleClaimClient}
+        claimingId={isClaiming}
+        onArchive={openArchiveModal}
+        onRestore={handleUnarchiveUser}
+        restoringId={restoringId}
+        archiveModal={archiveModal}
+        onCloseArchive={closeArchiveModal}
+        onConfirmArchive={confirmArchiveUser}
+      />
+    );
+  }
 
   if (loading) {
     return (
