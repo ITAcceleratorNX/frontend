@@ -68,6 +68,7 @@ import PageSeo from "../../shared/seo/PageSeo";
 import { PAGE_SEO, buildSelfStorageJsonLd, buildFaqPageJsonLd, RU_KK_HREFLANG } from "../../shared/seo/pageMeta";
 import { HOME_FAQ } from "../../shared/seo/siteContent.js";
 import ServiceFactsBlock from "../../shared/seo/ServiceFactsBlock.jsx";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 import WarehouseSchemePanel from "../../../src/pages/home/components/order/WarehouseSchemePanel.jsx";
 import StorageWarnings from "../../../src/pages/home/components/order/StorageWarnings.jsx";
 import IndividualStorageSummary from "../../../src/pages/home/components/order/IndividualStorageSummary.jsx";
@@ -139,10 +140,16 @@ const CITY_STORAGE_PHASE = Object.freeze({
   BOOKING: "booking",
 });
 
-const CITY_STORAGE_SHORT_LABEL = {
-  INDIVIDUAL: "Индивидуальное",
-  LOCKERS: "Камера",
-  CLOUD: "Облако",
+const CITY_STORAGE_SHORT_LABEL_KEY = {
+  INDIVIDUAL: "city.short.individual",
+  LOCKERS: "city.short.lockers",
+  CLOUD: "city.short.cloud",
+};
+
+const STORAGE_ABOUT_TITLE_KEY = {
+  INDIVIDUAL: "formats.individual.title",
+  LOCKERS: "formats.room.title",
+  CLOUD: "formats.cloud.title",
 };
 
 const PAYMENT_TYPE_OPTIONS = Object.freeze({
@@ -155,39 +162,18 @@ const EMPTY_INDIVIDUAL_PRICE_PREVIEWS = Object.freeze({
   FULL: null,
 });
 
-const STORAGE_ABOUT_COPY = {
+const STORAGE_ABOUT_MEDIA = {
   INDIVIDUAL: {
-    title: "Индивидуальное хранение",
     videoSrc: "/videos/individualnoe-hranenie.mp4",
     videoPoster: "/videos/individualnoe-hranenie-poster.jpg",
-    teaser:
-      "Личный бокс с самостоятельным доступом клиента. Вы арендуете пространство только под свои вещи и можете пользоваться им в удобное время.",
-    bullets: [
-      "Для кого: семей, спортсменов, интернет-магазинов, малого бизнеса.",
-      "Что удобнее хранить: мебель во время ремонта или переезда, сезонные вещи, бытовую технику, спортивный инвентарь, документы, товары для бизнеса, оборудование, личные вещи.",
-    ],
   },
   LOCKERS: {
-    title: "Камера хранения",
     videoSrc: "/videos/kamera-hraneniya.mp4",
     videoPoster: "/videos/kamera-hraneniya-poster.jpg",
-    teaser:
-      "Краткосрочное хранение вещей от одного дня до двух недель.",
-    bullets: [
-      "Для кого: путешественников, туристов, арендаторов, командировочных, участников мероприятий, студентов.",
-      "Что удобнее хранить: чемоданы, сумки, коробки, личные вещи, оборудование для мероприятий, вещи при переезде, временные грузы или документы.",
-    ],
   },
   CLOUD: {
-    title: "Облачное хранение",
     videoSrc: "/videos/oblachnoe-hranenie.mp4",
     videoPoster: "/videos/oblachnoe-hranenie-poster.jpg",
-    teaser:
-      "Сервис полного цикла: вещи забирают, упаковывают, хранят на складе и возвращают по запросу. У вас нет прямого доступа к складу.",
-    bullets: [
-      "Для кого: занятых людей, семей, офисов, компаний и тех, кто хочет освободить пространство без личного участия в процессе хранения.",
-      "Что удобнее хранить: сезонную одежду, архивы, документы, детские вещи, декор, редко используемую мебель, оборудование, долгосрочные запасы.",
-    ],
   },
 };
 
@@ -220,6 +206,8 @@ const HomePage = memo(({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, isAuthenticated } = useAuth();
+  const { t, c } = useLocale();
+  const storageAboutByFormat = c("storageAbout") ?? {};
   const isEmbed = !!bookingEmbedFormat;
   const isUserRole = user?.role === "USER";
   const isAdminOrManager = user?.role === "ADMIN" || user?.role === "MANAGER";
@@ -326,25 +314,12 @@ const HomePage = memo(({
   // Данные для складов на карте
   const warehouses = useMemo(
       () => [
-        // ЖК Есентай убран с бронирования
-        // {
-        //   id: 1,
-        //   name: "Есентай, жилой комплекс",
-        //   address: "Касымова улица, 32",
-        //   phone: "+7 727 123 4567",
-        //   workingHours: "Круглосуточно",
-        //   type: "INDIVIDUAL",
-        //   storage: [],
-        //   coordinates: [76.930495, 43.225893],
-        //   available: true,
-        //   image: extraspaceLogo,
-        // },
         {
           id: 3,
-          name: "Жилой комплекс «Комфорт Сити»",
-          address: "ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы",
+          name: t("gallery.name"),
+          address: t("address.short"),
           phone: "+7 778 391 1425",
-          workingHours: "Круглосуточно",
+          workingHours: t("branches.24"),
           type: "INDIVIDUAL",
           storage: [],
           coordinates: [76.900575, 43.201302],
@@ -352,7 +327,7 @@ const HomePage = memo(({
           image: extraspaceLogo,
         },
       ],
-      []
+      [t]
   );
 
   const openCallbackModal = useCallback((context = 'callback') => {
@@ -401,12 +376,13 @@ const HomePage = memo(({
     return true;
   }, [monthsNumber, previewStorage]);
 
-  const INDIVIDUAL_GUIDE_COPY = {
-    term: "Выберите срок хранения для расчета стоимости",
-    box: "Введите площадь (м²) над схемой и нажмите «Найти», затем выберите бокс на схеме — так вы увидите предварительную цену и сможете забронировать",
-    delivery: "Выберите дату доставки",
-    extras: "Добавьте дополнительные услуги при необходимости",
-  };
+  const individualGuideCopy = useMemo(
+    () => ({
+      term: t("booking.guide.rentTerm"),
+      box: t("booking.guide.selectBoxOnMap"),
+    }),
+    [t],
+  );
 
   const individualBookingGuideTarget = useMemo(() => {
     if (activeStorageTab !== "INDIVIDUAL") {
@@ -414,11 +390,11 @@ const HomePage = memo(({
     }
     const monthsOk = monthsNumber >= 1 && String(individualMonths ?? "").trim() !== "";
     if (!monthsOk) {
-      return { section: "rental", message: INDIVIDUAL_GUIDE_COPY.term };
+      return { section: "rental", message: individualGuideCopy.term };
     }
     const hasVacantBox = previewStorage?.status === "VACANT";
     if (!hasVacantBox) {
-      return { section: "map", message: INDIVIDUAL_GUIDE_COPY.box };
+      return { section: "map", message: individualGuideCopy.box };
     }
     return { section: null, message: null };
   }, [
@@ -426,6 +402,7 @@ const HomePage = memo(({
     monthsNumber,
     individualMonths,
     previewStorage,
+    individualGuideCopy,
   ]);
 
   const individualMandatoryBookingReady = useMemo(() => {
@@ -478,7 +455,7 @@ const HomePage = memo(({
     if (!hasVacantBox) {
       return {
         highlight: "map",
-        message: "Выберите или укажите подходящий размер бокса",
+        message: t("booking.guide.pickBoxSize"),
         step: 1,
       };
     }
@@ -495,6 +472,7 @@ const HomePage = memo(({
     isIndividualFormReady,
     isAdminOrManager,
     selectedClientUser,
+    t,
   ]);
 
   useEffect(() => {
@@ -578,7 +556,7 @@ const HomePage = memo(({
         ? new Date(cloudBookingStartDate).toISOString()
         : new Date().toISOString();
       const orderItemName = selectedTariff.isCustom
-        ? "Свои габариты"
+        ? t("booking.cloud.customName")
         : selectedTariff.name;
       const tariff_type = selectedTariff.isCustom
         ? null
@@ -674,14 +652,14 @@ const HomePage = memo(({
       const startRaw = cloudBookingStartDate || getTodayLocalDateString();
       return {
         storageType: "CLOUD",
-        warehouseName: cloudWarehouse?.name || "Облачное хранение",
+        warehouseName: cloudWarehouse?.name || t("formats.cloud.title"),
         warehouseAddress:
           cloudWarehouse?.address ||
           cloudWarehouse?.warehouse_address ||
           cloudWarehouse?.full_address ||
           "",
         storageLabel: selectedTariff.isCustom
-          ? "Свои габариты"
+          ? t("booking.cloud.customName")
           : selectedTariff.name,
         volume: cloudVolume,
         months: cloudMonthsNumber,
@@ -879,13 +857,13 @@ const HomePage = memo(({
   // Функция применения промокода для индивидуального хранения
   const handleApplyPromoCode = useCallback(async () => {
     if (!promoCodeInput.trim()) {
-      setPromoError("Введите промокод");
+      setPromoError(t("booking.promo.enterCode"));
       return;
     }
 
     const totalAmount = costSummary.combinedTotal || 0;
     if (totalAmount <= 0) {
-      setPromoError("Сначала выберите бокс и срок аренды");
+      setPromoError(t("booking.promo.selectBoxFirst"));
       return;
     }
 
@@ -904,7 +882,7 @@ const HomePage = memo(({
         setPromoError("");
         showSuccessToast(`Промокод применён! Скидка ${result.discount_percent}%`);
       } else {
-        setPromoError(result.error || "Недействительный промокод");
+        setPromoError(result.error || t("booking.promo.invalid"));
         setPromoCode("");
         setPromoDiscount(0);
         setPromoDiscountPercent(0);
@@ -912,7 +890,7 @@ const HomePage = memo(({
       }
     } catch (error) {
       console.error("Ошибка при проверке промокода:", error);
-      setPromoError("Ошибка при проверке промокода");
+      setPromoError(t("booking.promo.validateError"));
       setPromoCode("");
       setPromoDiscount(0);
       setPromoDiscountPercent(0);
@@ -936,13 +914,13 @@ const HomePage = memo(({
   // Функция применения промокода для облачного хранения
   const handleApplyCloudPromoCode = useCallback(async () => {
     if (!cloudPromoCodeInput.trim()) {
-      setCloudPromoError("Введите промокод");
+      setCloudPromoError(t("booking.promo.enterCode"));
       return;
     }
 
     const totalAmount = (cloudPricePreview?.total || 0);
     if (totalAmount <= 0) {
-      setCloudPromoError("Сначала выберите тариф и срок аренды");
+      setCloudPromoError(t("booking.promo.selectTariffFirst"));
       return;
     }
 
@@ -961,7 +939,7 @@ const HomePage = memo(({
       setCloudPromoError("");
       showSuccessToast(`Промокод применён! Скидка ${result.discount_percent}%`);
       } else {
-        setCloudPromoError(result.error || "Недействительный промокод");
+        setCloudPromoError(result.error || t("booking.promo.invalid"));
         setCloudPromoCode("");
         setCloudPromoDiscount(0);
         setCloudPromoDiscountPercent(0);
@@ -969,7 +947,7 @@ const HomePage = memo(({
       }
     } catch (error) {
       console.error("Ошибка при проверке промокода:", error);
-      setCloudPromoError("Ошибка при проверке промокода");
+      setCloudPromoError(t("booking.promo.validateError"));
       setCloudPromoCode("");
       setCloudPromoDiscount(0);
       setCloudPromoDiscountPercent(0);
@@ -1032,12 +1010,15 @@ const HomePage = memo(({
 
   // Карточка "Свои габариты" - статичная
   // Цена для кастомного тарифа загружается из API (CLOUD_M3)
-  const customTariff = useMemo(() => ({
-    id: 'custom',
-    name: 'Свои габариты',
-    image: null,
-    isCustom: true
-  }), []);
+  const customTariff = useMemo(
+    () => ({
+      id: "custom",
+      name: t("booking.cloud.customName"),
+      image: null,
+      isCustom: true,
+    }),
+    [t],
+  );
 
   // Остальные тарифы - подвижные в карусели
   // pricePerM3 получается из API, метаданные (basePrice, baseVolume, maxVolume) захардкожены
@@ -1350,7 +1331,7 @@ const HomePage = memo(({
     if (isAdminOrManager && selectedClientUser) {
       const clientValidation = validateUserProfile(selectedClientUser);
       if (!clientValidation.isValid) {
-        const clientName = selectedClientUser.name || selectedClientUser.company_name || 'Клиент';
+        const clientName = selectedClientUser.name || selectedClientUser.company_name || t("booking.client");
         showErrorToast(
           `Профиль клиента «${clientName}» не заполнен. ${clientValidation.message}`
         );
@@ -1539,7 +1520,7 @@ const HomePage = memo(({
     if (isAdminOrManager && selectedClientUser) {
       const clientValidation = validateUserProfile(selectedClientUser);
       if (!clientValidation.isValid) {
-        const clientName = selectedClientUser.name || selectedClientUser.company_name || 'Клиент';
+        const clientName = selectedClientUser.name || selectedClientUser.company_name || t("booking.client");
         showErrorToast(
           `Профиль клиента «${clientName}» не заполнен. ${clientValidation.message}`
         );
@@ -1564,7 +1545,7 @@ const HomePage = memo(({
 
       // Определяем название для заказа
       const orderItemName = selectedTariff.isCustom 
-        ? "Свои габариты" 
+        ? t("booking.cloud.customName") 
         : selectedTariff.name;
 
       const tariff_type = selectedTariff.isCustom
@@ -1808,7 +1789,7 @@ const HomePage = memo(({
         // тогда `cloudVolume` в расчётах будет равен запрошенному объёму.
         setSelectedTariff({
           id: 'custom',
-          name: 'Свои габариты',
+          name: customTariff.name,
           image: null,
           isCustom: true,
         });
@@ -2274,7 +2255,7 @@ const HomePage = memo(({
     if (!selectedWarehouse) {
       return (
         <div className="min-h-[220px] flex items-center justify-center text-center text-[#6B6B6B]">
-          Выберите склад, чтобы увидеть схему расположения боксов.
+          {t("booking.scheme.selectWarehouse")}
         </div>
       );
     }
@@ -2282,7 +2263,7 @@ const HomePage = memo(({
     if (selectedWarehouse?.type === "CLOUD") {
       return (
         <div className="min-h-[220px] flex items-center justify-center text-center text-[#6B6B6B]">
-          Для облачного хранения схема склада не требуется — мы забираем и возвращаем ваши вещи сами.
+          {t("booking.scheme.cloudNoMap")}
         </div>
       );
     }
@@ -2292,7 +2273,7 @@ const HomePage = memo(({
     if (!storageBoxes.length) {
       return (
         <div className="min-h-[220px] flex items-center justify-center text-center text-[#6B6B6B]">
-          Схема для выбранного склада появится после синхронизации с системой бронирования.
+          {t("booking.scheme.pending")}
         </div>
       );
     }
@@ -2326,7 +2307,7 @@ const HomePage = memo(({
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#273655]/20 bg-white px-4 py-3 text-sm text-[#6B6B6B]">
-            Нажмите «Смотреть карту», чтобы открыть схему склада на весь экран.
+            {t("booking.scheme.fullscreenHint")}
           </div>
         )}
       </div>
@@ -2500,16 +2481,16 @@ const HomePage = memo(({
       <Dialog open={cityStorageVideoModalOpen} onOpenChange={setCityStorageVideoModalOpen}>
         <DialogContent className="!max-w-[100vw] w-[100vw] sm:w-auto sm:max-w-[95vw] !h-[95vh] sm:!h-auto sm:!min-h-0 p-0 gap-0 overflow-hidden bg-transparent sm:bg-transparent border-0 shadow-none rounded-none [&>button]:text-white [&>button]:hover:text-white [&>button]:sm:bg-black/50 [&>button]:sm:rounded-full">
           <div className="relative w-full h-full min-h-[85vh] sm:min-h-0 sm:flex sm:items-center sm:justify-center">
-            {activeStorageTab && STORAGE_ABOUT_COPY[activeStorageTab]?.videoSrc ? (
+            {activeStorageTab && STORAGE_ABOUT_MEDIA[activeStorageTab]?.videoSrc ? (
               <video
                 key={activeStorageTab}
-                src={STORAGE_ABOUT_COPY[activeStorageTab].videoSrc}
-                poster={STORAGE_ABOUT_COPY[activeStorageTab].videoPoster}
+                src={STORAGE_ABOUT_MEDIA[activeStorageTab].videoSrc}
+                poster={STORAGE_ABOUT_MEDIA[activeStorageTab].videoPoster}
                 controls
                 className="block w-full h-full sm:w-auto sm:h-auto sm:max-h-[90vh] sm:max-w-full object-contain"
                 autoPlay
                 playsInline
-                title={STORAGE_ABOUT_COPY[activeStorageTab].title}
+                title={t(STORAGE_ABOUT_TITLE_KEY[activeStorageTab])}
               >
                 Ваш браузер не поддерживает воспроизведение видео.
               </video>
@@ -2575,7 +2556,7 @@ const HomePage = memo(({
                             : "bg-[#EFEFEF] text-gray-700 hover:bg-[#E4E4E4]"
                         }`}
                       >
-                        {STORAGE_ABOUT_COPY[key].title}
+                        {t(STORAGE_ABOUT_TITLE_KEY[key])}
                       </motion.button>
                     );
                   })}
@@ -2596,10 +2577,15 @@ const HomePage = memo(({
                       transition={{ duration: 0.28, ease: CITY_STORAGE_EASE }}
                     >
                       <h3 className="font-soyuz-grotesk mb-4 text-2xl font-bold text-[#202422] sm:text-3xl">
-                        {STORAGE_ABOUT_COPY[activeStorageTab].title}
+                        {t(STORAGE_ABOUT_TITLE_KEY[activeStorageTab])}
                       </h3>
+                      {storageAboutByFormat[activeStorageTab]?.teaser ? (
+                        <p className="mb-4 leading-relaxed text-[#5C625F]">
+                          {storageAboutByFormat[activeStorageTab].teaser}
+                        </p>
+                      ) : null}
                       <ul className="list-inside list-disc space-y-3 text-[#5C625F] marker:text-[#31876D]">
-                        {STORAGE_ABOUT_COPY[activeStorageTab].bullets.map((line, idx) => (
+                        {(storageAboutByFormat[activeStorageTab]?.bullets ?? []).map((line, idx) => (
                           <motion.li
                             key={`${activeStorageTab}-${idx}`}
                             className="pl-1 leading-relaxed"
@@ -2615,7 +2601,7 @@ const HomePage = memo(({
                           </motion.li>
                         ))}
                       </ul>
-                      {STORAGE_ABOUT_COPY[activeStorageTab].videoSrc ? (
+                      {STORAGE_ABOUT_MEDIA[activeStorageTab].videoSrc ? (
                         <motion.div
                           className="mt-5 overflow-hidden rounded-2xl bg-black shadow-md ring-1 ring-black/10 md:hidden"
                           initial={{ opacity: 0, x: 8 }}
@@ -2623,7 +2609,7 @@ const HomePage = memo(({
                           transition={{
                             delay:
                               0.06 +
-                              STORAGE_ABOUT_COPY[activeStorageTab].bullets.length * 0.06,
+                              (storageAboutByFormat[activeStorageTab]?.bullets ?? []).length * 0.06,
                             duration: 0.35,
                             ease: CITY_STORAGE_EASE,
                           }}
@@ -2631,19 +2617,19 @@ const HomePage = memo(({
                           <video
                             key={activeStorageTab}
                             className="aspect-video w-full object-cover"
-                            src={STORAGE_ABOUT_COPY[activeStorageTab].videoSrc}
-                            poster={STORAGE_ABOUT_COPY[activeStorageTab].videoPoster}
+                            src={STORAGE_ABOUT_MEDIA[activeStorageTab].videoSrc}
+                            poster={STORAGE_ABOUT_MEDIA[activeStorageTab].videoPoster}
                             controls
                             playsInline
                             preload="metadata"
-                            title={STORAGE_ABOUT_COPY[activeStorageTab].title}
+                            title={t(STORAGE_ABOUT_TITLE_KEY[activeStorageTab])}
                           >
                             Ваш браузер не поддерживает воспроизведение видео.
                           </video>
                         </motion.div>
                       ) : null}
                       <div className="mt-8 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-4">
-                        {STORAGE_ABOUT_COPY[activeStorageTab].videoSrc ? (
+                        {STORAGE_ABOUT_MEDIA[activeStorageTab].videoSrc ? (
                           <motion.button
                             type="button"
                             onClick={() => setCityStorageVideoModalOpen(true)}
@@ -2653,7 +2639,7 @@ const HomePage = memo(({
                             transition={{
                               delay:
                                 0.06 +
-                                STORAGE_ABOUT_COPY[activeStorageTab].bullets.length * 0.06,
+                                (storageAboutByFormat[activeStorageTab]?.bullets ?? []).length * 0.06,
                               duration: 0.35,
                               ease: CITY_STORAGE_EASE,
                             }}
@@ -2673,8 +2659,8 @@ const HomePage = memo(({
                           transition={{
                             delay:
                               0.06 +
-                              (STORAGE_ABOUT_COPY[activeStorageTab].bullets.length +
-                                (STORAGE_ABOUT_COPY[activeStorageTab].videoSrc ? 1 : 0)) *
+                              ((storageAboutByFormat[activeStorageTab]?.bullets ?? []).length +
+                                (STORAGE_ABOUT_MEDIA[activeStorageTab]?.videoSrc ? 1 : 0)) *
                                 0.06,
                             duration: 0.35,
                             ease: CITY_STORAGE_EASE,
@@ -2682,7 +2668,7 @@ const HomePage = memo(({
                           whileHover={{ scale: 1.02, boxShadow: "0 12px 28px rgba(49, 135, 109, 0.35)" }}
                           whileTap={{ scale: 0.98 }}
                         >
-                          Выбрать
+                          {t("city.choose")}
                         </motion.button>
                       </div>
                     </motion.div>
@@ -2712,7 +2698,7 @@ const HomePage = memo(({
                     transition={{ type: "spring", stiffness: 450, damping: 28 }}
                   >
                     <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-                    Назад к описанию
+                    {t("city.back")}
                   </motion.button>
                   <div className="flex flex-wrap gap-2 sm:justify-end">
                     {["INDIVIDUAL", "LOCKERS", "CLOUD"].map((key) => (
@@ -2730,7 +2716,7 @@ const HomePage = memo(({
                         whileTap={{ scale: 0.96 }}
                         transition={{ type: "spring", stiffness: 400, damping: 22 }}
                       >
-                        {CITY_STORAGE_SHORT_LABEL[key]}
+                        {t(CITY_STORAGE_SHORT_LABEL_KEY[key])}
                       </motion.button>
                     ))}
                   </div>
@@ -2782,7 +2768,7 @@ const HomePage = memo(({
                 {/* Правая панель - Форма конфигурации (desktop рядом; mobile — + нижний dock) */}
                 <div className="hidden min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg lg:col-span-5 lg:sticky lg:top-24 lg:flex">
                   <h2 className="font-soyuz-grotesk text-2xl sm:text-3xl font-bold text-[#202422] mb-6">
-                    Настройте хранение
+                    {t("city.configure")}
                   </h2>
 
                   {promoGuidedBooking &&
@@ -2826,7 +2812,7 @@ const HomePage = memo(({
                   >
                     <CloudMonthStepper
                       layout="inline"
-                      label="Срок аренды"
+                      label={t("booking.rentTerm")}
                       value={individualMonths}
                       onChange={setIndividualMonths}
                     />
@@ -2869,24 +2855,26 @@ const HomePage = memo(({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-[#202422] font-semibold">
                           <User className="w-5 h-5 shrink-0" />
-                          <span>Клиент</span>
+                          <span>{t("booking.client")}</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setIsClientSelectorOpen(true)}
                           className="px-4 py-2 text-sm font-medium text-[#31876D] border border-[#31876D] rounded-lg hover:bg-[#31876D] hover:text-white transition-colors"
                         >
-                          {selectedClientUser ? "Изменить" : "Выбрать клиента"}
+                          {selectedClientUser ? t("booking.change") : t("booking.selectClient")}
                         </button>
                       </div>
                       {selectedClientUser && (
                         <div className="bg-[#31876D]/10 rounded-lg p-3">
                           <div className="text-sm font-medium text-[#202422]">
-                            {selectedClientUser.name || "Без имени"}
+                            {selectedClientUser.name || t("booking.noName")}
                           </div>
                           <div className="text-xs text-gray-600">{selectedClientUser.email}</div>
                           {selectedClientUser.phone && (
-                            <div className="text-xs text-gray-500">Телефон: {selectedClientUser.phone}</div>
+                            <div className="text-xs text-gray-500">
+                              {t("booking.phoneLabel")} {selectedClientUser.phone}
+                            </div>
                           )}
                         </div>
                       )}
@@ -2914,13 +2902,13 @@ const HomePage = memo(({
                           : ""
                       }`}
                     >
-                      {isSubmittingOrder ? "СОЗДАНИЕ ЗАКАЗА..." : "Забронировать бокс"}
+                      {isSubmittingOrder ? t("booking.cloud.creatingOrder") : t("booking.bookBox")}
                     </button>
                     <button
                       onClick={handleCallbackRequestClick}
                       className="w-full bg-transparent border border-gray-300 text-[#616161] font-semibold py-2.5 px-6 rounded-3xl hover:bg-gray-100/50 transition-colors"
                     >
-                      заказать обратный звонок
+                      {t("booking.locker.callback")}
                     </button>
                   </div>
                 </div>
@@ -2965,11 +2953,10 @@ const HomePage = memo(({
               {!CLOUD_TARIFF_BOOKING_ENABLED && (
                 <div className="mb-6 lg:mb-8">
                   <h2 className="text-2xl font-bold text-[#202422] md:text-3xl">
-                    Укажите габариты ваших вещей
+                    {t("booking.cloud.formTitle")}
                   </h2>
                   <p className="mt-2 max-w-2xl text-sm text-[#6B6B6B] sm:text-base">
-                    Введите размеры вещей — система автоматически рассчитает объём и стоимость
-                    хранения.
+                    {t("booking.cloud.formLead")}
                   </p>
                 </div>
               )}
@@ -2979,10 +2966,10 @@ const HomePage = memo(({
                   {CLOUD_TARIFF_BOOKING_ENABLED && (
                     <h2 className="text-2xl font-bold text-[#202422]">
                       {selectedTariff?.isCustom
-                        ? "Укажите габариты вещей"
+                        ? t("booking.cloud.headingCustom")
                         : selectedTariff
-                          ? "Информация о тарифе"
-                          : "Выберите тариф или укажите габариты"}
+                          ? t("booking.cloud.headingTariff")
+                          : t("booking.cloud.headingSelect")}
                     </h2>
                   )}
 
@@ -3001,7 +2988,7 @@ const HomePage = memo(({
 
                     <div className="mt-6 grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
                       <DateField
-                        label="Дата начала бронирования"
+                        label={t("booking.startDate")}
                         value={cloudBookingStartDate}
                         onChange={setCloudBookingStartDate}
                         minDate={getTodayLocalDateString()}
@@ -3011,7 +2998,7 @@ const HomePage = memo(({
                       <CloudMonthStepper
                         value={cloudMonths}
                         onChange={setCloudMonths}
-                        label="Срок аренды"
+                        label={t("booking.rentTerm")}
                       />
                     </div>
 
@@ -3020,25 +3007,25 @@ const HomePage = memo(({
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 font-semibold text-[#202422]">
                             <User className="h-5 w-5 shrink-0" />
-                            <span>Клиент</span>
+                            <span>{t("booking.client")}</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => setIsClientSelectorOpen(true)}
                             className="rounded-lg border border-[#31876D] px-4 py-2 text-sm font-medium text-[#31876D] transition-colors hover:bg-[#31876D] hover:text-white"
                           >
-                            {selectedClientUser ? "Изменить" : "Выбрать клиента"}
+                            {selectedClientUser ? t("booking.change") : t("booking.selectClient")}
                           </button>
                         </div>
                         {selectedClientUser && (
                           <div className="rounded-lg bg-[#31876D]/10 p-3">
                             <div className="text-sm font-medium text-[#202422]">
-                              {selectedClientUser.name || "Без имени"}
+                              {selectedClientUser.name || t("booking.noName")}
                             </div>
                             <div className="text-xs text-gray-600">{selectedClientUser.email}</div>
                             {selectedClientUser.phone && (
                               <div className="text-xs text-gray-500">
-                                Телефон: {selectedClientUser.phone}
+                                {t("booking.phoneLabel")} {selectedClientUser.phone}
                               </div>
                             )}
                           </div>
@@ -3205,7 +3192,7 @@ const HomePage = memo(({
         storageInfo={
           paymentPreviewType === 'CLOUD'
             ? {
-                name: selectedTariff?.name || 'Облачное хранение',
+                name: selectedTariff?.name || t("formats.cloud.title"),
                 volume: selectedTariff?.type === 'CUSTOM' 
                   ? cloudVolumeDirect 
                   : (selectedTariff?.volume || cloudVolumeDirect),

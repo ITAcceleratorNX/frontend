@@ -435,10 +435,6 @@ export const BLOG_POSTS = [
   },
 ];
 
-export function getPostBySlug(slug) {
-  return BLOG_POSTS.find((p) => p.slug === slug) || null;
-}
-
 export function buildBlogPostingJsonLd(post) {
   return {
     '@context': 'https://schema.org',

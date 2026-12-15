@@ -1,5 +1,6 @@
 import React from "react";
 import { MapPin, Package, Calendar, Clock, User } from "lucide-react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 import { FormSelect } from "@/shared/ui/FormSelect.jsx";
 import VolumePills from "./VolumePills";
 import LockerStepper from "./LockerStepper";
@@ -34,28 +35,30 @@ export default function RightLockerForm({
   selectedClientUser = null,
   onOpenClientSelector,
 }) {
+  const { t } = useLocale();
+
   return (
     <div className="flex min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg">
       <h2 className="font-soyuz-grotesk mb-6 text-2xl font-bold text-[#202422] sm:text-3xl">
-        Настройте камеру хранения
+        {t("booking.locker.setup")}
       </h2>
 
       <div className="flex flex-1 flex-col gap-6">
         <div>
           <label className="mb-2 flex items-center gap-2 text-sm font-medium text-[#202422]">
             <MapPin className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
-            Локация:
+            {t("booking.locker.location")}
           </label>
           {locations.length === 0 ? (
             <p className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#5C625F]">
-              Загрузка списка складов…
+              {t("booking.locker.loadingWarehouses")}
             </p>
           ) : (
             <FormSelect
               value={warehouseId != null ? String(warehouseId) : ''}
               onChange={(v) => onWarehouseChange?.(Number(v))}
               options={locations.map((l) => ({ value: String(l.id), label: l.label }))}
-              placeholder="Выберите склад"
+              placeholder={t("booking.chooseWarehouse")}
               triggerClassName="h-[52px] w-full rounded-2xl border border-gray-200 bg-white text-left text-base font-medium text-[#202422] shadow-sm focus:ring-2 focus:ring-[#31876D] focus:ring-offset-0"
             />
           )}
@@ -64,7 +67,7 @@ export default function RightLockerForm({
         <div>
           <label className="mb-2 flex items-center gap-2 text-sm font-medium text-[#202422]">
             <Package className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
-            Площадь (м²):
+            {t("booking.locker.area")}
           </label>
           <VolumePills value={volumeM3} onChange={onVolumeChange} />
         </div>
@@ -76,7 +79,7 @@ export default function RightLockerForm({
               className="mb-2 flex h-5 items-center gap-2 text-sm font-medium text-[#202422]"
             >
               <Calendar className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
-              Дата начала:
+              {t("booking.locker.startDate")}
             </label>
             <LockerDatePicker
               id="locker-start-date"
@@ -88,7 +91,7 @@ export default function RightLockerForm({
           </div>
           <div className="flex w-full flex-col">
             <LockerStepper
-              label="Срок (дней):"
+              label={t("booking.locker.termDays")}
               labelIcon={Clock}
               value={days}
               onChange={onDaysChange}
@@ -119,24 +122,26 @@ export default function RightLockerForm({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[#202422] font-semibold">
                 <User className="w-5 h-5 shrink-0" />
-                <span>Клиент</span>
+                <span>{t("booking.client")}</span>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenClientSelector?.()}
                 className="px-4 py-2 text-sm font-medium text-[#31876D] border border-[#31876D] rounded-lg hover:bg-[#31876D] hover:text-white transition-colors"
               >
-                {selectedClientUser ? "Изменить" : "Выбрать клиента"}
+                {selectedClientUser ? t("booking.change") : t("booking.selectClient")}
               </button>
             </div>
             {selectedClientUser && (
               <div className="bg-[#31876D]/10 rounded-lg p-3">
                 <div className="text-sm font-medium text-[#202422]">
-                  {selectedClientUser.name || "Без имени"}
+                  {selectedClientUser.name || t("booking.noName")}
                 </div>
                 <div className="text-xs text-gray-600">{selectedClientUser.email}</div>
                 {selectedClientUser.phone && (
-                  <div className="text-xs text-gray-500">Телефон: {selectedClientUser.phone}</div>
+                  <div className="text-xs text-gray-500">
+                    {t("booking.phoneLabel")} {selectedClientUser.phone}
+                  </div>
                 )}
               </div>
             )}
@@ -150,14 +155,14 @@ export default function RightLockerForm({
             disabled={!canSubmit || isSubmitting || isPriceLoading}
             className="w-full bg-[#31876D] text-white font-semibold py-2.5 px-6 rounded-3xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isSubmitting ? "СОЗДАНИЕ ЗАКАЗА..." : "Забронировать бокс"}
+            {isSubmitting ? t("booking.cloud.creatingOrder") : t("booking.bookBox")}
           </button>
           <button
             type="button"
             onClick={onCallback}
             className="w-full bg-transparent border border-gray-300 text-[#616161] font-semibold py-2.5 px-6 rounded-3xl hover:bg-gray-100/50 transition-colors"
           >
-            заказать обратный звонок
+            {t("booking.locker.callback")}
           </button>
         </div>
       </div>

@@ -33,7 +33,7 @@ export default defineConfig({
             '/index-2.html  /  301!',
             '/moving.html  /hranenie-pri-pereezde  301!',
             '/moving  /hranenie-pri-pereezde  301!',
-            '/kk/moving  /kk  301!',
+            '/kk/moving  /hranenie-pri-pereezde  301!',
             '/privacy-policy2  /privacy-policy  301!',
             '/*/  /:splat  301!',
             '# Cabinet / auth SPA',

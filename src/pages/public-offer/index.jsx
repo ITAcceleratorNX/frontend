@@ -72,7 +72,7 @@ const PublicOfferPage = () => {
         }
       `}</style>
       <Header />
-
+      
       <div className="bg-gradient-to-r from-[#E0F2FE] to-white py-16 px-4">
         <div className="container mx-auto max-w-6xl text-center">
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#273655] mb-4 font-['Montserrat'] leading-tight">
@@ -128,14 +128,14 @@ const PublicOfferPage = () => {
                       }
                       return <p key={idx}>{block.text}</p>;
                     })}
-                  </div>
-                </section>
+                </div>
+              </section>
               ))}
             </div>
           </div>
         </div>
       </div>
-
+      
       <Footer />
     </div>
   );

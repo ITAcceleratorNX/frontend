@@ -1,49 +1,44 @@
 import React, { useEffect, useState, memo, useMemo, useCallback } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../shared/context/AuthContext';
 import { User, ArrowRight, Menu, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useUnreadNotificationsCount } from '../../shared/lib/hooks/use-notifications';
 import { useChatStore } from '../../entities/chat/model';
 import logo from '../../assets/novaloga.png';
-import { WHATSAPP_LINK, TELEGRAM_LINK } from '../../shared/components/CallbackRequestModal.jsx';
+import {
+  WHATSAPP_LINK,
+  TELEGRAM_LINK,
+  DISPLAY_PHONE,
+  TEL_LINK,
+} from '../../shared/components/CallbackRequestModal.jsx';
+import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
-const PHONE_NUMBER = '+7 (778) 391 1425';
-const PHONE_LINK = 'tel:+77783911425';
 const SCROLL_SHOW_PX = 48;
 
-const ALWAYS_VISIBLE_PATH_RE =
-  /^\/(personal-account|chat|login|register|admin|manager|user\/)/;
-
 const NAV_LINKS = [
-  { to: '/individual-storage', label: 'Боксы' },
-  { to: '/cloud-storage', label: 'Облачное хранение' },
-  { to: '/storage-room', label: 'Камера хранения' },
-  { to: '/about-warehouse-rental', label: 'Склад' },
-  { to: '/blog', label: 'Блог' },
+  { to: '/individual-storage', labelKey: 'nav.boxes' },
+  { to: '/cloud-storage', labelKey: 'nav.cloud' },
+  { to: '/storage-room', labelKey: 'nav.room' },
+  { to: '/about-warehouse-rental', labelKey: 'nav.warehouse' },
+  { to: '/blog', labelKey: 'nav.blog' },
 ];
 
 export const Header = memo(() => {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
+  const { isKk, setLocale, t } = useLocale();
   const unreadCount = useUnreadNotificationsCount();
   const { unreadMessages } = useChatStore();
 
   const totalUnreadChatCount = Object.values(unreadMessages).reduce((sum, count) => sum + count, 0);
 
-  const revealOnScroll = !ALWAYS_VISIBLE_PATH_RE.test(pathname);
   const [isScrolled, setIsScrolled] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > SCROLL_SHOW_PX : false,
   );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!revealOnScroll) {
-      setIsScrolled(true);
-      return undefined;
-    }
-
     const handleScroll = () => {
       setIsScrolled(window.scrollY > SCROLL_SHOW_PX);
     };
@@ -51,9 +46,9 @@ export const Header = memo(() => {
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [revealOnScroll]);
+  }, []);
 
-  const headerVisible = !revealOnScroll || isScrolled || isMobileMenuOpen;
+  const headerVisible = true;
 
   const handleStartAuth = useCallback(() => {
     setIsMobileMenuOpen(false);
@@ -82,7 +77,7 @@ export const Header = memo(() => {
           className="relative flex items-center gap-2 rounded-xl border border-[#31876D] bg-white px-4 py-2 text-sm font-medium text-[#31876D] transition-colors hover:bg-[#31876D]/8"
         >
           <User size={16} />
-          <span className="hidden sm:inline">Личный кабинет</span>
+          <span className="hidden sm:inline">{t('auth.cabinet')}</span>
           <ArrowRight size={16} />
           {(unreadCount > 0 || totalUnreadChatCount > 0) && (
             <div className="absolute -right-1 -top-1 h-4 w-4 animate-pulse rounded-full bg-red-500" />
@@ -96,11 +91,11 @@ export const Header = memo(() => {
         onClick={handleStartAuth}
         className="flex items-center gap-1.5 rounded-xl border border-[#31876D] bg-white px-4 py-2 text-sm font-medium text-[#31876D] transition-colors hover:bg-[#31876D]/8"
       >
-        <span>Войти</span>
+        <span>{t('auth.login')}</span>
         <ArrowRight size={16} />
       </button>
     );
-  }, [isAuthenticated, handleCabinetClick, handleStartAuth, unreadCount, totalUnreadChatCount]);
+  }, [isAuthenticated, handleCabinetClick, handleStartAuth, unreadCount, totalUnreadChatCount, t]);
 
   const messengerIcons = useMemo(
     () => (
@@ -141,10 +136,47 @@ export const Header = memo(() => {
           onClick={closeMobileMenu}
           className="whitespace-nowrap text-sm font-medium text-[#374151] transition-colors hover:text-[#31876D]"
         >
-          {item.label}
+          {t(item.labelKey)}
         </Link>
       )),
-    [closeMobileMenu]
+    [closeMobileMenu, t]
+  );
+
+  const langSwitcher = (mobile = false) => (
+    <div
+      className={clsx(
+        'items-center gap-0.5 rounded-full border border-[#E5E9ED] bg-[#F7FAF9] p-0.5 text-xs font-semibold',
+        mobile ? 'inline-flex' : 'hidden lg:inline-flex',
+      )}
+      aria-label="Язык"
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setLocale('ru');
+          if (mobile) closeMobileMenu();
+        }}
+        className={clsx(
+          'rounded-full px-2.5 py-1 transition-colors',
+          !isKk ? 'bg-[#31876D] text-white' : 'text-[#5C625F] hover:text-[#31876D]',
+        )}
+      >
+        RU
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setLocale('kk');
+          if (mobile) closeMobileMenu();
+        }}
+        className={clsx(
+          'rounded-full px-2.5 py-1 transition-colors',
+          isKk ? 'bg-[#31876D] text-white' : 'text-[#5C625F] hover:text-[#31876D]',
+        )}
+      >
+        Қаз
+      </button>
+    </div>
   );
 
   return (
@@ -166,7 +198,7 @@ export const Header = memo(() => {
               onClick={handleLogoClick}
               tabIndex={headerVisible ? 0 : -1}
               className="relative z-10 flex shrink-0 items-center transition-transform duration-300 hover:scale-105 active:scale-95"
-              aria-label="Extra Space — на главную"
+              aria-label={t('nav.home')}
             >
               <img src={logo} alt="Extra Space" className="h-8 w-auto object-contain" />
             </button>
@@ -179,20 +211,21 @@ export const Header = memo(() => {
             </nav>
 
             <div className="relative z-10 flex items-center gap-3 sm:gap-4">
+              {langSwitcher(false)}
               <a
-                href={PHONE_LINK}
+                href={TEL_LINK}
                 tabIndex={headerVisible ? 0 : -1}
                 className="whitespace-nowrap text-sm font-medium text-[#374151] transition-colors hover:text-[#31876D]"
-                title={PHONE_NUMBER}
+                title={DISPLAY_PHONE}
               >
-                {PHONE_NUMBER}
+                {DISPLAY_PHONE}
               </a>
               <div className="hidden md:block">{authButtons}</div>
               <button
                 onClick={toggleMobileMenu}
                 tabIndex={headerVisible ? 0 : -1}
                 className="p-2 text-[#374151] xl:hidden"
-                aria-label="Меню"
+                aria-label={t('nav.menu')}
                 aria-expanded={isMobileMenuOpen}
               >
                 {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -202,12 +235,12 @@ export const Header = memo(() => {
 
           <div className="relative flex h-14 items-center justify-between md:hidden">
             <a
-              href={PHONE_LINK}
+              href={TEL_LINK}
               tabIndex={headerVisible ? 0 : -1}
               className="z-10 max-w-[42%] truncate text-[13px] font-medium text-[#374151]"
-              title={PHONE_NUMBER}
+              title={DISPLAY_PHONE}
             >
-              {PHONE_NUMBER}
+              {DISPLAY_PHONE}
             </a>
 
             <button
@@ -215,7 +248,7 @@ export const Header = memo(() => {
               onClick={handleLogoClick}
               tabIndex={headerVisible ? 0 : -1}
               className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
-              aria-label="Extra Space — на главную"
+              aria-label={t('nav.home')}
             >
               <img src={logo} alt="Extra Space" className="h-7 w-auto object-contain" />
             </button>
@@ -224,7 +257,7 @@ export const Header = memo(() => {
               onClick={toggleMobileMenu}
               tabIndex={headerVisible ? 0 : -1}
               className="z-10 -mr-1 p-3 text-[#374151] touch-manipulation active:opacity-70"
-              aria-label="Меню"
+              aria-label={t('nav.menu')}
               aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -237,10 +270,11 @@ export const Header = memo(() => {
             <nav className="flex flex-col gap-3" aria-label="Мобильная навигация">
               {navLinks}
             </nav>
+            {langSwitcher(true)}
             <div className="flex flex-wrap items-center gap-4">
               {messengerIcons}
-              <a href={PHONE_LINK} className="text-sm font-medium text-[#374151]">
-                {PHONE_NUMBER}
+              <a href={TEL_LINK} className="text-sm font-medium text-[#374151]">
+                {DISPLAY_PHONE}
               </a>
             </div>
             <div>{authButtons}</div>
@@ -248,7 +282,7 @@ export const Header = memo(() => {
         )}
       </header>
 
-      {!revealOnScroll ? <div className="pt-14 md:pt-16" /> : null}
+      <div className="pt-14 md:pt-16" />
     </>
   );
 });

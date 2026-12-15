@@ -2,22 +2,25 @@ import React, { useCallback } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { getMonthLabel } from "@/shared/lib/utils/monthLabel";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 /** Срок аренды −/+. layout: stack | inline */
 export default function CloudMonthStepper({
   value,
   onChange,
-  label = "Срок аренды",
+  label,
   min = 1,
   max = 12,
   layout = "stack",
   className,
 }) {
+  const { locale, t } = useLocale();
+  const resolvedLabel = label ?? t("booking.rentTerm");
   const months = Math.min(max, Math.max(min, parseInt(value, 10) || min));
 
   const setMonths = useCallback(
     (next) => onChange(String(Math.min(max, Math.max(min, next)))),
-    [max, min, onChange]
+    [max, min, onChange],
   );
 
   const isInline = layout === "inline";
@@ -31,12 +34,12 @@ export default function CloudMonthStepper({
         "flex items-center border border-[#E6EAE8] bg-white",
         isInline
           ? "h-11 min-w-[200px] flex-1 rounded-full px-1.5 sm:max-w-[280px]"
-          : "h-12 w-full rounded-2xl px-2"
+          : "h-12 w-full rounded-2xl px-2",
       )}
     >
       <button
         type="button"
-        aria-label="Меньше месяцев"
+        aria-label={t("booking.monthLess")}
         disabled={months <= min}
         onClick={() => setMonths(months - 1)}
         className={btnClass}
@@ -44,11 +47,11 @@ export default function CloudMonthStepper({
         <Minus className="h-4 w-4" aria-hidden />
       </button>
       <p className="min-w-0 flex-1 text-center text-sm font-semibold text-[#202422] sm:text-base">
-        {getMonthLabel(months)}
+        {getMonthLabel(months, locale)}
       </p>
       <button
         type="button"
-        aria-label="Больше месяцев"
+        aria-label={t("booking.monthMore")}
         disabled={months >= max}
         onClick={() => setMonths(months + 1)}
         className={btnClass}
@@ -61,7 +64,7 @@ export default function CloudMonthStepper({
   if (layout === "inline") {
     return (
       <div className={cn("flex w-full items-center justify-between gap-3", className)}>
-        <p className="shrink-0 text-sm text-[#6B6B6B]">{label}</p>
+        <p className="shrink-0 text-sm text-[#6B6B6B]">{resolvedLabel}</p>
         {controls}
       </div>
     );
@@ -69,7 +72,7 @@ export default function CloudMonthStepper({
 
   return (
     <div className={cn("flex w-full flex-col gap-2", className)}>
-      <p className="text-sm font-medium text-[#202422]">{label}</p>
+      <p className="text-sm font-medium text-[#202422]">{resolvedLabel}</p>
       {controls}
     </div>
   );

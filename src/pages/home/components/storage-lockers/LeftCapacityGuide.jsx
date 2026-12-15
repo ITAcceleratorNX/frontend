@@ -1,7 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Box } from "lucide-react";
-import { LOCKER_CAPACITY_BY_VOLUME } from "./capacityByVolume";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 import lockerImg1m from "@/assets/1m storage.png";
 import lockerImg2m from "@/assets/2m storage.png";
 import lockerImg3m from "@/assets/4m storage.png";
@@ -15,7 +15,9 @@ const LOCKER_IMAGES = {
 };
 
 export default function LeftCapacityGuide({ volumeM3 }) {
-  const items = LOCKER_CAPACITY_BY_VOLUME[volumeM3] ?? LOCKER_CAPACITY_BY_VOLUME[1];
+  const { t, c } = useLocale();
+  const capacityByVolume = c("lockerCapacity") ?? {};
+  const items = capacityByVolume[volumeM3] ?? capacityByVolume[1] ?? [];
   const imageSrc = LOCKER_IMAGES[volumeM3] ?? LOCKER_IMAGES[1];
 
   return (
@@ -29,7 +31,7 @@ export default function LeftCapacityGuide({ volumeM3 }) {
     >
       <header className="shrink-0">
         <h3 className="font-sans text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Гайд по объему
+          {t("booking.locker.guide")}
         </h3>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
           Примеры ориентировочны и помогают оценить вместимость выбранного бокса.
@@ -79,23 +81,14 @@ export default function LeftCapacityGuide({ volumeM3 }) {
             <motion.img
               key={volumeM3}
               src={imageSrc}
-              alt={`Визуализация объёма ${volumeM3} м³`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              alt=""
+              className="h-full w-full object-cover object-center"
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 h-full w-full object-cover"
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             />
           </AnimatePresence>
-          <div
-            className="pointer-events-none absolute inset-0 rounded-2xl bg-white/5"
-            aria-hidden
-          />
-          <div className="absolute bottom-3 right-3 z-10 rounded-full bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-[2px]">
-            <span className="font-sans text-xs font-medium text-[#2a5c4a]">
-              Визуализация объема: {volumeM3} м³
-            </span>
-          </div>
         </div>
       </div>
     </div>

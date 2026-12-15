@@ -10,12 +10,12 @@ import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import TwoGisMap from '../lp/components/TwoGisMap.jsx';
 import {
   PAGE_SEO,
-  ABOUT_FAQ_ITEMS,
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
   buildSelfStorageJsonLd,
 } from '../../shared/seo/pageMeta';
 import { SITE_ADDRESS, SITE_PHONE } from '../../shared/seo/siteContent.js';
+import { useLocale } from '../../shared/context/LocaleContext.jsx';
 import heroWarehouse from '@/assets/komfort-city/display/20260226-IMG_5213.webp';
 import formatBox from '@/assets/komfort-city/display/20260226-IMG_5210.webp';
 import formatCloud from '@/assets/komfort-city/display/20260226-IMG_5215.webp';
@@ -25,50 +25,36 @@ const TWO_GIS_URL = 'https://2gis.kz/almaty/firm/70000001109783334';
 const ROUTE_URL =
   'https://2gis.kz/almaty/directions/points/%7C76.900575%2C43.201302%3B?m=76.900575%2C43.201302%2F18';
 
-const FORMATS = [
-  {
-    id: 'individual',
-    title: 'Индивидуальное хранение',
-    price: 'от 18 000 ₸ / мес',
-    text: 'Личный бокс 3, 6 или 7 м², доступ 24/7 только у вас.',
-    href: '/individual-storage',
-    image: formatBox,
-  },
-  {
-    id: 'cloud',
-    title: 'Облачное хранение',
-    price: 'от 10 000 ₸ / м³ · от 15 м³ — 4 000 ₸',
-    text: 'Платите за объём без аренды отдельного бокса. Выдача по запросу.',
-    href: '/cloud-storage',
-    image: formatCloud,
-  },
-  {
-    id: 'room',
-    title: 'Камера хранения',
-    price: '4 000 ₸ / м² в сутки',
-    text: 'Краткосрочно от 1 дня до 2 недель — чемоданы, сумки, коробки.',
-    href: '/storage-room',
-    image: formatRoom,
-  },
-];
+const FORMAT_IMAGES = [formatBox, formatCloud, formatRoom];
 
 export default function AboutWarehouseRentPage() {
   const seo = PAGE_SEO.about;
+  const { t, c } = useLocale();
+  const aboutFaqItems = useMemo(() => c('aboutFaq') ?? [], [c]);
+  const page = useMemo(() => c('aboutPage') ?? {}, [c]);
+  const formats = useMemo(
+    () =>
+      (page.formats ?? []).map((item, index) => ({
+        ...item,
+        image: FORMAT_IMAGES[index] ?? formatBox,
+      })),
+    [page.formats],
+  );
   const [viewMode, setViewMode] = useState('map');
   const [activeFormat, setActiveFormat] = useState(0);
   const touchStartX = React.useRef(null);
 
   const warehouse = useMemo(
     () => ({
-      name: 'ЖК «Комфорт Сити»',
+      name: t('gallery.name'),
       address: SITE_ADDRESS,
       phone: SITE_PHONE,
-      hours: 'Круглосуточно',
+      hours: t('branches.24'),
     }),
-    []
+    [t],
   );
 
-  const active = FORMATS[activeFormat];
+  const active = formats[activeFormat] ?? formats[0];
 
   const scrollToCallback = () => {
     document.getElementById('callback-request-section')?.scrollIntoView({
@@ -88,7 +74,7 @@ export default function AboutWarehouseRentPage() {
     touchStartX.current = null;
     if (Math.abs(delta) < 40) return;
     setActiveFormat((prev) => {
-      if (delta < 0) return Math.min(FORMATS.length - 1, prev + 1);
+      if (delta < 0) return Math.min(formats.length - 1, prev + 1);
       return Math.max(0, prev - 1);
     });
   };
@@ -102,10 +88,10 @@ export default function AboutWarehouseRentPage() {
         jsonLd={[
           buildSelfStorageJsonLd(),
           buildBreadcrumbJsonLd([
-            { name: 'Главная', path: '/' },
-            { name: 'Об аренде склада', path: seo.path },
+            { name: t('topic.nav.home'), path: '/' },
+            { name: t('about.breadcrumb'), path: seo.path },
           ]),
-          buildFaqPageJsonLd(ABOUT_FAQ_ITEMS),
+          buildFaqPageJsonLd(aboutFaqItems),
         ]}
         jsonLdId="about"
       />
@@ -117,7 +103,7 @@ export default function AboutWarehouseRentPage() {
         <section className="relative isolate min-h-[72vh] overflow-hidden">
           <img
             src={heroWarehouse}
-            alt="Склад Extra Space в ЖК Комфорт Сити"
+            alt={t('about.heroAlt')}
             className="absolute inset-0 h-full w-full object-cover"
             width={1920}
             height={1280}
@@ -130,27 +116,27 @@ export default function AboutWarehouseRentPage() {
           />
           <div className="relative z-10 mx-auto flex min-h-[72vh] max-w-5xl flex-col items-center justify-center px-4 py-24 text-center text-white sm:px-6 lg:px-8">
             <span className="mb-4 inline-flex items-center rounded-full bg-[#31876D]/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-              Алматы · Бостандыкский район
+              {t('about.heroBadge')}
             </span>
             <h1 className="font-soyuz-grotesk text-4xl font-bold lowercase leading-tight sm:text-5xl lg:text-6xl">
-              об аренде склада
+              {t('about.hero')}
             </h1>
-            <p className="mt-4 max-w-2xl text-sm text-white/85 sm:text-base">
-              Удобное и безопасное хранение ваших вещей
+            <p className="mt-4 max-w-2xl text-sm font-medium text-white sm:text-base">
+              {t('about.sub')}
             </p>
             <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
               <Link
                 to="/individual-storage#booking-scheme"
                 className="inline-flex h-12 items-center justify-center rounded-3xl bg-[#31876D] px-6 text-sm font-semibold text-white hover:opacity-90"
               >
-                Подобрать бокс
+                {t('about.cta.box')}
               </Link>
               <button
                 type="button"
                 onClick={scrollToCallback}
                 className="inline-flex h-12 items-center justify-center rounded-3xl border border-white/50 bg-transparent px-6 text-sm font-semibold text-white hover:bg-white/10"
               >
-                Заказать обратный звонок
+                {t('about.cta.call')}
               </button>
             </div>
           </div>
@@ -160,19 +146,12 @@ export default function AboutWarehouseRentPage() {
         <section className="w-full py-14 lg:py-24">
           <div className="container mx-auto grid gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8">
             <h2 className="font-soyuz-grotesk text-3xl font-bold lowercase leading-tight text-[#202422] sm:text-4xl">
-              аренда склада для хранения вещей в алматы
+              {page.introTitle}
             </h2>
             <div className="space-y-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-              <p>
-                Когда дома или в офисе заканчивается место, удобнее не складировать вещи на балконе,
-                а арендовать склад для хранения вещей. Extra Space — это современный склад
-                индивидуального хранения в Алматы: охрана, видеонаблюдение и доступ к боксу 24/7.
-              </p>
-              <p>
-                Склад один — в ЖК «Комфорт Сити», проспект Серкебаева, 146, Бостандыкский район.
-                Подходит частным клиентам и малому бизнесу: мебель и техника на время ремонта,
-                сезонные вещи, товар для маркетплейсов или документы.
-              </p>
+              {(page.introParagraphs ?? []).map((paragraph) => (
+                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+              ))}
             </div>
           </div>
         </section>
@@ -181,17 +160,16 @@ export default function AboutWarehouseRentPage() {
         <section className="w-full bg-[#F7FAF9] py-14 lg:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-soyuz-grotesk mb-4 text-center text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-              форматы хранения
+              {t('formats.title')}
             </h2>
             <p className="mx-auto mb-8 max-w-3xl text-center text-sm leading-relaxed text-[#5C625F] sm:text-base lg:mb-12">
-              Три формата под разные задачи: свой бокс с доступом 24/7, оплата за объём без отдельного
-              бокса или короткие сроки от одного дня.
+              {page.formatsLead}
             </p>
 
             {/* Desktop */}
             <div className="hidden gap-8 lg:grid lg:grid-cols-12 lg:items-stretch">
               <nav className="flex flex-col justify-center gap-2 lg:col-span-4">
-                {FORMATS.map((format, index) => {
+                {formats.map((format, index) => {
                   const selected = index === activeFormat;
                   return (
                     <button
@@ -226,7 +204,7 @@ export default function AboutWarehouseRentPage() {
                       to={active.href}
                       className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#31876D] px-5 text-sm font-semibold text-white hover:opacity-90"
                     >
-                      Подробнее
+                      {t('formats.more')}
                     </Link>
                   </div>
                 </div>
@@ -242,7 +220,7 @@ export default function AboutWarehouseRentPage() {
                     transform: `translateX(calc(${activeFormat} * -78% + 11%))`,
                   }}
                 >
-                  {FORMATS.map((format, index) => {
+                  {formats.map((format, index) => {
                     const selected = index === activeFormat;
                     return (
                       <button
@@ -269,7 +247,7 @@ export default function AboutWarehouseRentPage() {
                             className="inline-flex text-sm font-semibold text-[#31876D] hover:underline"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            Подробнее
+                            {t('formats.more')}
                           </Link>
                         </div>
                       </button>
@@ -278,7 +256,7 @@ export default function AboutWarehouseRentPage() {
                 </div>
               </div>
               <div className="mt-4 flex justify-center gap-2">
-                {FORMATS.map((f, i) => (
+                {formats.map((f, i) => (
                   <button
                     key={f.id}
                     type="button"
@@ -299,80 +277,57 @@ export default function AboutWarehouseRentPage() {
           <div className="container mx-auto max-w-3xl space-y-10 px-4 sm:px-6 lg:px-8">
             <div>
               <h2 className="font-soyuz-grotesk mb-4 text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-                цены на аренду склада
+                {page.pricesTitle}
               </h2>
-              <p className="mb-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                Стоимость зависит от формата и размера. На сайте указаны актуальные цены — без
-                скрытых платежей за охрану или доступ.
-              </p>
+              <p className="mb-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">{page.pricesLead}</p>
               <ul className="space-y-2 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                <li>
-                  <strong className="text-[#273655]">Бокс 3 м²</strong> — 24 000 ₸/мес (нижний ярус),
-                  18 000 ₸/мес (верхний)
-                </li>
-                <li>
-                  <strong className="text-[#273655]">Бокс 6 м²</strong> — 48 000 ₸/мес (нижний), 36 000
-                  ₸/мес (верхний)
-                </li>
-                <li>
-                  <strong className="text-[#273655]">Бокс 7 м²</strong> — 56 000 ₸/мес (нижний), 42 000
-                  ₸/мес (верхний)
-                </li>
-                <li>
-                  <strong className="text-[#273655]">Облачное хранение</strong> — от 10 000 ₸ за 1 м³ в
-                  месяц
-                </li>
-                <li>
-                  <strong className="text-[#273655]">Камера хранения</strong> — 4 000 ₸ в сутки за 1 м²
-                </li>
+                {(page.priceItems ?? []).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
               </ul>
               <p className="mt-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                При разовой оплате за 6 месяцев — скидка 10%, за 12 месяцев — 15%. Актуальные тарифы
-                на страницах{' '}
+                {page.pricesFootnoteBefore}
                 <Link to="/individual-storage" className="font-medium text-[#31876D] hover:underline">
-                  индивидуального
+                  {t('formats.individual.title').toLowerCase()}
                 </Link>
                 ,{' '}
                 <Link to="/cloud-storage" className="font-medium text-[#31876D] hover:underline">
-                  облачного
-                </Link>{' '}
-                хранения и{' '}
-                <Link to="/storage-room" className="font-medium text-[#31876D] hover:underline">
-                  камеры хранения
+                  {t('formats.cloud.title').toLowerCase()}
                 </Link>
-                .
+                {t('about.pricesFootnoteMid')}
+                <Link to="/storage-room" className="font-medium text-[#31876D] hover:underline">
+                  {t('formats.room.title').toLowerCase()}
+                </Link>
+                {page.pricesFootnoteAfter}
               </p>
             </div>
 
             <div>
               <h2 className="font-soyuz-grotesk mb-4 text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-                условия аренды
+                {page.conditionsTitle}
               </h2>
               <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                <li>Минимальный срок аренды бокса — 1 месяц, договор до 12 месяцев</li>
-                <li>Доступ к боксу 24/7 по электронному ключу</li>
-                <li>Охрана и видеонаблюдение круглосуточно</li>
-                <li>Страхование договором не предусмотрено — ответственность склада в разделе 10 оферты</li>
-                <li>Безналичная оплата и закрывающие документы для ТОО и ИП</li>
+                {(page.conditions ?? []).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
               </ul>
             </div>
 
             <div>
               <h2 className="font-soyuz-grotesk mb-4 text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-                как арендовать склад
+                {page.howTitle}
               </h2>
               <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                <li>Выберите формат и размер на сайте или по телефону</li>
-                <li>Оформите заявку онлайн или через менеджера</li>
-                <li>Подпишите договор и внесите оплату</li>
-                <li>Получите доступ и завезите вещи — сами или с нашей доставкой</li>
+                {(page.howSteps ?? []).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
               </ol>
               <p className="mt-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                Вопросы —{' '}
+                {page.howQuestions}{' '}
                 <a href="tel:+77783911425" className="font-medium text-[#31876D] hover:underline">
                   +7 778 391 1425
                 </a>{' '}
-                или WhatsApp.
+                {page.howOrWa}
               </p>
             </div>
           </div>
@@ -382,11 +337,10 @@ export default function AboutWarehouseRentPage() {
         <section className="w-full bg-[#F7FAF9] py-14 lg:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-soyuz-grotesk text-center text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-              наш склад
+              {page.warehouseTitle}
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-[#5C625F] sm:text-base">
-              Один склад в Алматы — ЖК «Комфорт Сити», проспект Серкебаева, 146. Работает
-              круглосуточно.
+              {page.warehouseLead}
             </p>
             <div className="mt-6 flex justify-center">
               <div className="inline-flex rounded-full bg-[#E6E6E6] p-1">
@@ -397,7 +351,7 @@ export default function AboutWarehouseRentPage() {
                   }`}
                   onClick={() => setViewMode('map')}
                 >
-                  На карте
+                  {page.viewMap}
                 </button>
                 <button
                   type="button"
@@ -406,7 +360,7 @@ export default function AboutWarehouseRentPage() {
                   }`}
                   onClick={() => setViewMode('list')}
                 >
-                  Списком
+                  {page.viewList}
                 </button>
               </div>
             </div>
@@ -434,13 +388,13 @@ export default function AboutWarehouseRentPage() {
                       rel="noopener noreferrer"
                       className="inline-flex h-10 items-center justify-center rounded-xl bg-[#31876D] px-3 text-sm font-semibold text-white"
                     >
-                      Открыть в 2ГИС
+                      {t('branches.2gis')}
                     </a>
                     <Link
                       to="/individual-storage#booking-scheme"
                       className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d5d8e1] px-3 text-sm font-semibold text-[#273655]"
                     >
-                      Подобрать бокс
+                      {t('about.cta.box')}
                     </Link>
                   </div>
                 </div>
@@ -456,7 +410,7 @@ export default function AboutWarehouseRentPage() {
                         to="/individual-storage#booking-scheme"
                         className="mt-3 inline-flex h-10 items-center justify-center rounded-xl bg-[#31876D] px-4 text-sm font-semibold text-white"
                       >
-                        Подобрать бокс
+                        {t('about.cta.box')}
                       </Link>
                     </div>
                   </div>
@@ -467,7 +421,9 @@ export default function AboutWarehouseRentPage() {
                 <article className="rounded-3xl border border-[#e5e9ed] bg-white p-6 shadow-sm">
                   <h3 className="text-lg font-bold text-[#273655]">{warehouse.name}</h3>
                   <p className="mt-2 text-sm text-[#5C625F]">{warehouse.address}</p>
-                  <p className="mt-1 text-sm text-[#5C625F]">Телефон: {warehouse.phone}</p>
+                  <p className="mt-1 text-sm text-[#5C625F]">
+                    {t('about.phoneLabel')} {warehouse.phone}
+                  </p>
                   <p className="mt-1 text-sm text-[#5C625F]">{warehouse.hours}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a
@@ -476,13 +432,13 @@ export default function AboutWarehouseRentPage() {
                       rel="noopener noreferrer"
                       className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d5d8e1] px-4 text-sm font-semibold text-[#273655]"
                     >
-                      Маршрут
+                      {t('branches.route')}
                     </a>
                     <Link
                       to="/individual-storage#booking-scheme"
                       className="inline-flex h-10 items-center justify-center rounded-xl bg-[#31876D] px-4 text-sm font-semibold text-white"
                     >
-                      Подобрать бокс
+                      {t('about.cta.box')}
                     </Link>
                   </div>
                 </article>
@@ -492,9 +448,9 @@ export default function AboutWarehouseRentPage() {
         </section>
 
         <FAQAccordion
-          items={ABOUT_FAQ_ITEMS}
-          title="Частые вопросы"
-          subtitle="Ответы по актуальным условиям Extra Space в Алматы."
+          items={aboutFaqItems}
+          title={t('faq.about.title')}
+          subtitle={t('faq.home.subtitle')}
           defaultOpenIndex={0}
         />
 

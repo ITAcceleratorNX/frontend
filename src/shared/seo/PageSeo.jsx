@@ -66,7 +66,7 @@ function setJsonLd(id, data) {
 
 /**
  * Sets title, description, canonical, OG/Twitter, optional hreflang and JSON-LD / robots.
- * @param {Record<string, string>} [hreflang] map like { 'ru-KZ': '/', 'kk-KZ': '/kk', 'x-default': '/' }
+ * @param {Record<string, string>} [hreflang] map like { 'ru-KZ': '/', 'kk-KZ': '/', 'x-default': '/' }
  */
 export default function PageSeo({
   title,

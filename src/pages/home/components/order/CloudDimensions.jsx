@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import { Minus, Plus } from "lucide-react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 const DIM_MIN = 0.1;
 const DIM_MAX = 10;
@@ -14,7 +15,7 @@ function clampDim(value) {
   return Math.min(DIM_MAX, Math.max(DIM_MIN, roundDim(value)));
 }
 
-function DimensionStepper({ label, value, onChange }) {
+function DimensionStepper({ label, value, onChange, lessLabel, moreLabel }) {
   const numeric = Number(value) || DIM_MIN;
   const atMin = numeric <= DIM_MIN + 1e-9;
   const atMax = numeric >= DIM_MAX - 1e-9;
@@ -22,17 +23,17 @@ function DimensionStepper({ label, value, onChange }) {
   return (
     <div className="min-w-0 flex-1">
       <p className="mb-2 text-sm font-medium text-[#202422]">{label}</p>
-      <div className="flex h-12 items-center rounded-2xl border border-[#E6EAE8] bg-white px-1.5">
+      <div className="flex h-12 items-center gap-0.5 rounded-2xl border border-[#E6EAE8] bg-white px-1">
         <button
           type="button"
-          aria-label={`${label}: меньше`}
+          aria-label={`${label}: ${lessLabel}`}
           disabled={atMin}
           onClick={() => onChange(clampDim(numeric - DIM_STEP))}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#202422] transition-colors hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-35"
         >
           <Minus className="h-4 w-4" aria-hidden />
         </button>
-        <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1 px-1">
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 px-0.5">
           <input
             type="number"
             inputMode="decimal"
@@ -49,14 +50,16 @@ function DimensionStepper({ label, value, onChange }) {
               const raw = parseFloat(String(e.target.value).replace(",", "."));
               onChange(clampDim(raw));
             }}
-            className="w-12 border-0 bg-transparent p-0 text-center text-base font-semibold text-[#202422] outline-none [appearance:textfield] sm:w-14 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="w-10 max-w-[40%] border-0 bg-transparent p-0 text-center text-base font-semibold text-[#202422] outline-none [appearance:textfield] sm:w-12 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             aria-label={label}
           />
-          <span className="text-sm text-[#6B6B6B]">м</span>
+          <span className="shrink-0 select-none text-sm text-[#6B6B6B]" aria-hidden>
+            м
+          </span>
         </div>
         <button
           type="button"
-          aria-label={`${label}: больше`}
+          aria-label={`${label}: ${moreLabel}`}
           disabled={atMax}
           onClick={() => onChange(clampDim(numeric + DIM_STEP))}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#202422] transition-colors hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-35"
@@ -78,11 +81,15 @@ export default function CloudDimensions({
   cloudVolumeDirect,
   rawVolume = 0,
 }) {
+  const { t } = useLocale();
+  const lessLabel = t("booking.dim.less");
+  const moreLabel = t("booking.dim.more");
+
   const setDim = useCallback(
     (key, next) => {
       setCloudDimensions((prev) => ({ ...prev, [key]: next }));
     },
-    [setCloudDimensions]
+    [setCloudDimensions],
   );
 
   if (selectedTariff?.isCustom) {
@@ -97,9 +104,11 @@ export default function CloudDimensions({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-end">
             <DimensionStepper
-              label="Ширина"
+              label={t("booking.width")}
               value={cloudDimensions.width}
               onChange={(v) => setDim("width", v)}
+              lessLabel={lessLabel}
+              moreLabel={moreLabel}
             />
             <span
               className="hidden pb-3 text-lg font-medium text-[#9AA19E] sm:inline"
@@ -108,9 +117,11 @@ export default function CloudDimensions({
               ×
             </span>
             <DimensionStepper
-              label="Высота"
+              label={t("booking.height")}
               value={cloudDimensions.height}
               onChange={(v) => setDim("height", v)}
+              lessLabel={lessLabel}
+              moreLabel={moreLabel}
             />
             <span
               className="hidden pb-3 text-lg font-medium text-[#9AA19E] sm:inline"
@@ -119,9 +130,11 @@ export default function CloudDimensions({
               ×
             </span>
             <DimensionStepper
-              label="Длина"
+              label={t("booking.length")}
               value={cloudDimensions.length}
               onChange={(v) => setDim("length", v)}
+              lessLabel={lessLabel}
+              moreLabel={moreLabel}
             />
           </div>
 
@@ -130,18 +143,18 @@ export default function CloudDimensions({
               =
             </span>
             <div className="min-w-[7.5rem] flex-1 sm:flex-none">
-              <p className="mb-2 text-sm font-medium text-[#202422]">Рассчитанный объём</p>
+              <p className="mb-2 text-sm font-medium text-[#202422]">
+                {t("booking.cloud.calculatedVolume")}
+              </p>
               <div className="flex h-12 items-center justify-center rounded-2xl bg-[#31876D] px-4">
-                <span className="text-base font-semibold text-white">
-                  {volumeLabel} м³
-                </span>
+                <span className="text-base font-semibold text-white">{volumeLabel} м³</span>
               </div>
             </div>
           </div>
         </div>
 
         {displayVolume > 0 && displayVolume < 1 && (
-          <p className="text-sm font-medium text-[#31876D]">Минимальный объём — 1 м³</p>
+          <p className="text-sm font-medium text-[#31876D]">{t("booking.minVolume")}</p>
         )}
       </div>
     );
@@ -151,11 +164,11 @@ export default function CloudDimensions({
     return (
       <div className="rounded-2xl border border-[#00A991]/20 bg-[#E0F2FE] p-5">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm font-medium text-[#273655]">Тариф:</span>
+          <span className="text-sm font-medium text-[#273655]">{t("booking.cloud.tariff")}</span>
           <span className="text-base font-semibold text-[#31876D]">{selectedTariff.name}</span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-[#273655]">Фиксированный объем:</span>
+          <span className="text-sm font-medium text-[#273655]">{t("booking.cloud.fixedVolume")}</span>
           <span className="text-lg font-bold text-[#31876D]">
             {selectedTariff.baseVolume ?? selectedTariff.maxVolume ?? cloudVolumeDirect} м³
           </span>
@@ -164,9 +177,5 @@ export default function CloudDimensions({
     );
   }
 
-  return (
-    <p className="text-sm text-[#6B6B6B]">
-      Выберите тариф или режим &quot;Свои габариты&quot; для начала расчета
-    </p>
-  );
+  return <p className="text-sm text-[#6B6B6B]">{t("booking.cloud.selectTariffHint")}</p>;
 }

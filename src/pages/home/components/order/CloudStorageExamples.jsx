@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
+import { formatMessage } from "@/shared/i18n/formatMessage.js";
 
 /**
  * Информационная карусель «Что можно хранить в облачном хранении».
@@ -30,11 +32,11 @@ function formatVolume(volume) {
   return `${value.toLocaleString("ru-RU", { maximumFractionDigits: 2 })} м³`;
 }
 
-export default function CloudStorageExamples({
-  tariffs = [],
-  title = "Что можно хранить в облачном хранении",
-  subtitle = "Примерный объём вещей — чтобы прикинуть свой. Точную стоимость рассчитает калькулятор ниже.",
-}) {
+export default function CloudStorageExamples({ tariffs = [], title, subtitle }) {
+  const { t, c } = useLocale();
+  const resolvedTitle = title ?? t("cloud.examples.title");
+  const resolvedSubtitle = subtitle ?? c("volumeExamplesLead") ?? "";
+
   const items = useMemo(
     () =>
       tariffs.map((tariff) => ({
@@ -173,11 +175,13 @@ export default function CloudStorageExamples({
   const activeDot = ((index % total) + total) % total;
 
   return (
-    <section className="mb-10" aria-roledescription="карусель" aria-label={title}>
+    <section className="mb-10" aria-roledescription="карусель" aria-label={resolvedTitle}>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-[#273655] md:text-3xl">{title}</h2>
-          {subtitle && <p className="mt-2 max-w-2xl text-sm text-[#6B6B6B]">{subtitle}</p>}
+          <h2 className="text-2xl font-bold text-[#273655] md:text-3xl">{resolvedTitle}</h2>
+          {resolvedSubtitle && (
+            <p className="mt-2 max-w-2xl text-sm text-[#6B6B6B]">{resolvedSubtitle}</p>
+          )}
         </div>
 
         {canScroll && (
@@ -186,7 +190,7 @@ export default function CloudStorageExamples({
               type="button"
               onClick={() => handleManualStep(-1)}
               className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#31876D] bg-transparent text-[#31876D] transition-colors hover:bg-[#31876D]/10"
-              aria-label="Предыдущие примеры"
+              aria-label={t("cloud.examples.prev")}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path
@@ -202,7 +206,7 @@ export default function CloudStorageExamples({
               type="button"
               onClick={() => handleManualStep(1)}
               className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#31876D] bg-transparent text-[#31876D] transition-colors hover:bg-[#31876D]/10"
-              aria-label="Следующие примеры"
+              aria-label={t("cloud.examples.next")}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path
@@ -284,7 +288,7 @@ export default function CloudStorageExamples({
               key={item.id}
               type="button"
               onClick={() => handleDotClick(dotIndex)}
-              aria-label={`Показать пример: ${item.name}`}
+              aria-label={formatMessage(t("cloud.examples.show"), { name: item.name })}
               aria-current={dotIndex === activeDot ? "true" : undefined}
               className={`h-2 rounded-full transition-all ${
                 dotIndex === activeDot ? "w-6 bg-[#31876D]" : "w-2 bg-[#31876D]/30 hover:bg-[#31876D]/50"

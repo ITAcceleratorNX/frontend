@@ -18,6 +18,8 @@ import {
   computeLockerEndDateISO,
   isStartDateInPast,
 } from "./useLockerPricing";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
+import { formatMessage } from "@/shared/i18n/formatMessage.js";
 
 /** Бриф Extra Space: 4 000 ₸ в сутки за 1 м² */
 const CAMERA_PRICE_PER_M2_PER_DAY = 4000;
@@ -55,6 +57,7 @@ export default function StorageLockersSection({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, isAuthenticated } = useAuth();
+  const { t } = useLocale();
 
   const [warehouseId, setWarehouseId] = useState(null);
   const [volumeM3, setVolumeM3] = useState(() => {
@@ -96,16 +99,16 @@ export default function StorageLockersSection({
 
   const startDateError = useMemo(() => {
     if (isStartDateInPast(startDate, todayISO)) {
-      return "Дата начала не может быть в прошлом";
+      return t('booking.startPast');
     }
     return "";
-  }, [startDate, todayISO]);
+  }, [startDate, todayISO, t]);
 
   const daysError = useMemo(() => {
-    if (days < 1) return "Минимум 1 день";
-    if (days > 14) return "Максимум 14 дней";
+    if (days < 1) return t('booking.min1day');
+    if (days > 14) return t('booking.max14days');
     return "";
-  }, [days]);
+  }, [days, t]);
 
   const localFallbackPrice = useMemo(() => {
     const area = Number(volumeM3);
@@ -124,8 +127,8 @@ export default function StorageLockersSection({
   }, [isPriceLoading, serverTotalPrice, localFallbackPrice]);
 
   const priceLine = useMemo(() => {
-    return `${volumeM3} м² × ${days} сут. × 4 000 ₸/м²/сут`;
-  }, [volumeM3, days]);
+    return formatMessage(t('booking.priceLine'), { area: volumeM3, days });
+  }, [volumeM3, days, t]);
 
   const canSubmitBase =
     !startDateError &&
@@ -255,8 +258,7 @@ export default function StorageLockersSection({
         code === "PHONE_NOT_VERIFIED")
     ) {
       return {
-        userMessage:
-          "Телефон не верифицирован. Пожалуйста, верифицируйте номер телефона в профиле.",
+        userMessage: t('booking.phoneNotVerified'),
         shouldRedirect: true,
         redirectPath: "/personal-account",
         redirectState: { activeSection: "personal" },
@@ -264,7 +266,7 @@ export default function StorageLockersSection({
     }
     if (status === 401) {
       return {
-        userMessage: "Сессия истекла. Пожалуйста, войдите снова.",
+        userMessage: t('booking.sessionExpired'),
         shouldRedirect: true,
         redirectPath: "/login",
         redirectState: { from: "/" },
@@ -272,32 +274,27 @@ export default function StorageLockersSection({
     }
     if (status === 403 && code === "MAX_ORDERS_LIMIT_REACHED") {
       return {
-        userMessage:
-          "Достигнут лимит активных заказов. Свяжитесь с нами для увеличения лимита.",
+        userMessage: t('booking.maxOrders'),
         shouldRedirect: false,
       };
     }
     return {
-      userMessage:
-        message ||
-        "Не удалось создать заказ. Пожалуйста, проверьте данные и попробуйте снова.",
+      userMessage: message || t('booking.orderFail'),
       shouldRedirect: false,
     };
-  }, []);
+  }, [t]);
 
   const handleBook = useCallback(async () => {
     if (!canSubmit || isSubmitting) return;
 
     if (!isAuthenticated) {
-      showInfoToast("Авторизуйтесь, чтобы оформить заказ.");
+      showInfoToast(t('booking.authRequiredToast'));
       navigate("/login", { state: { from: "/" } });
       return;
     }
 
     if (!isUserRole && !(isAdminOrManager && selectedClientUser)) {
-      showErrorToast(
-        "Создание заказа доступно только клиентам с ролью USER или менеджерам с выбранным клиентом."
-      );
+      showErrorToast(t('booking.createOrderRole'));
       return;
     }
 
@@ -310,8 +307,7 @@ export default function StorageLockersSection({
           profileValidation.missingFields.length === 0 &&
           profileValidation.invalidFields.length === 0
         ) {
-          errorMessage =
-            "Пожалуйста, верифицируйте номер телефона в профиле перед созданием заказа.";
+          errorMessage = t('booking.phoneVerifyBefore');
         }
         showErrorToast(errorMessage);
         setTimeout(() => {
@@ -325,9 +321,12 @@ export default function StorageLockersSection({
     if (isAdminOrManager && selectedClientUser) {
       const clientValidation = validateUserProfile(selectedClientUser);
       if (!clientValidation.isValid) {
-        const clientName = selectedClientUser.name || selectedClientUser.company_name || 'Клиент';
+        const clientName = selectedClientUser.name || selectedClientUser.company_name || t('booking.client');
         showErrorToast(
-          `Профиль клиента «${clientName}» не заполнен. ${clientValidation.message}`
+          formatMessage(t('booking.clientProfileIncomplete'), {
+            name: clientName,
+            detail: clientValidation.message,
+          })
         );
         return;
       }
@@ -402,6 +401,7 @@ export default function StorageLockersSection({
     queryClient,
     translateCameraError,
     serverTotalPrice,
+    t,
   ]);
 
   const handleCallback = useCallback(() => {
@@ -413,7 +413,7 @@ export default function StorageLockersSection({
       <RightLockerForm
         locations={warehouses.map((w) => ({
           id: w.id,
-          label: w.name || `Склад #${w.id}`,
+          label: w.name || `${t('nav.warehouse')} #${w.id}`,
         }))}
         warehouseId={warehouseId}
         onWarehouseChange={setWarehouseId}

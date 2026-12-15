@@ -1,7 +1,8 @@
 import React from 'react';
 import SelectedBoxCard from './SelectedBoxCard.jsx';
 import CloudMonthStepper from './CloudMonthStepper.jsx';
-import { getMonthLabel } from '@/shared/lib/utils/monthLabel';
+import { getPeriodLabel } from '@/shared/lib/utils/monthLabel';
+import { useLocale } from '@/shared/context/LocaleContext.jsx';
 
 function formatMoney(value) {
   if (value == null || !Number.isFinite(Number(value))) return '—';
@@ -21,10 +22,12 @@ export default function MobileSelectedBoxDock({
   bookingReady,
   onBook,
 }) {
+  const { locale, t } = useLocale();
+
   if (!storage || storage.status !== 'VACANT') return null;
 
   const monthsNumber = Math.max(1, parseInt(individualMonths, 10) || 1);
-  const periodLabel = `За ${getMonthLabel(monthsNumber)}`;
+  const periodLabel = getPeriodLabel(monthsNumber, locale);
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[120] border-t border-[#e5e9ed] bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.12)] backdrop-blur lg:hidden">
@@ -32,7 +35,7 @@ export default function MobileSelectedBoxDock({
         <SelectedBoxCard storage={storage} selectedWarehouse={selectedWarehouse} />
         <CloudMonthStepper
           layout="inline"
-          label="Срок аренды"
+          label={t('booking.rentTerm')}
           value={individualMonths}
           onChange={setIndividualMonths}
         />
@@ -46,12 +49,10 @@ export default function MobileSelectedBoxDock({
             onClick={onBook}
             disabled={isSubmittingOrder || !bookingReady}
             className={`min-w-[160px] rounded-3xl px-5 py-3 text-sm font-semibold text-white transition-opacity ${
-              bookingReady
-                ? 'bg-[#31876D] hover:opacity-90'
-                : 'cursor-not-allowed bg-[#31876D]/40'
+              bookingReady ? 'bg-[#31876D] hover:opacity-90' : 'cursor-not-allowed bg-[#31876D]/40'
             }`}
           >
-            {isSubmittingOrder ? 'Создание…' : 'Забронировать бокс'}
+            {isSubmittingOrder ? t('booking.creating') : t('booking.bookBox')}
           </button>
         </div>
       </div>

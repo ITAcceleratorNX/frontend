@@ -9,6 +9,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import '../shared/styles/toast.css';
 import { AuthProvider } from '../shared/context/AuthContext';
 import { ThemeProvider, useTheme } from '../shared/context/ThemeContext';
+import { LocaleProvider } from '../shared/context/LocaleContext.jsx';
 import ResponseInterceptor from '../shared/components/ResponseInterceptor';
 import ScrollToTop from "../components/ScrollToTop.jsx";
 import CabinetThemeSync from '../shared/components/CabinetThemeSync.jsx';
@@ -149,18 +150,20 @@ const App = memo(() => {
       <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
-          <TrailingSlashRedirect>
-            <CabinetThemeSync />
-            <ScrollToTop />
-            <div className="font-sans">
-              <ResponseInterceptor />
-              <SSEProvider />
-              <Routing />
-              <FloatingWhatsAppButton />
-              <CookieConsentBanner />
-              <NotificationContainer />
-            </div>
-          </TrailingSlashRedirect>
+          <LocaleProvider>
+            <TrailingSlashRedirect>
+              <CabinetThemeSync />
+              <ScrollToTop />
+              <div className="font-sans">
+                <ResponseInterceptor />
+                <SSEProvider />
+                <Routing />
+                <FloatingWhatsAppButton />
+                <CookieConsentBanner />
+                <NotificationContainer />
+              </div>
+            </TrailingSlashRedirect>
+          </LocaleProvider>
         </BrowserRouter>
       </AuthProvider>
       </ThemeProvider>

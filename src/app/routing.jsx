@@ -1,4 +1,4 @@
-import { useCallback, useEffect, memo, useMemo, lazy, Suspense } from 'react';
+import { memo, useMemo, lazy, Suspense } from 'react';
 import { Navigate, useLocation, Routes, Route } from 'react-router-dom';
 import { useAuth } from '../shared/context/AuthContext';
 import UserOnlyRoute from '../shared/routes/UserOnlyRoute';
@@ -14,6 +14,7 @@ import PrivacyPolicyPage from '../pages/privacy-policy';
 import PublicOfferPage from '../pages/public-offer';
 import ThankYouPage from '../pages/thank-you';
 import NotFoundPage from '../pages/not-found';
+import KkRouteRedirect from '../shared/i18n/KkRouteRedirect.jsx';
 
 // LP-* pages are isolated and lazy-loaded to keep the main bundle small.
 // They are also intentionally NOT in the main menu and NOT in sitemap.xml.
@@ -29,18 +30,6 @@ const TopicPage = lazy(() => import('../pages/topics/TopicPage'));
 const BlogListPage = lazy(() => import('../pages/blog/BlogListPage'));
 const BlogArticlePage = lazy(() => import('../pages/blog/BlogArticlePage'));
 const CatalogsPage = lazy(() => import('../pages/katalogi/index'));
-const KkHomePage = lazy(() =>
-  import('../pages/kk/KkPages.jsx').then((m) => ({ default: m.KkHomePage })),
-);
-const KkIndividualPage = lazy(() =>
-  import('../pages/kk/KkPages.jsx').then((m) => ({ default: m.KkIndividualPage })),
-);
-const KkCloudPage = lazy(() =>
-  import('../pages/kk/KkPages.jsx').then((m) => ({ default: m.KkCloudPage })),
-);
-const KkStorageRoomPage = lazy(() =>
-  import('../pages/kk/KkPages.jsx').then((m) => ({ default: m.KkStorageRoomPage })),
-);
 
 // Heavy account UI — lazy to keep marketing pages lighter
 const LazyPersonalAccount = lazy(() => import('../pages/personal-account'));
@@ -50,11 +39,6 @@ const LazyAdminMovingOrder = lazy(() => import('../pages/personal-account/ui/Adm
 const LazyManagerMovingOrder = lazy(() => import('../pages/personal-account/ui/ManagerMovingOrder'));
 const LazyCourierRequestOrder = lazy(() => import('../pages/personal-account/ui/CourierRequestOrder'));
 
-const RouteLogger = memo(({ children }) => children);
-
-RouteLogger.displayName = 'RouteLogger';
-
-// Мемоизированный компонент загрузки
 const LoadingSpinner = memo(() => (
   <div className="min-h-screen flex items-center justify-center bg-white">
     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#1e2c4f]"></div>
@@ -189,11 +173,11 @@ const Routing = memo(() => {
     { path: "/blog", element: withSuspense(<BlogListPage />) },
     { path: "/blog/:slug", element: withSuspense(<BlogArticlePage />) },
     { path: "/katalogi", element: withSuspense(<CatalogsPage />) },
-    { path: "/kk", element: withSuspense(<KkHomePage />) },
-    { path: "/kk/individual-storage", element: withSuspense(<KkIndividualPage />) },
-    { path: "/kk/cloud-storage", element: withSuspense(<KkCloudPage />) },
-    { path: "/kk/storage-room", element: withSuspense(<KkStorageRoomPage />) },
-    { path: "/kk/moving", element: <Navigate to="/kk" replace /> },
+    { path: "/kk", element: <KkRouteRedirect /> },
+    { path: "/kk/individual-storage", element: <KkRouteRedirect /> },
+    { path: "/kk/cloud-storage", element: <KkRouteRedirect /> },
+    { path: "/kk/storage-room", element: <KkRouteRedirect /> },
+    { path: "/kk/moving", element: <KkRouteRedirect /> },
   ], []);
 
   const protectedRoutes = useMemo(() => [
@@ -244,21 +228,12 @@ const Routing = memo(() => {
     )), [userOnlyRoutes]);
   
   return (
-    <RouteLogger>
-      <Routes>
-        {/* Публичные маршруты */}
-        {publicRouteElements}
-        
-        {/* Защищенные маршруты */}
-        {protectedRouteElements}
-        
-        {/* Маршруты только для USER роли */}
-        {userOnlyRouteElements}
-        
-        {/* 404 для несуществующих маршрутов (noindex) */}
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </RouteLogger>
+    <Routes>
+      {publicRouteElements}
+      {protectedRouteElements}
+      {userOnlyRouteElements}
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 });
 

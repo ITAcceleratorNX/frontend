@@ -30,12 +30,6 @@ export const PAGE_SEO = {
       'Краткосрочное хранение чемоданов, сумок и коробок: от 1 дня до 2 недель. 4 000 ₸ в сутки за 1 м². Склад в ЖК «Комфорт Сити», бронь онлайн.',
     path: '/storage-room',
   },
-  moving: {
-    title: 'Хранение вещей при переезде в Алматы · Extra Space',
-    description:
-      'Храните вещи между старой и новой квартирой: бокс 3, 6 или 7 м² или облачное хранение за м³.',
-    path: '/moving',
-  },
   about: {
     title: 'Аренда склада для хранения вещей в Алматы | Extra Space',
     description:
@@ -56,21 +50,23 @@ export function absoluteUrl(path) {
   return `${SITE_ORIGIN}${normalized.replace(/\/$/, '')}`;
 }
 
-/** RU ↔ KK alternate links for bilingual marketing pages. */
-export function buildRuKkHreflang(ruPath, kkPath) {
+/**
+ * Hreflang for in-place RU/KK (один URL, язык в UI).
+ * Старые /kk/* редиректятся через KkRouteRedirect — в sitemap/hreflang не дублируем.
+ */
+export function buildRuKkHreflang(path) {
   return {
-    'ru-KZ': ruPath,
-    'kk-KZ': kkPath,
-    'x-default': ruPath,
+    'ru-KZ': path,
+    'kk-KZ': path,
+    'x-default': path,
   };
 }
 
 export const RU_KK_HREFLANG = {
-  home: buildRuKkHreflang('/', '/kk'),
-  individualStorage: buildRuKkHreflang('/individual-storage', '/kk/individual-storage'),
-  cloudStorage: buildRuKkHreflang('/cloud-storage', '/kk/cloud-storage'),
-  storageRoom: buildRuKkHreflang('/storage-room', '/kk/storage-room'),
-  moving: buildRuKkHreflang('/moving', '/kk/moving'),
+  home: buildRuKkHreflang('/'),
+  individualStorage: buildRuKkHreflang('/individual-storage'),
+  cloudStorage: buildRuKkHreflang('/cloud-storage'),
+  storageRoom: buildRuKkHreflang('/storage-room'),
 };
 
 export function buildSelfStorageJsonLd() {

@@ -8,8 +8,10 @@ import { useAuth } from '../../shared/context/AuthContext';
 import { ordersApi } from '../../shared/api/ordersApi';
 import { DISPLAY_PHONE, TEL_LINK } from '../../shared/components/CallbackRequestModal.jsx';
 import { buildWhatsAppLink } from '@/pages/lp/components/PhoneGatingModal.jsx';
+import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
 const ThankYouPage = () => {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -59,13 +61,13 @@ const ThankYouPage = () => {
 
           {/* Заголовок */}
           <h1 className="text-3xl md:text-4xl font-bold text-[#202422] mb-4">
-            {isPaymentSuccess ? 'Спасибо за оплату!' : 'Спасибо за заявку!'}
+            {isPaymentSuccess ? 'Спасибо за оплату!' : t('thanks.title')}
           </h1>
 
           <p className="text-gray-600 text-lg mb-3">
             {isPaymentSuccess
               ? 'Оплата прошла успешно.'
-              : 'Ваша заявка успешно отправлена!'}
+              : t('thanks.lead')}
           </p>
           <p className="text-gray-500 text-base mb-8">
             {isPaymentSuccess

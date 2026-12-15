@@ -5,7 +5,7 @@
   <url>
     <loc>https://extraspace.kz/</loc>
     <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk" />
+    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/" />
     <lastmod>2026-08-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -14,7 +14,7 @@
   <url>
     <loc>https://extraspace.kz/individual-storage</loc>
     <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/individual-storage" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk/individual-storage" />
+    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/individual-storage" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/individual-storage" />
     <lastmod>2026-08-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -23,7 +23,7 @@
   <url>
     <loc>https://extraspace.kz/cloud-storage</loc>
     <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/cloud-storage" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk/cloud-storage" />
+    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/cloud-storage" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/cloud-storage" />
     <lastmod>2026-08-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -32,7 +32,7 @@
   <url>
     <loc>https://extraspace.kz/storage-room</loc>
     <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/storage-room" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk/storage-room" />
+    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/storage-room" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/storage-room" />
     <lastmod>2026-08-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -139,42 +139,6 @@
     <lastmod>2026-08-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-  </url>
-  <url>
-    <loc>https://extraspace.kz/kk</loc>
-    <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/" />
-    <lastmod>2026-08-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://extraspace.kz/kk/individual-storage</loc>
-    <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/individual-storage" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk/individual-storage" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/individual-storage" />
-    <lastmod>2026-08-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://extraspace.kz/kk/cloud-storage</loc>
-    <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/cloud-storage" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk/cloud-storage" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/cloud-storage" />
-    <lastmod>2026-08-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://extraspace.kz/kk/storage-room</loc>
-    <xhtml:link rel="alternate" hreflang="ru-KZ" href="https://extraspace.kz/storage-room" />
-    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://extraspace.kz/kk/storage-room" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://extraspace.kz/storage-room" />
-    <lastmod>2026-08-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://extraspace.kz/about-warehouse-rental</loc>

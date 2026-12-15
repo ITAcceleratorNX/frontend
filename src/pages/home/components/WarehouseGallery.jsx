@@ -6,6 +6,8 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useLocale } from '@/shared/context/LocaleContext.jsx';
+import { formatMessage } from '@/shared/i18n/formatMessage.js';
 
 function basenameFromGlobKey(key) {
   const seg = key.split('/').pop() ?? key;
@@ -55,6 +57,7 @@ function preloadImageUrls(urls) {
 }
 
 function WarehouseGallery({ onBookInWarehouse }) {
+  const { t } = useLocale();
   const [startIndex, setStartIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -137,8 +140,8 @@ function WarehouseGallery({ onBookInWarehouse }) {
     <section className="w-full bg-white py-8 sm:py-12 md:py-16 lg:py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-[90rem] mx-auto">
-          <h2 className="text-center font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:mb-5 sm:text-3xl md:mb-6 md:text-4xl lg:text-5xl xl:text-6xl">
-            <span className="font-['Montserrat']">Г</span>алерея наших складов
+          <h2 className="mb-4 text-center font-soyuz-grotesk text-2xl font-bold lowercase text-[#202422] sm:mb-5 sm:text-3xl md:mb-6 md:text-4xl lg:text-5xl xl:text-6xl">
+            {t('gallery.title')}
           </h2>
 
           <div className="flex items-center gap-3 sm:gap-6 md:gap-8 lg:gap-12">
@@ -146,7 +149,7 @@ function WarehouseGallery({ onBookInWarehouse }) {
               type="button"
               onClick={handlePrev}
               disabled={!canGoPrev}
-              aria-label="Предыдущие фото"
+              aria-label={t('gallery.prev')}
               className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-[#31876D] text-white flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -162,11 +165,11 @@ function WarehouseGallery({ onBookInWarehouse }) {
                       type="button"
                       onClick={() => openLightbox(globalIndex)}
                       className="aspect-[3/4] min-h-[140px] sm:min-h-[200px] md:min-h-[260px] lg:min-h-[320px] rounded-xl overflow-hidden bg-gray-100 text-left ring-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#31876D] focus-visible:ring-offset-2"
-                      aria-label={`Открыть фото склада ${globalIndex + 1}`}
+                      aria-label={formatMessage(t('gallery.openPhoto'), { n: globalIndex + 1 })}
                     >
                       <img
                         src={slide.thumb}
-                        alt={`Склад Комфорт Сити ${globalIndex + 1}`}
+                        alt={formatMessage(t('gallery.altIndexed'), { n: globalIndex + 1 })}
                         className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                         decoding="async"
                         loading={idx === 0 && startIndex === 0 ? 'eager' : 'lazy'}
@@ -181,7 +184,7 @@ function WarehouseGallery({ onBookInWarehouse }) {
               type="button"
               onClick={handleNext}
               disabled={!canGoNext}
-              aria-label="Следующие фото"
+              aria-label={t('gallery.next')}
               className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-[#31876D] text-white flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -195,12 +198,12 @@ function WarehouseGallery({ onBookInWarehouse }) {
           className="max-w-[min(96vw,920px)] w-full gap-0 border-0 bg-[#0f1412] p-0 text-white shadow-2xl sm:rounded-2xl overflow-hidden [&>button]:right-3 [&>button]:top-3 [&>button]:text-white [&>button]:opacity-90 [&>button]:hover:opacity-100 [&>button]:ring-offset-[#0f1412]"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
-          <DialogTitle className="sr-only">Просмотр фото склада</DialogTitle>
+          <DialogTitle className="sr-only">{t('gallery.view')}</DialogTitle>
           <div className="relative flex h-[max(200px,min(78vh,720px))] w-full items-stretch justify-center bg-black/40">
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <img
                 src={lightboxSlide.display}
-                alt={`Склад, фото ${lightboxIndex + 1}`}
+                alt={formatMessage(t('gallery.altSlide'), { n: lightboxIndex + 1 })}
                 className="max-h-full max-w-full object-contain"
                 decoding="async"
               />
@@ -210,7 +213,7 @@ function WarehouseGallery({ onBookInWarehouse }) {
                 type="button"
                 onClick={handleLightboxPrev}
                 disabled={!canLightboxPrev}
-                aria-label="Предыдущее фото"
+                aria-label={t('gallery.lightboxPrev')}
                 className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#31876D] text-white shadow-lg outline-none ring-0 transition-colors hover:bg-[#2a735c] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1412] disabled:pointer-events-none disabled:bg-[#31876D]/40 sm:h-12 sm:w-12"
               >
                 <ChevronLeft className="h-6 w-6 sm:h-7 sm:w-7" />
@@ -222,7 +225,7 @@ function WarehouseGallery({ onBookInWarehouse }) {
                 type="button"
                 onClick={handleLightboxNext}
                 disabled={!canLightboxNext}
-                aria-label="Следующее фото"
+                aria-label={t('gallery.lightboxNext')}
                 className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#31876D] text-white shadow-lg outline-none ring-0 transition-colors hover:bg-[#2a735c] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1412] disabled:pointer-events-none disabled:bg-[#31876D]/40 sm:h-12 sm:w-12"
               >
                 <ChevronRight className="h-6 w-6 sm:h-7 sm:w-7" />
@@ -236,7 +239,7 @@ function WarehouseGallery({ onBookInWarehouse }) {
               disabled={typeof onBookInWarehouse !== 'function'}
               className="w-full rounded-2xl bg-[#31876D] py-3.5 px-4 text-center text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
             >
-              Подобрать бокс в этом складе
+              {t('gallery.book')}
             </button>
           </div>
         </DialogContent>

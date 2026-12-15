@@ -1,24 +1,28 @@
 import React, { useMemo } from "react";
 
 import { getCloudTierRows, resolveCloudTier } from "@/shared/config/cloudPricing.js";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 /**
  * Тарифы облака — Figma: 5 карточек в ряд, активная с обводкой #31876D.
  */
 export default function CloudPriceTiers({ tierPrices, currentVolume = 0 }) {
+  const { t, c } = useLocale();
   const rows = useMemo(() => getCloudTierRows(tierPrices), [tierPrices]);
+  const tierCopy = useMemo(() => c("cloudPriceTiers") ?? [], [c]);
   const activeType = currentVolume > 0 ? resolveCloudTier(currentVolume).priceType : null;
 
   return (
     <div>
       <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <h3 className="text-base font-bold text-[#202422] sm:text-lg">Цена за 1 м³ в месяц</h3>
-        <p className="text-sm text-[#6B6B6B]">Чем больше объём — тем дешевле куб</p>
+        <h3 className="text-base font-bold text-[#202422] sm:text-lg">{t("booking.cloud.tierTitle")}</h3>
+        <p className="text-sm text-[#6B6B6B]">{t("booking.cloud.tierLead")}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-        {rows.map((row) => {
+        {rows.map((row, index) => {
           const active = row.priceType === activeType;
+          const copyRow = tierCopy[index];
           return (
             <div
               key={row.priceType}
@@ -27,7 +31,7 @@ export default function CloudPriceTiers({ tierPrices, currentVolume = 0 }) {
               }`}
             >
               <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A918E]">
-                {row.label}
+                {copyRow?.volume ?? row.label}
               </dt>
               <dd className="mt-1 text-base font-bold text-[#31876D] sm:text-lg">
                 {row.priceLabel}

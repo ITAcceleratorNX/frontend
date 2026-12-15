@@ -1,6 +1,7 @@
 import React from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 const ACCENT = "#31876D";
 
@@ -13,6 +14,7 @@ export default function LockerStepper({
   labelIcon: LabelIcon,
   className,
 }) {
+  const { t } = useLocale();
   const dec = () => onChange(Math.max(min, value - 1));
   const inc = () => onChange(Math.min(max, value + 1));
 
@@ -41,7 +43,7 @@ export default function LockerStepper({
             "disabled:pointer-events-none disabled:opacity-35"
           )}
           style={{ color: ACCENT }}
-          aria-label="Уменьшить"
+          aria-label={t("booking.dim.less")}
         >
           <Minus className="h-4 w-4" strokeWidth={2.5} />
         </button>
@@ -58,7 +60,7 @@ export default function LockerStepper({
             "disabled:pointer-events-none disabled:opacity-35"
           )}
           style={{ color: ACCENT }}
-          aria-label="Увеличить"
+          aria-label={t("booking.dim.more")}
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} />
         </button>

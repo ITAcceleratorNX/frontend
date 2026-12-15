@@ -6,18 +6,22 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { useLocale } from '@/shared/context/LocaleContext.jsx';
 
 /**
  * FAQ accordion. Pass `items: [{ q, a }]`.
  * Icon: + closed / × open (ТЗ §15).
+ * Title defaults from shared/i18n/dictionary.js (`faq.title`).
  */
 function FAQAccordion({
   items = [],
-  title = 'Частые вопросы',
+  title,
   subtitle,
   id = 'faq',
   defaultOpenIndex = null,
 }) {
+  const { t } = useLocale();
+  const resolvedTitle = title ?? t('faq.title');
   const defaultValue =
     Number.isInteger(defaultOpenIndex) && defaultOpenIndex >= 0 && defaultOpenIndex < items.length
       ? `faq-${defaultOpenIndex}`
@@ -28,7 +32,7 @@ function FAQAccordion({
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <header className="mx-auto mb-10 max-w-3xl text-center">
           <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
-            {title}
+            {resolvedTitle}
           </h2>
           {subtitle && (
             <p className="mt-4 text-sm text-[#555A65] sm:text-base">{subtitle}</p>

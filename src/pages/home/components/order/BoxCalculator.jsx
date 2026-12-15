@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useMemo, memo, useEffect } from "react";
 import { Search } from "lucide-react";
 import { getLayoutBoxNames, isAllowedBoxAreaM2 } from "@/shared/lib/warehouseLayoutUtils";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
+import { formatMessage } from "@/shared/i18n/formatMessage.js";
 
 import { MEGA_TOWER_CEILING_M } from "@/shared/components/MegaTowerVolumeLegend.jsx";
 
@@ -8,13 +10,13 @@ import { MEGA_TOWER_CEILING_M } from "@/shared/components/MegaTowerVolumeLegend.
 const RANGE_FRACTION = 0.12;
 const RANGE_MIN_DELTA = 0.5;
 
-function pluralBoxes(n) {
+function pluralBoxes(n, t) {
   const abs = n % 100;
-  if (abs >= 11 && abs <= 14) return "боксов";
+  if (abs >= 11 && abs <= 14) return t("boxfit.box5");
   const d = n % 10;
-  if (d === 1) return "бокс";
-  if (d >= 2 && d <= 4) return "бокса";
-  return "боксов";
+  if (d === 1) return t("boxfit.box1");
+  if (d >= 2 && d <= 4) return t("boxfit.box2");
+  return t("boxfit.box5");
 }
 
 function formatM2(v) {
@@ -36,6 +38,7 @@ function BoxCalculator({
   onBoxSelect,
   initialSearchSize,
 }) {
+  const { t } = useLocale();
   const [inputValue, setInputValue] = useState(() =>
     initialSearchSize ? String(initialSearchSize) : "",
   );
@@ -57,7 +60,7 @@ function BoxCalculator({
 
   const isMegaWarehouse = useMemo(
     () => Boolean(selectedWarehouse?.name?.toLowerCase().includes("mega")),
-    [selectedWarehouse?.name]
+    [selectedWarehouse?.name],
   );
 
   const findMatchingBoxes = useCallback(
@@ -81,42 +84,56 @@ function BoxCalculator({
       if (inRange.length === 0) {
         return {
           boxes: [],
-          summary:
-            "Свободных боксов в этом диапазоне нет. Измените площадь или выберите другой ярус или склад.",
+          summary: t("booking.boxCalc.noBoxes"),
         };
       }
 
       const uniqueVol = [
-        ...new Set(
-          inRange.map((b) => Math.round(parseFloat(b.available_volume) * 100) / 100)
-        ),
+        ...new Set(inRange.map((b) => Math.round(parseFloat(b.available_volume) * 100) / 100)),
       ].sort((a, b) => a - b);
 
+      const boxWord = pluralBoxes(inRange.length, t);
       let summary;
       if (uniqueVol.length === 1) {
         const m2s = formatM2(uniqueVol[0]);
-        summary = isMegaWarehouse
-          ? `Найдено ${inRange.length} ${pluralBoxes(inRange.length)} — ${m2s} м² ≈ ${formatM2(
-              uniqueVol[0] * MEGA_TOWER_CEILING_M
-            )} м³ (потолки ${MEGA_TOWER_CEILING_M} м). Выберите на схеме.`
-          : `Найдено ${inRange.length} ${pluralBoxes(
-              inRange.length
-            )} размером ${m2s} м² — выберите на схеме.`;
+        if (isMegaWarehouse) {
+          const mega = formatMessage(t("booking.boxCalc.megaSuffix"), {
+            vol: formatM2(uniqueVol[0] * MEGA_TOWER_CEILING_M),
+            ceiling: MEGA_TOWER_CEILING_M,
+          });
+          summary = formatMessage(t("booking.boxCalc.foundSingle"), {
+            count: inRange.length,
+            boxes: boxWord,
+            m2: m2s,
+            mega,
+          });
+        } else {
+          summary = formatMessage(t("booking.boxCalc.foundSinglePlain"), {
+            count: inRange.length,
+            boxes: boxWord,
+            m2: m2s,
+          });
+        }
       } else {
-        const lo = formatM2(uniqueVol[0]);
-        const hi = formatM2(uniqueVol[uniqueVol.length - 1]);
-        summary = isMegaWarehouse
-          ? `Найдено ${inRange.length} ${pluralBoxes(inRange.length)} (${lo}–${hi} м², ≈ ${formatM2(
-              uniqueVol[0] * MEGA_TOWER_CEILING_M
-            )}–${formatM2(uniqueVol[uniqueVol.length - 1] * MEGA_TOWER_CEILING_M)} м³). Выберите на схеме.`
-          : `Найдено ${inRange.length} ${pluralBoxes(
-              inRange.length
-            )} (${lo}–${hi} м²) — выберите на схеме.`;
+        const loM = formatM2(uniqueVol[0]);
+        const hiM = formatM2(uniqueVol[uniqueVol.length - 1]);
+        const mega = isMegaWarehouse
+          ? formatMessage(t("booking.boxCalc.megaRangeSuffix"), {
+              lo: formatM2(uniqueVol[0] * MEGA_TOWER_CEILING_M),
+              hi: formatM2(uniqueVol[uniqueVol.length - 1] * MEGA_TOWER_CEILING_M),
+            })
+          : "";
+        summary = formatMessage(t("booking.boxCalc.foundRange"), {
+          count: inRange.length,
+          boxes: boxWord,
+          range: `${loM}–${hiM}`,
+          mega,
+        });
       }
 
       return { boxes: inRange, summary };
     },
-    [individualBoxes, isMegaWarehouse]
+    [individualBoxes, isMegaWarehouse, t],
   );
 
   useEffect(() => {
@@ -124,10 +141,6 @@ function BoxCalculator({
     onHighlightedBoxes?.([]);
   }, [selectedWarehouse?.id, selectedMap, onHighlightedBoxes]);
 
-  /**
-   * Авто-подсветка, когда из калькулятора product-страницы передан размер бокса.
-   * Срабатывает на смену значения и после того, как storageBoxes/склад готов.
-   */
   useEffect(() => {
     if (!initialSearchSize) return;
     if (individualBoxes.length === 0) return;
@@ -154,7 +167,7 @@ function BoxCalculator({
     (e) => {
       if (e.key === "Enter") handleSearch();
     },
-    [handleSearch]
+    [handleSearch],
   );
 
   const result = useMemo(() => {
@@ -170,12 +183,10 @@ function BoxCalculator({
 
   return (
     <div className="mb-4 flex flex-col gap-3" style={{ zIndex: 1 }}>
-      <p className="text-white text-sm font-medium text-center">
-        Введите нужный размер бокса
-      </p>
+      <p className="text-white text-sm font-medium text-center">{t("booking.boxCalc.prompt")}</p>
       {isMegaWarehouse && (
         <p className="text-white/85 text-xs text-center leading-snug px-2 max-w-md mx-auto">
-          Объём в м³ = площадь (м²) × {MEGA_TOWER_CEILING_M} м — высота потолков.
+          {formatMessage(t("booking.boxCalc.megaVolumeHint"), { ceiling: MEGA_TOWER_CEILING_M })}
         </p>
       )}
       <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-center">
@@ -199,7 +210,7 @@ function BoxCalculator({
           className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#273655] font-bold shadow-lg ring-2 ring-white/50 hover:bg-[#F0FDF4] hover:ring-white hover:shadow-xl transition-all whitespace-nowrap h-12 sm:h-12"
         >
           <Search className="w-5 h-5 shrink-0" strokeWidth={2.5} />
-          Найти
+          {t("booking.find")}
         </button>
       </div>
 

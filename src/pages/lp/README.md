@@ -94,8 +94,7 @@ src/pages/lp/
 │   ├── PhoneGatingModal.jsx      # модалка phone gating (state machine)
 │   └── TwoGisMap.jsx             # 2GIS карта с lazy-load (IntersectionObserver)
 ├── ArendaBoksaAlmaty/            # LP-1
-│   ├── index.jsx
-│   └── VolumeCalculator.jsx
+│   └── index.jsx
 ├── KameraHraneniyaAlmaty/        # LP-2
 │   └── index.jsx
 └── OblachnoeHranenieAlmaty/      # LP-3

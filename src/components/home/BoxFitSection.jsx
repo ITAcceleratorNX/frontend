@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 const SIZES = {
   "3": {
@@ -28,13 +29,13 @@ const SIZES = {
   },
 };
 
-function pluralizeBoxes(n) {
+function pluralizeBoxes(n, t) {
   const abs = Math.abs(n) % 100;
   const last = abs % 10;
-  if (abs > 10 && abs < 20) return "боксов";
-  if (last === 1) return "бокс";
-  if (last >= 2 && last <= 4) return "бокса";
-  return "боксов";
+  if (abs > 10 && abs < 20) return t("boxfit.box5");
+  if (last === 1) return t("boxfit.box1");
+  if (last >= 2 && last <= 4) return t("boxfit.box2");
+  return t("boxfit.box5");
 }
 
 function countVacantBoxes(warehouses, areas) {
@@ -58,6 +59,7 @@ function countVacantBoxes(warehouses, areas) {
  * «Что поместится в бокс?» — переключатель 3 / 6–7 м² + видео + CTA на схему.
  */
 export default function BoxFitSection({ warehouses = [], onSelectSize }) {
+  const { t } = useLocale();
   const [activeKey, setActiveKey] = useState("6-7");
   const videoRef = useRef(null);
   const sectionRef = useRef(null);
@@ -65,6 +67,8 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
   const [isPlaying, setIsPlaying] = useState(false);
 
   const active = SIZES[activeKey];
+  const fitText = activeKey === "3" ? t("boxfit.fit3") : t("boxfit.fit67");
+  const ctaLabel = activeKey === "3" ? t("boxfit.cta3") : t("boxfit.cta67");
   const vacantCount = useMemo(
     () => countVacantBoxes(warehouses, active.areas),
     [warehouses, active.areas]
@@ -134,17 +138,18 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                 id="box-fit-heading"
                 className="font-soyuz-grotesk mb-3 text-3xl font-bold lowercase leading-none text-[#202422] sm:text-4xl md:text-5xl"
               >
-                что поместится
-                <br />в бокс?
+                {t("boxfit.title1")}
+                <br />
+                {t("boxfit.title2")}
               </h2>
               <p className="mb-6 max-w-md text-sm leading-relaxed text-[#5C625F] sm:text-[15px] sm:leading-[23px]">
-                Выберите размер — бокс откроется и покажет, сколько вещей войдёт.
+                {t("boxfit.lead")}
               </p>
 
               <div
                 className="mb-5 inline-flex w-fit rounded-full bg-white p-1 shadow-sm"
                 role="tablist"
-                aria-label="Размер бокса"
+                aria-label={t("boxfit.tabAria")}
               >
                 {Object.values(SIZES).map((size) => {
                   const selected = size.key === activeKey;
@@ -168,8 +173,7 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
               </div>
 
               <p className="mb-3 text-sm leading-relaxed text-[#5C625F]">
-                <span className="font-semibold text-[#202422]">Поместится:</span>{" "}
-                {active.fitLabel.replace(/^Поместится:\s*/i, "")}
+                <span className="font-semibold text-[#202422]">{t("boxfit.fits")}</span> {fitText}
               </p>
 
               <p className="mb-6 flex items-center gap-2.5 text-sm font-medium text-[#31876D]">
@@ -178,19 +182,21 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                   <span className="relative h-2 w-2 rounded-full bg-[#31876D]" />
                 </span>
                 <span>
-                  Сейчас свободно{" "}
+                  {t("boxfit.freeNow")}{" "}
                   <span className="font-semibold">
-                    {vacantCount} {pluralizeBoxes(vacantCount)} {active.vacantLabel}
+                    {vacantCount} {pluralizeBoxes(vacantCount, t)} {active.vacantLabel}
                   </span>
                 </span>
               </p>
 
               <div className="mt-auto flex flex-col gap-3 rounded-full bg-white p-1.5 pl-5 shadow-sm sm:flex-row sm:items-center sm:gap-4">
                 <div className="min-w-0 flex-1 py-1">
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-[#5C625F]">от</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-[#5C625F]">
+                    {t("boxfit.from")}
+                  </p>
                   <p className="leading-none">
                     <span className="text-xl font-bold text-[#202422] sm:text-2xl">{active.priceLabel}</span>
-                    <span className="ml-1 text-sm font-medium text-[#5C625F]">/ мес</span>
+                    <span className="ml-1 text-sm font-medium text-[#5C625F]">{t("boxfit.month")}</span>
                   </p>
                 </div>
                 <button
@@ -198,7 +204,7 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                   onClick={() => onSelectSize?.(active.searchSize)}
                   className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#31876D] px-6 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:text-base"
                 >
-                  {active.ctaLabel}
+                  {ctaLabel}
                 </button>
               </div>
             </div>
@@ -217,7 +223,7 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                 onPause={() => setIsPlaying(false)}
                 onEnded={() => setIsPlaying(false)}
               >
-                Ваш браузер не поддерживает воспроизведение видео.
+                {t("video.unsupported")}
               </video>
 
               {!isPlaying && (
@@ -225,7 +231,7 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                   type="button"
                   onClick={handlePlayClick}
                   className="absolute inset-0 flex items-center justify-center bg-black/10 transition-opacity hover:bg-black/20"
-                  aria-label="Смотреть видео"
+                  aria-label={t("boxfit.watchVideo")}
                 >
                   <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-lg sm:h-20 sm:w-20">
                     <span
@@ -240,7 +246,7 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                 type="button"
                 onClick={replayVideo}
                 className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#202422] shadow-md transition hover:bg-white"
-                aria-label="Проиграть видео заново"
+                aria-label={t("boxfit.replay")}
               >
                 <RefreshCw className="h-4 w-4" aria-hidden />
               </button>

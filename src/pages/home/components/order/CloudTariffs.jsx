@@ -1,5 +1,6 @@
 import React from "react";
 import { Box } from "lucide-react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 export default function CloudTariffs({
                                          customTariff,
@@ -14,12 +15,13 @@ export default function CloudTariffs({
                                          setCloudDimensions,
                                          setCloudVolumeDirect
                                      }) {
+    const { t } = useLocale();
     return (
         <div className="mb-8">
             {/* Заголовок и кнопки навигации */}
             <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl md:text-3xl font-bold text-[#273655]">
-                    Тарифы:
+                    {t('booking.tariffs')}
                 </h2>
                 <div className="flex items-center gap-2">
                     <button
@@ -30,7 +32,7 @@ export default function CloudTariffs({
                                 ? "border-gray-300 text-gray-400 cursor-not-allowed bg-transparent"
                                 : "border-[#31876D] text-[#31876D] hover:bg-[#31876D]/10 cursor-pointer bg-transparent"
                         }`}
-                        aria-label="Предыдущий"
+                        aria-label={t('map.prevTariff')}
                     >
                         <svg
                             width="16"
@@ -56,7 +58,7 @@ export default function CloudTariffs({
                                 ? "border-gray-300 text-gray-400 cursor-not-allowed bg-transparent"
                                 : "border-[#31876D] text-[#31876D] hover:bg-[#31876D]/10 cursor-pointer bg-transparent"
                         }`}
-                        aria-label="Следующий"
+                        aria-label={t('map.nextTariff')}
                     >
                         <svg
                             width="16"

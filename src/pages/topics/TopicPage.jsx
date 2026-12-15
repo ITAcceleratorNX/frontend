@@ -10,33 +10,38 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqPageJsonLd,
 } from '../../shared/seo/pageMeta.js';
-import { TOPIC_PAGES, TOPIC_NAV_LINKS, BOX_PRICE_ROWS } from './topicConfigs.js';
+import { BOX_PRICE_ROWS } from './topicConfigs.js';
+import { getLocalizedTopic, getTopicNavLinks } from './topicCopy.js';
 import { BOX_PRICE_NOTE } from '../../shared/seo/siteContent.js';
 import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import NotFoundPage from '../not-found/index.jsx';
+import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
 export default function TopicPage({ slug: slugProp }) {
   const params = useParams();
   const navigate = useNavigate();
+  const { locale, t } = useLocale();
   const slug = slugProp || params.slug;
-  const topic = TOPIC_PAGES[slug];
+  const topic = slug ? getLocalizedTopic(slug, locale) : null;
+
+  const priceNote = locale === 'kk' ? t('prices.boxNote') : BOX_PRICE_NOTE;
 
   const jsonLd = useMemo(() => {
     if (!topic) return null;
     return [
       buildBreadcrumbJsonLd([
-        { name: 'Главная', path: '/' },
+        { name: t('topic.nav.home'), path: '/' },
         { name: topic.h1, path: topic.path },
       ]),
       buildFaqPageJsonLd(topic.faq),
     ];
-  }, [topic]);
+  }, [topic, t]);
 
   if (!topic) {
     return <NotFoundPage />;
   }
 
-  const otherTopics = TOPIC_NAV_LINKS.filter((item) => item.slug !== slug);
+  const otherTopics = getTopicNavLinks(locale).filter((item) => item.slug !== slug);
 
   return (
     <ServiceShell>
@@ -79,14 +84,16 @@ export default function TopicPage({ slug: slugProp }) {
         <section className="w-full bg-white py-14 lg:py-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <header className="mx-auto mb-8 max-w-3xl text-center">
-              <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">Цены</h2>
-              <p className="mt-3 text-sm text-[#5C625F]">{BOX_PRICE_NOTE}</p>
+              <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
+                {t('topic.prices')}
+              </h2>
+              <p className="mt-3 text-sm text-[#5C625F]">{priceNote}</p>
             </header>
             <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
               <div className="grid grid-cols-3 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
-                <div className="p-4">Размер</div>
-                <div className="p-4">Нижний ярус</div>
-                <div className="p-4">Верхний ярус</div>
+                <div className="p-4">{t('prices.size')}</div>
+                <div className="p-4">{t('prices.lower')}</div>
+                <div className="p-4">{t('prices.upper')}</div>
               </div>
               {BOX_PRICE_ROWS.map((row) => (
                 <div key={row.size} className="grid grid-cols-3 border-t border-[#e5e9ed] text-sm text-[#374151]">
@@ -102,7 +109,7 @@ export default function TopicPage({ slug: slugProp }) {
 
       <UsefulGrid
         id="preimuschestva"
-        title="Почему Extra Space"
+        title={t('service.why')}
         items={topic.benefits}
         columns={4}
         background="bg-white"
@@ -110,7 +117,7 @@ export default function TopicPage({ slug: slugProp }) {
 
       <UsefulGrid
         id="kak-rabotaet"
-        title="Как это работает"
+        title={t('service.how')}
         items={topic.steps}
         columns={3}
         background="bg-[#F7FAF9]"
@@ -125,20 +132,28 @@ export default function TopicPage({ slug: slugProp }) {
 
       <FAQAccordion
         items={topic.faq}
-        title="Частые вопросы"
-        subtitle="Не нашли ответ — напишите в WhatsApp или оставьте заявку на бронирование."
+        title={t('faq.title')}
+        subtitle={t('topic.faq.subtitle')}
       />
 
       <section className="w-full border-t border-gray-100 bg-white py-14 lg:py-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-soyuz-grotesk mb-6 text-center text-2xl font-bold text-[#202422] sm:text-3xl">
-            Смотрите также
+            {t('service.also')}
           </h2>
           <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ...otherTopics.map((item) => ({ to: item.to, label: item.label, title: item.title })),
-              { to: '/individual-storage', label: 'Индивидуальное хранение', title: 'Аренда бокса' },
-              { to: '/cloud-storage', label: 'Облачное хранение', title: 'Хранение за объём' },
+              {
+                to: '/individual-storage',
+                label: t('topic.link.individual'),
+                title: t('topic.link.individualTitle'),
+              },
+              {
+                to: '/cloud-storage',
+                label: t('topic.link.cloud'),
+                title: t('topic.link.cloudTitle'),
+              },
             ].map((item) => (
               <Link
                 key={item.to + item.label}

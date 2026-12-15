@@ -1,26 +1,21 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Box, KeyRound, Luggage } from "lucide-react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
-const EXPLAINER_ITEMS = [
-  {
-    Icon: KeyRound,
-    title: "Нужен личный доступ",
-    text: "Подойдет индивидуальное хранение — вы арендуете личный закрытый бокс, сами размещаете вещи и получаете доступ к ним в любое удобное время.",
-  },
-  {
-    Icon: Box,
-    title: "Не нужен постоянный доступ к вещам",
-    text: "Подойдет облачное хранение — вещи размещаются на складе Extra Space без аренды отдельного бокса и выдаются по вашему запросу.",
-  },
-  {
-    Icon: Luggage,
-    title: "Оставить вещи ненадолго",
-    text: "Подойдет камера хранения — вы оставляете чемоданы, сумки и личные вещи на короткий срок от 1 дня до 2 недель без долгого договора.",
-  },
-];
+const EXPLAINER_ICONS = [KeyRound, Box, Luggage];
 
 export default function StorageFormatsExplainerSection() {
+  const { t, c } = useLocale();
+
+  const explainerItems = useMemo(() => {
+    const blocks = c("formatExplainer") ?? [];
+    return blocks.map((item, index) => ({
+      ...item,
+      Icon: EXPLAINER_ICONS[index] ?? Box,
+    }));
+  }, [c]);
+
   return (
     <section className="w-full bg-white py-12 sm:py-14 lg:py-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -33,15 +28,15 @@ export default function StorageFormatsExplainerSection() {
         >
           <div className="lg:col-span-5">
             <h2 className="font-soyuz-grotesk text-3xl font-bold lowercase leading-tight text-[#202422] sm:text-4xl md:text-5xl">
-              какой формат подойдет именно вам?
+              {t("explainer.title")}
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
-              Выберите формат под задачу: постоянный личный доступ, хранение без постоянного доступа к вещам или краткосрочное размещение.
+              {t("explainer.lead")}
             </p>
           </div>
 
           <div className="space-y-3 lg:col-span-7">
-            {EXPLAINER_ITEMS.map((item, index) => (
+            {explainerItems.map((item, index) => (
               <motion.article
                 key={item.title}
                 className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"

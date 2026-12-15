@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import ServiceShell from '../services/components/ServiceShell.jsx';
@@ -7,7 +6,9 @@ import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from '../../shared/seo/page
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import CallbackRequestSection from '../../shared/components/CallbackRequestSection.jsx';
 import NotFoundPage from '../not-found/index.jsx';
-import { getPostBySlug, buildBlogPostingJsonLd } from './posts.js';
+import { buildBlogPostingJsonLd } from './posts.js';
+import { getLocalizedPostBySlug } from './getLocalizedPost.js';
+import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
 function PostBlocks({ blocks = [], content = [] }) {
   if (blocks.length > 0) {
@@ -59,14 +60,16 @@ function PostBlocks({ blocks = [], content = [] }) {
 
 export default function BlogArticlePage() {
   const { slug } = useParams();
-  const post = getPostBySlug(slug);
+  const { t, locale } = useLocale();
+  const post = getLocalizedPostBySlug(slug, locale);
+  const dateLocale = locale === 'kk' ? 'kk-KZ' : 'ru-KZ';
 
   if (!post) return <NotFoundPage />;
 
   const jsonLd = [
     buildBreadcrumbJsonLd([
-      { name: 'Главная', path: '/' },
-      { name: 'Блог', path: '/blog' },
+      { name: t('service.home'), path: '/' },
+      { name: t('nav.blog'), path: '/blog' },
       { name: post.title, path: `/blog/${post.slug}` },
     ]),
     buildBlogPostingJsonLd(post),
@@ -99,7 +102,7 @@ export default function BlogArticlePage() {
               to="/blog"
               className="text-sm font-semibold text-[#31876D] hover:underline"
             >
-              ← Все статьи
+              {t('blog.all')}
             </Link>
             {post.tags?.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -117,7 +120,7 @@ export default function BlogArticlePage() {
               {post.title}
             </h1>
             <time className="mt-3 block text-sm text-[#6B7280]" dateTime={post.date}>
-              {new Date(post.date).toLocaleDateString('ru-KZ', {
+              {new Date(post.date).toLocaleDateString(dateLocale, {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
@@ -130,8 +133,8 @@ export default function BlogArticlePage() {
           <PostBlocks blocks={post.blocks} content={post.content} />
 
           {post.links?.length > 0 && (
-            <nav className="mt-10 border-t border-gray-100 pt-8" aria-label="Связанные страницы">
-              <p className="mb-3 text-sm font-semibold text-[#273655]">Полезные ссылки</p>
+            <nav className="mt-10 border-t border-gray-100 pt-8" aria-label={t('blog.relatedNav')}>
+              <p className="mb-3 text-sm font-semibold text-[#273655]">{t('blog.links')}</p>
               <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 {post.links.map((link) => (
                   <li key={link.href}>
@@ -149,23 +152,21 @@ export default function BlogArticlePage() {
           )}
 
           <div className="mt-10 rounded-2xl border border-gray-200 bg-[#F7FAF9] p-5 sm:p-6">
-            <p className="mb-4 text-sm text-[#5C625F]">
-              Готовы сдать вещи на хранение? Оставьте заявку — менеджер уточнит объём и срок.
-            </p>
+            <p className="mb-4 text-sm text-[#5C625F]">{t('blog.ctaLead')}</p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={scrollToCallback}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#31876D] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#2a7260]"
               >
-                Оставить заявку
+                {t('blog.leaveLead')}
               </button>
               {post.relatedTo && (
                 <Link
                   to={post.relatedTo}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#31876D] px-6 text-sm font-semibold text-[#31876D] transition-colors hover:bg-white"
                 >
-                  Перейти к услуге
+                  {t('blog.toService')}
                   <ChevronRight size={16} aria-hidden />
                 </Link>
               )}
@@ -175,7 +176,7 @@ export default function BlogArticlePage() {
       </article>
 
       {post.faq?.length > 0 && (
-        <FAQAccordion items={post.faq} title="Частые вопросы" defaultOpenIndex={0} />
+        <FAQAccordion items={post.faq} title={t('faq.title')} defaultOpenIndex={0} />
       )}
 
       <CallbackRequestSection />

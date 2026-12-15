@@ -16,6 +16,7 @@ import {
 } from './CallbackRequestModal.jsx';
 import { Input } from '@/components/ui';
 import { Button } from '@/components/ui';
+import { useLocale } from '../context/LocaleContext.jsx';
 
 const buildLeadPayload = (formData) => {
   const base = { ...formData, name: formData.name.trim(), phone: normalizePhoneForSubmit(formData.phone) };
@@ -31,6 +32,7 @@ const buildLeadPayload = (formData) => {
 
 const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
   const navigate = useNavigate();
+  const { t } = useLocale();
   const [formData, setFormData] = useState({ name: '', phone: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -41,7 +43,7 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
-      showErrorToast('Введите имя');
+      showErrorToast(t('callback.error.name'));
       return;
     }
     const phoneError = validateKzPhone(formData.phone, { required: true });
@@ -54,7 +56,7 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
       const response = await api.post('/submit-lead', buildLeadPayload(formData));
       if (response?.data?.success) {
         navigate("/thank-you");
-        showSuccessToast('Заявка отправлена! Мы свяжемся с вами в ближайшее время.');
+        showSuccessToast(t('callback.success'));
         setFormData({ name: '', phone: '' });
         if (typeof window !== 'undefined') {
           localStorage.removeItem('prep_storage_type');
@@ -67,11 +69,13 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
       }
     } catch (err) {
       console.error(err);
-      showErrorToast('Не удалось отправить данные. Попробуйте позже.');
+      showErrorToast(t('callback.error.send'));
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const blockTitle = t('callback.title.block');
 
   return (
     <section id="callback-request-section" className="w-full bg-white py-12 sm:py-16 lg:py-20">
@@ -80,11 +84,11 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
           <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
             {/* Левая колонка */}
             <div className="flex-1 w-full lg:max-w-[45%] space-y-4">
-              <h2 className="font-soyuz-grotesk text-3xl sm:text-4xl lg:text-5xl font-bold text-[#202422] leading-tight">
-                ЗАКАЗАТЬ<br />ОБРАТНЫЙ ЗВОНОК
+              <h2 className="font-soyuz-grotesk text-3xl sm:text-4xl lg:text-5xl font-bold text-[#202422] leading-tight whitespace-pre-line">
+                {blockTitle}
               </h2>
               <p className="text-sm text-gray-600">
-                Зарегистрируйтесь и бронируйте бокс самостоятельно — быстро и без ожидания звонка
+                {t('callback.registerHint')}
               </p>
               {showRegisterPrompt && (
                 <div className="pt-2">
@@ -93,7 +97,7 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
                     onClick={() => navigate('/login', { state: { from: '/' } })}
                     className="inline-flex items-center gap-2 text-[#31876D] font-medium hover:opacity-80 transition-opacity"
                   >
-                    <span>Войти</span>
+                    <span>{t('auth.login')}</span>
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -103,14 +107,14 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
             {/* Правая колонка */}
             <div className="flex-1 w-full lg:max-w-[55%] space-y-4">
               <p className="text-sm text-gray-600">
-                Оставьте контакты, и мы перезвоним, чтобы ответить на вопросы и помочь с подбором бокса.
+                {t('callback.desc')}
               </p>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-x-3 gap-y-4">
                   <div className="relative min-w-0">
                     <Input
                       type="text"
-                      placeholder="Ваше имя"
+                      placeholder={t('callback.name')}
                       value={formData.name}
                       onChange={(e) => handleInputChange('name', e.target.value)}
                       className="h-12 w-full rounded-xl border border-gray-300 bg-white pl-3 pr-10 text-[#373737] placeholder:text-gray-400"
@@ -123,13 +127,13 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
                     <PhoneInput
                       value={formData.phone}
                       onChange={(value) => handleInputChange('phone', value)}
-                      placeholder="Телефон"
+                      placeholder={t('callback.phone')}
                       inputClassName="h-12 w-full rounded-xl border-gray-300 bg-white pl-3 pr-10 text-[#373737] placeholder:text-gray-400"
                     />
                     <Phone className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
                   </div>
                   <div className="hidden sm:block h-12 px-8 shrink-0 opacity-0 pointer-events-none select-none" aria-hidden="true">
-                    Отправить заявку
+                    {t('callback.submit')}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -138,10 +142,10 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
                     disabled={isSubmitting}
                     className="h-12 px-8 rounded-xl bg-[#31876D] text-base font-semibold text-white hover:bg-[#2a7260] transition-colors disabled:opacity-70 shrink-0"
                   >
-                    {isSubmitting ? 'Отправка...' : 'Отправить заявку'}
+                    {isSubmitting ? t('callback.sending') : t('callback.submit')}
                   </Button>
                   <p className="text-sm text-gray-600">
-                    Или позвоните нам:{' '}
+                    {t('callback.orCallColon')}{' '}
                     <a href={TEL_LINK} className="text-[#31876D] underline hover:opacity-80">
                       {DISPLAY_PHONE}
                     </a>
@@ -151,7 +155,7 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="shrink-0"
-                    aria-label="WhatsApp"
+                    aria-label={t('callback.wa')}
                   >
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="#128C7E" xmlns="http://www.w3.org/2000/svg" className="hover:opacity-80 transition-opacity">
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>

@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import {
   CloudUpload,
   Truck,
@@ -19,86 +19,59 @@ import ServiceShell from './components/ServiceShell.jsx';
 import PageSeo from '../../shared/seo/PageSeo.jsx';
 import { PAGE_SEO, buildBreadcrumbJsonLd, buildFaqPageJsonLd, RU_KK_HREFLANG } from '../../shared/seo/pageMeta.js';
 import ServiceHero from './components/ServiceHero.jsx';
+import { useLocale } from '../../shared/context/LocaleContext.jsx';
 import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
-import {
-  CLOUD_FAQ_EXTRA,
-  CLOUD_PICKUP_FAQ,
-  CLOUD_PRICE_EXAMPLE,
-  CLOUD_WAREHOUSE_NOTE,
-  CLOUD_VOLUME_EXAMPLES,
-  DELIVERY_HOW_ANSWER,
-} from '../../shared/seo/siteContent.js';
 import CloudPriceTiers from '../home/components/order/CloudPriceTiers.jsx';
 
+const STEP_ICONS = [CloudUpload, Truck, Camera, Package];
+const WHO_ICONS = [Home, Building2];
+const STORE_ICONS = [Shirt, Baby, Archive, Boxes];
 const VOLUME_EXAMPLE_ICONS = [Package, Disc, Bike, Ruler];
-
-const STEPS = [
-  {
-    num: '1',
-    Icon: CloudUpload,
-    title: 'Оформляете заявку на сайте',
-    text: 'Указываете ориентировочный объём вещей, менеджер уточняет детали хранения.',
-  },
-  {
-    num: '2',
-    Icon: Truck,
-    title: 'Передаёте вещи на хранение',
-    text: DELIVERY_HOW_ANSWER,
-  },
-  {
-    num: '3',
-    Icon: Camera,
-    title: 'Маркируем и фотографируем',
-    text: 'Каждая коробка с QR-меткой и фото — видно в приложении в любой момент.',
-  },
-  {
-    num: '4',
-    Icon: Package,
-    title: 'Получаете вещи обратно по запросу',
-    text: 'Получаете вещи по запросу — забираете на складе или заказываете платную доставку Extra Space.',
-  },
-];
-
-const WHO_FITS = [
-  { Icon: Home, title: 'Для дома', text: 'Маленькая квартира, мало свободного места или вещи нужны только время от времени — храните их на складе без аренды отдельного бокса.' },
-  { Icon: Building2, title: 'Для бизнеса', text: 'Интернет-магазины, маркетплейсы, офисы, event-агентства — платите только за объём.' },
-];
-
-const WHAT_TO_STORE = [
-  { Icon: Shirt, title: 'Сезонная одежда', text: 'Зимние и летние вещи, обувь — на полгода, без шкафов.' },
-  { Icon: Baby, title: 'Детские вещи', text: 'Коляски, кроватки, одежда «на вырост» — освободите комнату.' },
-  { Icon: Archive, title: 'Архивы и документы', text: 'Редко нужны, но выбросить жалко — маркируем и выдадим по запросу.' },
-  { Icon: Boxes, title: 'Товарные остатки', text: 'Маркетплейсы и интернет-магазины: товар, упаковка, возвраты.' },
-];
-
-const FAQ_ITEMS = [
-  ...CLOUD_FAQ_EXTRA,
-  { q: 'Минимальный срок?', a: 'От 1 месяца. Дальше — гибкое продление с любого числа месяца.' },
-  {
-    q: 'Как платить — картой или безналом?',
-    a: 'Физлица — картой онлайн или СМС-подтверждением. Юр.лица — безналом по счёту, договор и акт высылаем сразу после приёма вещей на склад.',
-  },
-  {
-    q: 'Что нельзя сдавать?',
-    a: 'Скоропортящиеся продукты, легковоспламеняющиеся жидкости, оружие, наркотические вещества, живые растения и животные. Полный список — в договоре.',
-  },
-  {
-    q: 'Я могу приехать на склад и забрать сам?',
-    a: 'Нет, в облачном формате доступ только у сотрудников. Если нужен прямой доступ — выбирайте индивидуальное хранение от 1 месяца.',
-  },
-  CLOUD_PICKUP_FAQ,
-  {
-    q: 'Есть ли договор для юр.лиц?',
-    a: 'Да: договор, счёт и акт. Подключение «как офис» — только безнал.',
-  },
-];
 
 export default function CloudStoragePage() {
   const schemeRef = useRef(null);
+  const { t, c } = useLocale();
+
+  const steps = useMemo(
+    () =>
+      (c('cloudSteps') ?? []).map((item, index) => ({
+        ...item,
+        Icon: STEP_ICONS[index],
+      })),
+    [c],
+  );
+
+  const whoFits = useMemo(
+    () =>
+      (c('cloudWhoFits') ?? []).map((item, index) => ({
+        ...item,
+        Icon: WHO_ICONS[index],
+      })),
+    [c],
+  );
+
+  const whatToStore = useMemo(
+    () =>
+      (c('cloudWhatStore') ?? []).map((item, index) => ({
+        ...item,
+        Icon: STORE_ICONS[index],
+      })),
+    [c],
+  );
+
+  const volumeExamples = useMemo(() => c('cloudVolumeExamples') ?? [], [c]);
+  const priceExample = c('cloudPriceExample');
+  const warehouseNote = c('cloudWarehouseNote');
+  const volumeLead = c('volumeExamplesLead');
+
+  const faqItems = useMemo(
+    () => [...(c('cloudFaq') ?? []), ...(c('cloudFaqExtra') ?? [])],
+    [c],
+  );
 
   const scrollToBooking = useCallback(() => {
     document.getElementById('booking-scheme')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -114,36 +87,36 @@ export default function CloudStoragePage() {
         ogLocale="ru_KZ"
         jsonLd={[
           buildBreadcrumbJsonLd([
-            { name: 'Главная', path: '/' },
-            { name: 'Облачное хранение', path: PAGE_SEO.cloudStorage.path },
+            { name: t('service.home'), path: '/' },
+            { name: t('service.cloud.badge'), path: PAGE_SEO.cloudStorage.path },
           ]),
-          buildFaqPageJsonLd(FAQ_ITEMS),
+          buildFaqPageJsonLd(faqItems),
         ]}
         jsonLdId="cloud"
       />
 
       <ServiceHero
-        badge="Облачное хранение"
-        title="Облачное хранение вещей в Алматы"
-        description="Храним вещи без аренды отдельного бокса. Платите за объём: от 10 000 ₸ за 1 м³ в месяц, чем больше объём — тем дешевле. Минимальный объём — 1 м³."
-        ctaLabel="Рассчитать стоимость"
+        badge={t('service.cloud.badge')}
+        title={t('service.cloud.title')}
+        description={t('service.cloud.desc')}
+        ctaLabel={t('service.cloud.cta')}
         onCtaClick={scrollToBooking}
         videoSrc="/videos/oblachnoe-hranenie.mp4"
         videoPoster="/videos/oblachnoe-hranenie-poster.jpg"
-        videoTitle="Облачное хранение — Extra Space"
+        videoTitle={t('service.cloud.badge')}
       />
 
       <section id="primery-obyoma" className="w-full bg-[#F7FAF9] py-14 lg:py-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-soyuz-grotesk mb-2 text-center text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
-            Примеры объёма
+            {t('service.volumeExamples')}
           </h2>
           <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-[#5C625F]">
-            Ориентиры для расчёта. Точную стоимость покажет калькулятор ниже.
+            {volumeLead}
           </p>
           <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            {CLOUD_VOLUME_EXAMPLES.map((item, index) => {
-              const Icon = VOLUME_EXAMPLE_ICONS[index] || PackageIcon;
+            {volumeExamples.map((item, index) => {
+              const Icon = VOLUME_EXAMPLE_ICONS[index] || Package;
               return (
                 <article
                   key={item.title}
@@ -165,13 +138,13 @@ export default function CloudStoragePage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <header className="mx-auto mb-8 max-w-3xl text-center">
             <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
-              Цены облачного хранения
+              {t('service.cloudPrices')}
             </h2>
-            <p className="mt-3 text-sm text-[#5C625F]">{CLOUD_PRICE_EXAMPLE}</p>
+            <p className="mt-3 text-sm text-[#5C625F]">{priceExample}</p>
           </header>
           <div className="mx-auto max-w-4xl rounded-3xl border border-[#e5e9ed] bg-[#F7FAF9] p-5 sm:p-7">
             <CloudPriceTiers />
-            <p className="mt-4 text-center text-sm text-[#5C625F]">{CLOUD_WAREHOUSE_NOTE}</p>
+            <p className="mt-4 text-center text-sm text-[#5C625F]">{warehouseNote}</p>
           </div>
         </div>
       </section>
@@ -182,9 +155,9 @@ export default function CloudStoragePage() {
 
       <UsefulGrid
         id="kak-rabotaet"
-        title="Как работает"
-        subtitle="Удобный сервис хранения: заявка, размещение вещей, фото-каталог в приложении и получение по запросу."
-        items={STEPS}
+        title={t('service.how')}
+        subtitle={c('cloudHowSub')}
+        items={steps}
         columns={4}
         background="bg-[#F7FAF9]"
         ordered
@@ -193,24 +166,24 @@ export default function CloudStoragePage() {
 
       <UsefulGrid
         id="komu"
-        title="Кому подходит"
-        items={WHO_FITS}
+        title={t('service.who')}
+        items={whoFits}
         columns={2}
         background="bg-white"
       />
 
       <UsefulGrid
         id="chto-hranit"
-        title="Что удобно хранить"
-        items={WHAT_TO_STORE}
+        title={t('service.whatStore')}
+        items={whatToStore}
         columns={4}
         background="bg-[#F7FAF9]"
       />
 
       <FAQAccordion
-        items={FAQ_ITEMS}
-        title="Частые вопросы про облачное хранение"
-        subtitle="Если не нашли ответ — оставьте контакт выше, и мы перезвоним."
+        items={faqItems}
+        title={t('faq.cloud.title')}
+        subtitle={t('faq.subtitle.contact')}
       />
 
       <ServiceFactsBlock />

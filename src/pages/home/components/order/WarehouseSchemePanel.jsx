@@ -1,6 +1,7 @@
 import React, {memo} from "react";
 import { Dropdown } from "../../../../shared/components/Dropdown.jsx";
 import BoxCalculator from "./BoxCalculator.jsx";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 function WarehouseSchemePanel({ dropdownItems = [],
                                   selectedWarehouse = "",
@@ -13,6 +14,7 @@ function WarehouseSchemePanel({ dropdownItems = [],
                                   onBoxSelect,
                                   initialSearchSize,
                               }) {
+    const { t } = useLocale();
 
     return (
         <div
@@ -37,7 +39,7 @@ function WarehouseSchemePanel({ dropdownItems = [],
                       items={Array.isArray(dropdownItems) ? dropdownItems : []}
                       value={selectedWarehouse ? (selectedWarehouse.id ?? selectedWarehouse.value) : undefined}
                       onChange={(_, item) => setSelectedWarehouse(item)}
-                      placeholder="Выберите склад"
+                      placeholder={t('booking.chooseWarehouse')}
                       searchable={false}
                       getKey={(w) => w.id}
                       getLabel={(w) => w.name}
@@ -52,7 +54,7 @@ function WarehouseSchemePanel({ dropdownItems = [],
                     <button
                         onClick={() => mapRef?.current?.zoomIn?.()}
                         className="w-10 h-10 rounded-full bg-[#A8E6CF] text-gray-600 flex items-center justify-center hover:bg-[#90D4B8] transition-colors shadow-md font-bold text-xl"
-                        aria-label="Увеличить"
+                        aria-label={t('map.zoomIn')}
                     >
                         +
                     </button>
@@ -60,7 +62,7 @@ function WarehouseSchemePanel({ dropdownItems = [],
                     <button
                         onClick={() => mapRef?.current?.zoomOut?.()}
                         className="w-10 h-10 rounded-full bg-[#A8E6CF] text-gray-600 flex items-center justify-center hover:bg-[#90D4B8] transition-colors shadow-md font-bold text-xl"
-                        aria-label="Уменьшить"
+                        aria-label={t('map.zoomOut')}
                     >
                         −
                     </button>
@@ -81,7 +83,7 @@ function WarehouseSchemePanel({ dropdownItems = [],
                     {renderWarehouseScheme({ isFullscreen: true })}
                 </div>
                 <p className="pointer-events-none absolute bottom-3 left-0 right-0 px-3 text-center text-[11px] font-medium text-white/90 drop-shadow lg:hidden">
-                    Увеличивайте схему двумя пальцами или кнопками
+                    {t('map.pinchHint')}
                 </p>
             </div>
         </div>

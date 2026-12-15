@@ -31,7 +31,7 @@ services:
         destination: /hranenie-pri-pereezde
       - type: redirect
         source: /kk/moving
-        destination: /kk
+        destination: /hranenie-pri-pereezde
       - type: redirect
         source: /privacy-policy2
         destination: /privacy-policy

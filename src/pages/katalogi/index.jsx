@@ -1,36 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, MapPin, Building2, Clock } from 'lucide-react';
 import ServiceShell from '../services/components/ServiceShell.jsx';
 import PageSeo from '../../shared/seo/PageSeo.jsx';
 import { buildBreadcrumbJsonLd } from '../../shared/seo/pageMeta.js';
+import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
-const BRANCH = {
-  name: 'ЖК «Комфорт Сити»',
-  address: 'ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы',
-  maps2gis: 'https://2gis.kz/almaty/firm/70000001109783334',
-  hours: 'Круглосуточно',
-};
-
-const DIRECTORIES = [
-  {
-    name: '2ГИС',
-    description: 'Склад Extra Space на карте Алматы — маршрут и контакты.',
-    href: 'https://2gis.kz/almaty/firm/70000001109783334',
-  },
-  {
-    name: 'Instagram',
-    description: 'Новости, фото складов и акции Extra Space.',
-    href: 'https://www.instagram.com/extraspace.kz',
-  },
-  {
-    name: 'WhatsApp',
-    description: 'Быстрая связь для бронирования бокса.',
-    href: 'https://api.whatsapp.com/send/?phone=77783911425&text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D0%B1%D0%BE%D0%BA%D1%81.&type=phone_number&app_absent=0',
-  },
-];
+const MAPS_2GIS = 'https://2gis.kz/almaty/firm/70000001109783334';
 
 export default function CatalogsPage() {
+  const { isKk, setLocale, t, c } = useLocale();
+  const directories = useMemo(() => c('katalogiDirectories') ?? [], [c]);
+
   return (
     <ServiceShell>
       <PageSeo
@@ -38,8 +19,8 @@ export default function CatalogsPage() {
         description="Склад Extra Space в ЖК «Комфорт Сити» в Алматы на картах и в справочниках."
         path="/katalogi"
         jsonLd={buildBreadcrumbJsonLd([
-          { name: 'Главная', path: '/' },
-          { name: 'Каталоги', path: '/katalogi' },
+          { name: t('topic.nav.home'), path: '/' },
+          { name: t('catalogs.breadcrumb'), path: '/katalogi' },
         ])}
         jsonLdId="katalogi"
       />
@@ -47,47 +28,47 @@ export default function CatalogsPage() {
       <section className="w-full bg-stone-50">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
           <span className="mb-4 inline-flex items-center rounded-full bg-[#31876D]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#31876D]">
-            Контакты
+            {t('catalogs.badge')}
           </span>
           <h1 className="max-w-3xl font-soyuz-grotesk text-3xl font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
-            Где нас найти
+            {t('catalogs.h1')}
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
-            Склад Extra Space в Алматы на картах и в справочниках. Откройте карточку в 2ГИС.
+            {t('catalogs.lead')}
           </p>
         </div>
       </section>
 
       <section className="w-full bg-white py-10 sm:py-14">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-5 text-xl font-bold text-[#202422]">Склад</h2>
+          <h2 className="mb-5 text-xl font-bold text-[#202422]">{t('catalogs.warehouse')}</h2>
           <div className="mb-12 max-w-lg rounded-2xl border border-gray-200 bg-[#F7FAF9] p-5 sm:p-6">
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#31876D]/10 text-[#31876D]">
               <Building2 className="h-5 w-5" aria-hidden />
             </div>
-            <h3 className="font-semibold text-[#202422]">{BRANCH.name}</h3>
+            <h3 className="font-semibold text-[#202422]">{t('gallery.name')}</h3>
             <p className="mt-2 flex items-start gap-1.5 text-sm text-[#5C625F]">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
-              {BRANCH.address}
+              {t('address.short')}
             </p>
             <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#5C625F]">
               <Clock className="h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
-              {BRANCH.hours}
+              {t('branches.24')}
             </p>
             <a
-              href={BRANCH.maps2gis}
+              href={MAPS_2GIS}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#31876D] hover:underline"
             >
-              Открыть в 2ГИС
+              {t('catalogs.open2gis')}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           </div>
 
-          <h2 className="mb-5 text-xl font-bold text-[#202422]">Каталоги и справочники</h2>
+          <h2 className="mb-5 text-xl font-bold text-[#202422]">{t('catalogs.directories')}</h2>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {DIRECTORIES.map((item) => (
+            {directories.map((item) => (
               <li key={item.name}>
                 <a
                   href={item.href}
@@ -112,14 +93,15 @@ export default function CatalogsPage() {
               to="/individual-storage"
               className="rounded-full border border-gray-200 bg-[#F7FAF9] px-4 py-2 text-sm text-[#273655] transition-colors hover:border-[#31876D]/40 hover:text-[#31876D]"
             >
-              Индивидуальное хранение
+              {t('formats.individual.title')}
             </Link>
-            <Link
-              to="/kk"
+            <button
+              type="button"
+              onClick={() => setLocale(isKk ? 'ru' : 'kk')}
               className="rounded-full border border-gray-200 bg-[#F7FAF9] px-4 py-2 text-sm text-[#273655] transition-colors hover:border-[#31876D]/40 hover:text-[#31876D]"
             >
-              Қазақша нұсқа
-            </Link>
+              {isKk ? t('lang.ru') : t('lang.kk')}
+            </button>
           </div>
         </div>
       </section>

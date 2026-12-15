@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, DoorOpen, Package, Sofa } from 'lucide-react';
+import { useLocale } from '@/shared/context/LocaleContext.jsx';
 
 const TireIcon = ({ className }) => (
   <svg
@@ -26,40 +27,40 @@ const TOPIC_CARDS = [
   {
     slug: 'hranenie-pri-pereezde',
     to: '/hranenie-pri-pereezde',
-    label: 'Хранение при переезде',
-    title: 'Хранение вещей при переезде',
+    labelKey: 'topics.moving.label',
+    titleKey: 'topics.moving.title',
     Icon: Package,
     layout: 'moving',
   },
   {
     slug: 'hranenie-shin',
     to: '/hranenie-shin',
-    label: 'Хранение шин',
-    title: 'Хранение шин в Алматы',
+    labelKey: 'topics.tires.label',
+    titleKey: 'topics.tires.title',
     Icon: TireIcon,
     layout: 'tires',
   },
   {
     slug: 'hranenie-mebeli',
     to: '/hranenie-mebeli',
-    label: 'Хранение мебели',
-    title: 'Хранение мебели в Алматы',
+    labelKey: 'topics.furniture.label',
+    titleKey: 'topics.furniture.title',
     Icon: Sofa,
     layout: 'furniture',
   },
   {
     slug: 'arenda-kladovki',
     to: '/arenda-kladovki',
-    label: 'Аренда кладовки',
-    title: 'Аренда кладовки в Алматы',
+    labelKey: 'topics.kladovka.label',
+    titleKey: 'topics.kladovka.title',
     Icon: DoorOpen,
     layout: 'kladovka',
   },
   {
     slug: 'hranenie-dlya-biznesa',
     to: '/hranenie-dlya-biznesa',
-    label: 'Для бизнеса',
-    title: 'Хранение для бизнеса в Алматы',
+    labelKey: 'topics.business.label',
+    titleKey: 'topics.business.title',
     Icon: Building2,
     layout: 'business',
   },
@@ -73,7 +74,7 @@ const LAYOUT_CLASS = {
   business: 'lg:col-start-4 lg:row-span-2 lg:row-start-1',
 };
 
-function TopicCard({ item }) {
+function TopicCard({ item, t }) {
   const isBusiness = item.layout === 'business';
   const isKladovka = item.layout === 'kladovka';
   const Icon = item.Icon;
@@ -106,8 +107,8 @@ function TopicCard({ item }) {
       >
         {!isKladovka && <Icon className={iconClass} strokeWidth={1.6} />}
         <div className={isKladovka ? 'min-w-0' : 'mt-auto pt-8'}>
-          <p className={`${labelClass} mb-1.5`}>{item.label}</p>
-          <p className={titleClass}>{item.title}</p>
+          <p className={`${labelClass} mb-1.5`}>{t(item.labelKey)}</p>
+          <p className={titleClass}>{t(item.titleKey)}</p>
         </div>
         {isKladovka && <Icon className={`${iconClass} shrink-0`} strokeWidth={1.6} />}
       </Link>
@@ -116,33 +117,38 @@ function TopicCard({ item }) {
 }
 
 export default function TopicLinksSection() {
+  const { isKk, setLocale, t } = useLocale();
+
   return (
     <section className="w-full bg-white py-12 sm:py-16 lg:py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="font-soyuz-grotesk mb-3 text-3xl font-bold lowercase leading-none text-[#202422] sm:text-4xl md:text-5xl">
-          популярные задачи хранения
+          {t("topics.title")}
         </h2>
         <p className="mb-8 max-w-2xl text-sm leading-relaxed text-[#5C625F] sm:text-[15px]">
-          Отдельные страницы под частые запросы: кладовка, шины, мебель, переезд и хранение для
-          бизнеса.
+          {t('topics.lead')}
         </p>
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 lg:gap-4">
           {TOPIC_CARDS.map((item) => (
-            <TopicCard key={item.slug} item={item} />
+            <TopicCard key={item.slug} item={item} t={t} />
           ))}
         </ul>
 
         <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#31876D]">
           <Link to="/blog" className="hover:underline">
-            Блог Extra Space
+            {t("footer.blog")} Extra Space
           </Link>
           <Link to="/katalogi" className="hover:underline">
-            Где нас найти
+            {t("footer.find")}
           </Link>
-          <Link to="/kk" className="hover:underline">
-            Қазақша нұсқа
-          </Link>
+          <button
+            type="button"
+            onClick={() => setLocale(isKk ? "ru" : "kk")}
+            className="hover:underline"
+          >
+            {isKk ? t('lang.ru') : t('lang.kk')}
+          </button>
         </div>
       </div>
     </section>

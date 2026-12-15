@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 const HERO_VIDEO_POSTER = "/videos/extraspace-poster.jpg";
 
@@ -11,6 +12,7 @@ function preferPosterOnly() {
 }
 
 export default function HeroSection({ onOpenPromoBooking, onBookClick }) {
+    const { t } = useLocale();
     const videoRef = useRef(null);
     const [videoSrc, setVideoSrc] = useState(null);
 
@@ -82,29 +84,25 @@ export default function HeroSection({ onOpenPromoBooking, onBookClick }) {
                 />
             )}
             <div className="absolute inset-0 bg-black/60" aria-hidden />
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-8 sm:pb-12 lg:pb-16 relative z-10 flex-1 flex flex-col min-h-0">
-                <section className="grid grid-cols-1 grid-rows-[1fr_auto] flex-1 min-h-0 items-center text-center">
-                    <div className="flex flex-col items-center justify-start -mt-16 sm:-mt-24 lg:-mt-28">
-                        <h1 className="absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0" style={{ clip: 'rect(0, 0, 0, 0)' }}>
-                            Аренда боксов и хранение вещей в Алматы
-                        </h1>
-                        <p className="font-soyuz-grotesk text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight" aria-hidden="true">
-                            храните там, где удобно
-                        </p>
-                        <p className="font-soyuz-grotesk text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6 sm:mb-8" aria-hidden="true">
-                            и безопасно
-                        </p>
-                    </div>
-                    <div className="flex flex-col items-center mb-8 sm:mb-12">
-                        <button
-                            type="button"
-                            onClick={onBookClick ?? onOpenPromoBooking}
-                            className="flex w-full max-w-[22rem] items-center justify-center gap-2 rounded-full bg-[#31876D] px-6 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-[#2a7260] sm:w-auto sm:min-w-[15rem] sm:text-base"
-                        >
-                            <span>Выбрать склад</span>
-                            <ChevronRight size={16} strokeWidth={2.5} />
-                        </button>
-                    </div>
+            <div className="container mx-auto relative z-10 flex min-h-0 flex-1 flex-col px-4 pb-8 pt-20 sm:px-6 sm:pb-12 sm:pt-24 lg:px-8 lg:pb-16">
+                <section className="flex min-h-0 flex-1 flex-col items-center justify-center text-center">
+                    <h1 className="absolute h-px w-px overflow-hidden whitespace-nowrap border-0 p-0" style={{ clip: 'rect(0, 0, 0, 0)', margin: '-1px' }}>
+                        {t('hero.h1')}
+                    </h1>
+                    <p className="font-soyuz-grotesk text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl" aria-hidden="true">
+                        {t('hero.line1')}
+                    </p>
+                    <p className="font-soyuz-grotesk mb-8 text-3xl font-bold leading-tight text-white sm:mb-10 sm:text-4xl md:text-5xl lg:text-6xl" aria-hidden="true">
+                        {t('hero.line2')}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={onBookClick ?? onOpenPromoBooking}
+                        className="flex w-full max-w-[22rem] items-center justify-center gap-2 rounded-full bg-[#31876D] px-6 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-[#2a7260] sm:w-auto sm:min-w-[15rem] sm:text-base"
+                    >
+                        <span>{t('hero.cta')}</span>
+                        <ChevronRight size={16} strokeWidth={2.5} />
+                    </button>
                 </section>
             </div>
         </div>

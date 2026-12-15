@@ -1,47 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
-
-const STORAGE_FORMATS = [
-  {
-    title: "Индивидуальное хранение",
-    description: "Личный бокс для хранения вещей с самостоятельным доступом.",
-    points: ["Личный бокс", "Доступ 24/7", "Для дома и бизнеса"],
-    to: "/individual-storage",
-    imageWebp: "/images/formats/01.webp",
-    imagePng: "/images/formats/01.jpg",
-    imageAlt: "Индивидуальное хранение — личный бокс",
-    loading: "eager",
-    badge: "Популярно",
-    priceFrom: "18 000 ₸",
-    priceUnit: "/ мес",
-  },
-  {
-    title: "Облачное хранение",
-    description: "Хранение вещей без аренды отдельного бокса.",
-    points: ["Хранение на складе", "Оплата за объём вещей", "Получение по запросу"],
-    to: "/cloud-storage",
-    imagePng: "/images/formats/02.jpg",
-    imageAlt: "Облачное хранение — оплата за объём вещей",
-    loading: "lazy",
-    badge: "Сервис",
-    priceFrom: "4 000 ₸",
-    priceUnit: "/ м³ в мес",
-  },
-  {
-    title: "Камера хранения",
-    description: "Краткосрочное хранение сумок, чемоданов и небольших вещей.",
-    points: ["От 1 дня", "До 2 недель", "Чемоданы и сумки"],
-    to: "/storage-room",
-    imagePng: "/images/formats/03.jpg",
-    imageAlt: "Камера хранения — краткосрочное хранение",
-    loading: "lazy",
-    badge: "Быстро",
-    priceFrom: "4 000 ₸",
-    priceUnit: "/ сутки",
-  },
-];
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 const containerVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -62,12 +23,56 @@ const cardVariants = {
 };
 
 export default function StorageFormatsSection() {
+  const { t } = useLocale();
+  const STORAGE_FORMATS = useMemo(
+    () => [
+      {
+        title: t("formats.individual.title"),
+        description: t("formats.individual.desc"),
+        points: [t("formats.individual.p1"), t("formats.individual.p2"), t("formats.individual.p3")],
+        to: "/individual-storage",
+        imageWebp: "/images/formats/01.webp",
+        imagePng: "/images/formats/01.jpg",
+        imageAlt: t("formats.individual.title"),
+        loading: "eager",
+        badge: t("formats.individual.badge"),
+        priceFrom: "18 000 ₸",
+        priceUnit: t("formats.unit.month"),
+      },
+      {
+        title: t("formats.cloud.title"),
+        description: t("formats.cloud.desc"),
+        points: [t("formats.cloud.p1"), t("formats.cloud.p2"), t("formats.cloud.p3")],
+        to: "/cloud-storage",
+        imagePng: "/images/formats/02.jpg",
+        imageAlt: t("formats.cloud.title"),
+        loading: "lazy",
+        badge: t("formats.cloud.badge"),
+        priceFrom: "10 000 ₸",
+        priceUnit: t("formats.unit.m3"),
+      },
+      {
+        title: t("formats.room.title"),
+        description: t("formats.room.desc"),
+        points: [t("formats.room.p1"), t("formats.room.p2"), t("formats.room.p3")],
+        to: "/storage-room",
+        imagePng: "/images/formats/03.jpg",
+        imageAlt: t("formats.room.title"),
+        loading: "lazy",
+        badge: t("formats.room.badge"),
+        priceFrom: "4 000 ₸",
+        priceUnit: t("formats.unit.day"),
+      },
+    ],
+    [t],
+  );
+
   return (
     <section id="storage-formats-section" className="w-full bg-[#F5F6F8] py-12 sm:py-16 lg:py-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8 sm:mb-10">
           <h2 className="font-soyuz-grotesk text-3xl font-bold lowercase leading-none text-[#202422] sm:text-4xl md:text-5xl">
-            форматы хранения
+            {t("formats.title")}
           </h2>
         </div>
 
@@ -117,18 +122,22 @@ export default function StorageFormatsSection() {
                   </ul>
 
                   <div className="mt-auto border-t border-[#E8EAE9] pt-4">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <div>
-                        <p className="text-[11px] font-medium uppercase tracking-wide text-[#5C625F]">от</p>
+                    <div className="flex items-end justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium uppercase tracking-wide text-[#5C625F]">
+                          {t("formats.from")}
+                        </p>
                         <p className="leading-none">
-                          <span className="text-[22px] font-bold text-[#202422] sm:text-2xl">
+                          <span className="text-xl font-bold text-[#202422] sm:text-[22px]">
                             {item.priceFrom}
                           </span>
-                          <span className="ml-1 text-sm font-medium text-[#5C625F]">{item.priceUnit}</span>
+                          <span className="ml-1 whitespace-nowrap text-xs font-medium text-[#5C625F] sm:text-sm">
+                            {item.priceUnit}
+                          </span>
                         </p>
                       </div>
-                      <span className="inline-flex items-center rounded-full border border-[#31876D] px-4 py-2 text-sm font-semibold text-[#31876D] transition-colors group-hover:bg-[#31876D] group-hover:text-white">
-                        Подробнее →
+                      <span className="inline-flex shrink-0 items-center rounded-full border border-[#31876D] px-3 py-2 text-sm font-semibold text-[#31876D] transition-colors group-hover:bg-[#31876D] group-hover:text-white sm:px-4">
+                        {t("formats.more")}
                       </span>
                     </div>
                   </div>

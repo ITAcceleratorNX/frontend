@@ -23,7 +23,7 @@ const ROUTES = [
     title: 'Аренда боксов для хранения вещей в Алматы — Extra Space',
     description:
       'Аренда боксов 3, 6 и 7 м², облачное хранение и камера хранения в Алматы. Склад в ЖК «Комфорт Сити» на Серкебаева, 146, работает круглосуточно. Бронирование онлайн.',
-    hreflang: { 'ru-KZ': '/', 'kk-KZ': '/kk', 'x-default': '/' },
+    hreflang: { 'ru-KZ': '/', 'kk-KZ': '/', 'x-default': '/' },
   },
   {
     path: '/individual-storage',
@@ -33,7 +33,7 @@ const ROUTES = [
       'Личный бокс 3, 6 или 7 м² с охраной. Доступ 24/7 только у вас. Для дома и бизнеса, от 1 месяца. Цены и бронь онлайн.',
     hreflang: {
       'ru-KZ': '/individual-storage',
-      'kk-KZ': '/kk/individual-storage',
+      'kk-KZ': '/individual-storage',
       'x-default': '/individual-storage',
     },
   },
@@ -45,7 +45,7 @@ const ROUTES = [
       'Храним вещи без аренды отдельного бокса. Платите за объём: от 10 000 ₸ за 1 м³ в месяц, чем больше объём — тем дешевле. Минимальный объём — 1 м³.',
     hreflang: {
       'ru-KZ': '/cloud-storage',
-      'kk-KZ': '/kk/cloud-storage',
+      'kk-KZ': '/cloud-storage',
       'x-default': '/cloud-storage',
     },
   },
@@ -57,7 +57,7 @@ const ROUTES = [
       'Краткосрочное хранение чемоданов, сумок и коробок: от 1 дня до 2 недель. 4 000 ₸ в сутки за 1 м². Склад в ЖК «Комфорт Сити», бронь онлайн.',
     hreflang: {
       'ru-KZ': '/storage-room',
-      'kk-KZ': '/kk/storage-room',
+      'kk-KZ': '/storage-room',
       'x-default': '/storage-room',
     },
   },
@@ -116,50 +116,6 @@ const ROUTES = [
     title: 'Где найти Extra Space — каталоги и карты Алматы',
     description:
       'Склад Extra Space в ЖК «Комфорт Сити» в Алматы на картах и в справочниках.',
-  },
-  {
-    path: '/kk',
-    file: 'kk/index.html',
-    title: 'Алматыда заттарды сақтау қорабын жалға алу — Extra Space',
-    description:
-      'Алматыдағы жеке қораптар, бұлтты сақтау және сақтау камерасы. Күзет, тәулік бойы қолжетімділік.',
-    hreflang: { 'ru-KZ': '/', 'kk-KZ': '/kk', 'x-default': '/' },
-  },
-  {
-    path: '/kk/individual-storage',
-    file: 'kk/individual-storage/index.html',
-    title: 'Алматыда қорапты жалға алу — жеке сақтау · Extra Space',
-    description:
-      'Күзеті бар жеке қорап. Тек сізде тәулік бойы қолжетімділік. 1 айдан бастап.',
-    hreflang: {
-      'ru-KZ': '/individual-storage',
-      'kk-KZ': '/kk/individual-storage',
-      'x-default': '/individual-storage',
-    },
-  },
-  {
-    path: '/kk/cloud-storage',
-    file: 'kk/cloud-storage/index.html',
-    title: 'Алматыда бұлтты сақтау — Extra Space',
-    description:
-      'Қоймада сақтаймыз, сұраныс бойынша қайтарамыз. Көлем бойынша төлем, 1 айдан бастап.',
-    hreflang: {
-      'ru-KZ': '/cloud-storage',
-      'kk-KZ': '/kk/cloud-storage',
-      'x-default': '/cloud-storage',
-    },
-  },
-  {
-    path: '/kk/storage-room',
-    file: 'kk/storage-room/index.html',
-    title: 'Алматыда сақтау камерасы — 1 күннен · Extra Space',
-    description:
-      'Чемодан, сөмке және қораптарды қысқа мерзімге сақтау: 1 күннен 2 аптаға дейін.',
-    hreflang: {
-      'ru-KZ': '/storage-room',
-      'kk-KZ': '/kk/storage-room',
-      'x-default': '/storage-room',
-    },
   },
   {
     path: '/public-offer',

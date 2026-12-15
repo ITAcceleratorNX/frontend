@@ -2,14 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent } from '../../components/ui/dialog';
 import { Info, CreditCard, Calendar, Zap } from 'lucide-react';
 import instructionImage from '../../assets/int.jpg';
-
-const getMonthName = (month) => {
-  const months = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-  ];
-  return months[month - 1] || month;
-};
+import { useLocale } from '../context/LocaleContext.jsx';
+import { getMonthName } from '../lib/utils/monthLabel';
+import { formatMessage } from '../i18n/formatMessage.js';
 
 const formatPrice = (price) => {
   if (!price && price !== 0) return '0';
@@ -276,7 +271,7 @@ const PaymentPreviewModal = ({
   isSubmitting = false,
   pricingBreakdown = null,
 }) => {
-  // Состояние для типа оплаты
+  const { locale, t } = useLocale();
   const [paymentType, setPaymentType] = useState('MONTHLY');
 
   useEffect(() => {
@@ -325,18 +320,20 @@ const PaymentPreviewModal = ({
 
     if (effectivePricingBreakdown.discountPercent) {
       return {
-        title: `Скидка за полную оплату ${effectivePricingBreakdown.discountPercent}%`,
+        title: formatMessage(t('payment.fullDiscountTitle'), {
+          percent: effectivePricingBreakdown.discountPercent,
+        }),
         totalWithoutFullDiscount,
         totalWithFullDiscount,
       };
     }
 
     return {
-      title: 'Специальная цена за полную оплату',
+      title: t('payment.specialFullPrice'),
       totalWithoutFullDiscount,
       totalWithFullDiscount,
     };
-  }, [paymentType, effectivePricingBreakdown, priceOptions, servicesTotal, effectiveFinalTotal]);
+  }, [paymentType, effectivePricingBreakdown, priceOptions, servicesTotal, effectiveFinalTotal, t]);
 
   // Генерируем платежи в зависимости от выбранного типа
   const payments = useMemo(() => {
@@ -373,9 +370,9 @@ const PaymentPreviewModal = ({
       <DialogContent className="w-[92vw] max-w-[420px] max-h-[85vh] rounded-3xl border-none p-0 bg-white shadow-xl flex flex-col overflow-hidden">
         {/* Заголовок - фиксированный */}
         <div className="px-6 pt-6 pb-4 flex-shrink-0">
-          <h2 className="text-xl font-bold text-[#273655]">График платежей</h2>
+          <h2 className="text-xl font-bold text-[#273655]">{t('booking.paymentSchedule')}</h2>
           <p className="text-sm text-gray-500 mt-1">
-            {monthsCount} мес.
+            {monthsCount} {t('month.short')}
           </p>
         </div>
 
@@ -385,7 +382,7 @@ const PaymentPreviewModal = ({
           <div className="flex items-start gap-3 p-4 mb-5 bg-[#00A991]/10 rounded-2xl">
             <Info className="w-5 h-5 text-[#00A991] flex-shrink-0 mt-0.5" />
             <p className="text-sm text-[#273655]">
-              Все платежи будут доступны для оплаты в личном кабинете после подписания договора
+              {t('payment.scheduleInfo')}
             </p>
           </div>
 
@@ -393,14 +390,14 @@ const PaymentPreviewModal = ({
           <div className="mb-5">
             <img 
               src={instructionImage} 
-              alt="Инструкция по оплате" 
+              alt={t('payment.instructionAlt')} 
               className="w-full h-auto rounded-2xl"
             />
           </div>
 
           {/* Переключатель типа оплаты */}
           <div className="mb-5">
-            <p className="text-sm font-medium text-[#273655] mb-3">Способ оплаты</p>
+            <p className="text-sm font-medium text-[#273655] mb-3">{t('booking.paymentMethod')}</p>
             <div className="flex rounded-2xl bg-gray-100 p-1">
               <button
                 type="button"
@@ -411,7 +408,7 @@ const PaymentPreviewModal = ({
                     : 'text-gray-500 hover:text-[#273655]'
                 }`}
               >
-                Ежемесячно
+                {t('booking.monthly')}
               </button>
               <button
                 type="button"
@@ -422,7 +419,7 @@ const PaymentPreviewModal = ({
                     : 'text-gray-500 hover:text-[#273655]'
                 }`}
               >
-                Полная оплата
+                {t('booking.fullPay')}
               </button>
             </div>
             {paymentTypePriceSummary && (
@@ -431,13 +428,13 @@ const PaymentPreviewModal = ({
                   {paymentTypePriceSummary.title}
                 </p>
                 <div className="mt-2 flex items-center justify-between gap-3 text-xs">
-                  <span className="text-green-700">Без скидки</span>
+                  <span className="text-green-700">{t('payment.withoutDiscount')}</span>
                   <span className="font-medium text-gray-400 line-through">
                     {formatPrice(paymentTypePriceSummary.totalWithoutFullDiscount)} ₸
                   </span>
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-3 text-xs">
-                  <span className="text-green-700">Сейчас</span>
+                  <span className="text-green-700">{t('payment.now')}</span>
                   <span className="font-semibold text-green-800">
                     {formatPrice(paymentTypePriceSummary.totalWithFullDiscount)} ₸
                   </span>
@@ -458,19 +455,19 @@ const PaymentPreviewModal = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold text-[#273655]">
-                      {payment.isFull 
-                        ? `Полная оплата (${monthsCount} мес.)`
-                        : `${getMonthName(payment.month)} ${payment.year}`
-                      }
+                      {payment.isFull
+                        ? formatMessage(t('payment.fullLabel'), { months: monthsCount })
+                        : `${getMonthName(payment.month, locale)} ${payment.year}`}
                     </p>
                     {payment.isPromo && (
                       <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-green-100 text-green-700">
-                        Акция
+                        {t('payment.promoBadge')}
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-gray-400">
-                    {payment.daysToCharge} дн.{payment.hasServices ? ' + услуги' : ''}
+                    {payment.daysToCharge} {t('day.short')}
+                    {payment.hasServices ? t('payment.servicesExtra') : ''}
                   </p>
                 </div>
                 <p className={`text-sm font-bold ${payment.isPromo ? 'text-green-700' : 'text-[#273655]'}`}>
@@ -483,24 +480,25 @@ const PaymentPreviewModal = ({
           {/* Информация о ежемесячных платежах */}
           {paymentType === 'MONTHLY' && payments.length > 1 && (
             <div className="mb-5 p-4 bg-blue-50 rounded-2xl border border-blue-100">
-              <p className="text-sm font-semibold text-[#273655] mb-3">Как работают ежемесячные платежи</p>
+              <p className="text-sm font-semibold text-[#273655] mb-3">{t('payment.monthlyHowTitle')}</p>
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
                   <p className="text-xs text-gray-600">
-                    Первый платёж сразу покрывает месяц вперёд от даты начала, каждый следующий — следующий месячный период. Последний платёж может быть прорейтным, если заказ заканчивается раньше полного месяца.
+                    {t('payment.monthlyHow1')}
                   </p>
                 </div>
                 <div className="flex items-start gap-3">
                   <CreditCard className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
                   <p className="text-xs text-gray-600">
-                    Первый платёж включает услуги (упаковка, перевозка), остальные — только аренда
+                    {t('payment.monthlyHow2')}
                   </p>
                 </div>
                 <div className="flex items-start gap-3">
                   <Zap className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
                   <p className="text-xs text-gray-600">
-                    <span className="font-medium text-[#273655]">Совет:</span> После первой оплаты вы можете подключить автооплату в разделе "Платежи", чтобы не пропустить следующие платежи
+                    <span className="font-medium text-[#273655]">{t('payment.tipLabel')}</span>{' '}
+                    {t('payment.monthlyTip')}
                   </p>
                 </div>
               </div>
@@ -512,7 +510,7 @@ const PaymentPreviewModal = ({
         <div className="flex-shrink-0 border-t border-gray-100 bg-white px-6 py-4">
           {/* Итого */}
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-gray-500">Итого</span>
+            <span className="text-sm text-gray-500">{t('booking.summary')}</span>
             <span className="text-xl font-bold text-[#00A991]">{formatPrice(calculatedTotal)} ₸</span>
           </div>
           
@@ -526,10 +524,10 @@ const PaymentPreviewModal = ({
               {isSubmitting ? (
                 <>
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  Создание заказа...
+                  {t('booking.creatingOrder')}
                 </>
               ) : (
-                'Подтвердить'
+                t('booking.confirm')
               )}
             </button>
             <button
@@ -537,7 +535,7 @@ const PaymentPreviewModal = ({
               disabled={isSubmitting}
               className="w-full py-3 rounded-3xl text-[#273655] font-medium hover:bg-gray-100 transition-colors disabled:opacity-50"
             >
-              Отмена
+              {t('booking.cancel')}
             </button>
           </div>
         </div>

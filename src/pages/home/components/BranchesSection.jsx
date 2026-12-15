@@ -1,5 +1,6 @@
 import React, { memo } from "react";
 import { MapPin, Phone, Clock, ExternalLink, Navigation } from "lucide-react";
+import { useLocale } from "@/shared/context/LocaleContext.jsx";
 
 const TWO_GIS_URL = "https://2gis.kz/almaty/firm/70000001109783334";
 const ROUTE_URL =
@@ -9,6 +10,7 @@ const ROUTE_URL =
  * Блок склада без Raster JS API (ТЗ этап 4 §5.5).
  */
 function BranchesSection() {
+  const { t } = useLocale();
   const primaryPhone = "+7 778 391 1425";
   const waPhone = primaryPhone.replace(/\D/g, "");
 
@@ -16,10 +18,10 @@ function BranchesSection() {
     <section className="w-full bg-[#F7FAF9] pt-16 sm:pt-20 lg:pt-24 pb-20 sm:pb-24 lg:pb-28">
       <div className="w-full px-4 sm:px-6 lg:px-8 mb-10 sm:mb-12 text-center">
         <h2 className="font-soyuz-grotesk text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-[#202422] mb-6 sm:mb-8">
-          склад
+          {t("branches.title")}
         </h2>
         <p className="text-sm sm:text-base text-[#555A65]">
-          Склад в ЖК «Комфорт Сити»: проспект Серкебаева, 146, Алматы. Работаем круглосуточно.
+          {t("address.short")}. {t("branches.24")}.
         </p>
       </div>
 
@@ -32,7 +34,7 @@ function BranchesSection() {
             <div>
               <h3 className="text-lg font-bold text-[#273655]">Extra Space · ЖК «Комфорт Сити»</h3>
               <p className="text-sm text-[#6b7280]">
-                ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы
+                {t("address.short")}
               </p>
             </div>
           </header>
@@ -50,7 +52,7 @@ function BranchesSection() {
             <div className="flex items-center gap-2">
               <Clock size={16} className="text-[#31876D]" aria-hidden />
               <dt className="sr-only">График</dt>
-              <dd className="font-semibold">Круглосуточно</dd>
+              <dd className="font-semibold">{t("branches.24")}</dd>
             </div>
           </dl>
 
@@ -61,7 +63,7 @@ function BranchesSection() {
               rel="noopener noreferrer"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#31876D] px-4 text-sm font-semibold text-white transition hover:bg-[#2a7260]"
             >
-              <ExternalLink size={15} aria-hidden /> Открыть в 2ГИС
+              <ExternalLink size={15} aria-hidden /> {t("branches.2gis")}
             </a>
             <a
               href={ROUTE_URL}
@@ -69,7 +71,7 @@ function BranchesSection() {
               rel="noopener noreferrer"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#d5d8e1] bg-white px-4 text-sm font-semibold text-[#273655] transition hover:bg-[#f7faf9]"
             >
-              <Navigation size={15} aria-hidden /> Маршрут
+              <Navigation size={15} aria-hidden /> {t("branches.route")}
             </a>
             <a
               href={`https://wa.me/${waPhone}`}
