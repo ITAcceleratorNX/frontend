@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   COOKIE_CONSENT_EVENT,
@@ -13,6 +13,7 @@ import {
  */
 export default function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
+  const bannerRef = useRef(null);
 
   useEffect(() => {
     const sync = () => {
@@ -30,6 +31,29 @@ export default function CookieConsentBanner() {
     }
   }, []);
 
+  // Пока баннер открыт, публикуем его высоту в --cookie-banner-h, чтобы
+  // полноэкранные блоки (герой LP) поднимали свои кнопки над баннером.
+  useEffect(() => {
+    const root = document.documentElement;
+    const node = bannerRef.current;
+    if (!visible || !node) {
+      root.style.removeProperty('--cookie-banner-h');
+      return undefined;
+    }
+    const update = () => {
+      root.style.setProperty('--cookie-banner-h', `${Math.ceil(node.getBoundingClientRect().height)}px`);
+    };
+    update();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    observer?.observe(node);
+    window.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.removeProperty('--cookie-banner-h');
+    };
+  }, [visible]);
+
   const accept = useCallback(() => {
     saveCookieConsent('granted');
     applyGrantedConsent();
@@ -45,12 +69,13 @@ export default function CookieConsentBanner() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[10050] border-t border-[#d5d8e1] bg-white p-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] sm:p-5"
+      ref={bannerRef}
+      className="fixed inset-x-0 bottom-0 z-[10050] border-t border-[#d5d8e1] bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] sm:p-5"
       role="dialog"
       aria-label="Согласие на cookie"
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm leading-relaxed text-[#374151] sm:max-w-2xl">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2.5 sm:flex-row sm:gap-4 sm:items-center sm:justify-between">
+        <p className="text-[13px] leading-snug text-[#374151] sm:max-w-2xl sm:text-sm sm:leading-relaxed">
           Мы используем cookie для статистики и рекламы. Подробнее — в{' '}
           <Link
             to="/privacy-policy#cookies"
@@ -60,18 +85,18 @@ export default function CookieConsentBanner() {
           </Link>
           .
         </p>
-        <div className="flex shrink-0 gap-3">
+        <div className="flex shrink-0 gap-2 sm:gap-3">
           <button
             type="button"
             onClick={decline}
-            className="inline-flex h-11 min-w-[7.5rem] flex-1 items-center justify-center rounded-xl border border-[#d5d8e1] bg-white px-4 text-sm font-semibold text-[#273655] transition hover:bg-[#F7FAF9] sm:flex-none"
+            className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center rounded-xl border border-[#d5d8e1] bg-white px-4 text-sm font-semibold text-[#273655] transition hover:bg-[#F7FAF9] sm:h-11 sm:flex-none"
           >
             Отклонить
           </button>
           <button
             type="button"
             onClick={accept}
-            className="inline-flex h-11 min-w-[7.5rem] flex-1 items-center justify-center rounded-xl border border-[#31876D] bg-[#31876D] px-4 text-sm font-semibold text-white transition hover:bg-[#2a7260] sm:flex-none"
+            className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center rounded-xl border border-[#31876D] bg-[#31876D] px-4 text-sm font-semibold text-white transition hover:bg-[#2a7260] sm:h-11 sm:flex-none"
           >
             Принять
           </button>

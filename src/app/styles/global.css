@@ -445,6 +445,20 @@ button, a {
   min-height: 100dvh;
 }
 
+/* Пока открыт cookie-баннер (fixed снизу), укорачиваем первый экран LP на его
+   высоту, чтобы CTA героя не уходили под баннер. Переменную ставит
+   CookieConsentBanner; без баннера она не задана → 0px. */
+@supports (min-height: 100dvh) {
+  .lp-hero-min-h {
+    min-height: calc(100dvh - var(--cookie-banner-h, 0px));
+  }
+}
+@supports not (min-height: 100dvh) {
+  .lp-hero-min-h {
+    min-height: calc(100vh - var(--cookie-banner-h, 0px));
+  }
+}
+
 /* Responsive 2GIS map height — shorter on mobile to keep CTAs visible. */
 .lp-map {
   height: var(--lp-map-height-mobile, 320px);
