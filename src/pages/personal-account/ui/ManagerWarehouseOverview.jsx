@@ -13,6 +13,20 @@ import { getUserProfilePath } from '../../../shared/lib/utils/staffRoutes';
 import ManagerOrderPreview from './ManagerOrderPreview';
 import { useWindowWidth } from '../../../shared/lib/hooks/useWindowWidth';
 
+const STATUS_ORDER = { OCCUPIED: 0, PENDING: 1, VACANT: 3 };
+
+const pluralBoxes = (count) => {
+  const n = Math.abs(count) % 100;
+  const last = n % 10;
+  if (n > 10 && n < 20) return 'боксов';
+  if (last === 1) return 'бокс';
+  if (last >= 2 && last <= 4) return 'бокса';
+  return 'боксов';
+};
+
+const formatArea = (value) =>
+  Number(value).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+
 export default function ManagerWarehouseOverview({ warehouse, onManageBox }) {
   const navigate = useNavigate();
   const viewportWidth = useWindowWidth();
@@ -26,6 +40,20 @@ export default function ManagerWarehouseOverview({ warehouse, onManageBox }) {
     [warehouse.storage],
   );
   const { counts, total, freePercent } = useMemo(() => countWarehouseBoxes(storages), [storages]);
+  const totalArea = useMemo(
+    () =>
+      storages.reduce((sum, storage) => {
+        // Камеры хранения (не INDIVIDUAL) имеют условный общий объём и в площадь склада не входят
+        if (storage.storage_type && storage.storage_type !== 'INDIVIDUAL') return sum;
+        const value = Number(storage.total_volume);
+        return Number.isFinite(value) ? sum + value : sum;
+      }, 0),
+    [storages],
+  );
+  // Порядок как в легенде макета: Занято, В брони, затем прочие статусы, Свободно
+  const orderedCounts = Object.entries(counts).sort(
+    ([a], [b]) => (STATUS_ORDER[a] ?? 2) - (STATUS_ORDER[b] ?? 2),
+  );
   const tiers = [
     ...new Set(storages.map((storage) => storage.tier).filter((value) => value != null)),
   ].sort();
@@ -44,13 +72,16 @@ export default function ManagerWarehouseOverview({ warehouse, onManageBox }) {
     <section className="manager-workspace" aria-label="Схема и сводка боксов">
       <div className="manager-panel p-5">
         <div className="flex flex-wrap justify-between gap-3">
-          <strong>Боксов: {total}</strong>
+          <h2 className="manager-warehouse-summary-title">
+            {total} {pluralBoxes(total)}
+            {totalArea > 0 && ` · ${formatArea(totalArea)} м²`}
+          </h2>
           <span className="manager-secondary">
             Свободно {counts.VACANT || 0} из {total} · {freePercent}%
           </span>
         </div>
         <div className="manager-warehouse-bar" aria-label={`Свободно ${freePercent}% боксов`}>
-          {Object.entries(counts).map(([status, count]) => (
+          {orderedCounts.map(([status, count]) => (
             <span
               key={status}
               style={{
@@ -62,47 +93,52 @@ export default function ManagerWarehouseOverview({ warehouse, onManageBox }) {
           ))}
         </div>
         <div className="manager-warehouse-legend">
-          {Object.entries(counts).map(([status, count]) => (
+          {orderedCounts.map(([status, count]) => (
             <span key={status}>
               <i style={{ background: BOX_STATUS_COLORS[status] || '#aeb8b5' }} />
-              {BOX_STATUS_LABELS[status] || `Статус ${status}`}: {count}
+              {BOX_STATUS_LABELS[status] || `Статус ${status}`} <b>{count}</b>
             </span>
           ))}
         </div>
       </div>
       <div className="manager-warehouse-scheme">
         <div className="manager-panel p-4">
-          <div className="flex flex-wrap justify-between gap-3">
-            {mode === 'list' && tiers.length > 1 && (
-              <label className="text-sm">
-                Ярус{' '}
-                <select
-                  aria-label="Ярус боксов"
-                  value={tier}
-                  onChange={(event) => setTier(Number(event.target.value))}
-                >
-                  {tiers.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </label>
+          <div className="manager-warehouse-controls">
+            {(hasMap || tiers.length > 1) ? (
+              <div className="manager-segmented" role="radiogroup" aria-label="Ярус">
+                {(hasMap ? [1, 2] : tiers).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={Number(tier) === Number(value)}
+                    className={Number(tier) === Number(value) ? 'is-active' : ''}
+                    onClick={() => setTier(Number(value))}
+                  >
+                    Ярус {value}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span />
             )}
-            <div className="flex gap-2" aria-label="Вид боксов">
+            <div className="manager-segmented" role="radiogroup" aria-label="Вид боксов">
               <button
                 type="button"
-                className={`manager-btn ${mode === 'map' ? 'manager-btn-soft' : 'manager-btn-outline'}`}
-                aria-pressed={mode === 'map'}
+                role="radio"
+                aria-checked={mode === 'map'}
+                className={mode === 'map' ? 'is-active' : ''}
                 disabled={!hasMap}
+                title={hasMap ? undefined : 'Схема для этого склада недоступна'}
                 onClick={() => setMode('map')}
               >
                 Схема
               </button>
               <button
                 type="button"
-                className={`manager-btn ${mode === 'list' ? 'manager-btn-soft' : 'manager-btn-outline'}`}
-                aria-pressed={mode === 'list'}
+                role="radio"
+                aria-checked={mode === 'list'}
+                className={mode === 'list' ? 'is-active' : ''}
                 onClick={() => setMode('list')}
               >
                 Список
@@ -121,6 +157,8 @@ export default function ManagerWarehouseOverview({ warehouse, onManageBox }) {
                 selectedMap={tier}
                 onMapChange={setTier}
                 onBoxSelect={setSelected}
+                palette="status"
+                hideMapSelector
               />
             </div>
           ) : (

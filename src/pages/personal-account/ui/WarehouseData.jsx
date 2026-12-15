@@ -14,7 +14,13 @@ import WarehouseCanvasViewer from '../../../shared/components/WarehouseCanvasVie
 import WarehouseSVGMap from '../../../components/WarehouseSVGMap';
 import { FormSelect } from '@/shared/ui/FormSelect.jsx';
 import { Popover, PopoverTrigger, PopoverContent } from '../../../components/ui/popover';
-import { X, Info, User } from 'lucide-react';
+import { X, Info, User, ChevronDown, ChevronLeft, MapPin } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '../../../components/ui/dropdown-menu';
 import { Dropdown } from '../../../shared/components/Dropdown';
 import PendingOrderModal from './PendingOrderModal';
 import { ordersApi } from '../../../shared/api/ordersApi';
@@ -192,6 +198,7 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
 
   // Проверка, является ли пользователь менеджером или админом
   const isAdminOrManager = user?.role === 'ADMIN' || user?.role === 'MANAGER';
+  const isManagerView = user?.role === 'MANAGER';
 
   const {
     register,
@@ -1537,8 +1544,73 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
               </div>
             )}
 
+            {/* Шапка склада менеджера: название, статус, адрес и вкладки в одной карточке (Figma 140:1074) */}
+            {!embedded && isManagerView && (
+              <header className="manager-panel manager-warehouse-header">
+                <button type="button" onClick={handleBackToList} className="manager-back-link">
+                  <ChevronLeft size={16} aria-hidden="true" />
+                  Все склады
+                </button>
+                <div className="manager-warehouse-header-row">
+                  <div className="min-w-0">
+                    <div className="manager-warehouse-title">
+                      <h1>{warehouse?.name}</h1>
+                      {allWarehouses.length > 1 && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="manager-warehouse-switch" aria-label="Сменить склад">
+                            <ChevronDown size={18} aria-hidden="true" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start" className="manager-warehouse-menu">
+                            {allWarehouses.map((item) => (
+                              <DropdownMenuItem
+                                key={item.id}
+                                onSelect={() => handleWarehouseChange(String(item.id))}
+                                aria-current={String(item.id) === String(warehouseId) ? 'true' : undefined}
+                              >
+                                {item.name}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                      {warehouse && (
+                        <span className={`manager-badge ${warehouse.status === 'AVAILABLE' ? 'manager-status-success' : 'manager-badge-neutral'}`}>
+                          {warehouse.status === 'AVAILABLE' ? 'Активный' : 'Неактивный'}
+                        </span>
+                      )}
+                    </div>
+                    {warehouse?.address && (
+                      <p className="manager-warehouse-address">
+                        <MapPin size={16} aria-hidden="true" />
+                        {warehouse.address}
+                      </p>
+                    )}
+                  </div>
+                  {!isEditing && (
+                    <button type="button" onClick={handleEditClick} className="manager-btn manager-btn-accent-outline">
+                      Редактировать
+                    </button>
+                  )}
+                </div>
+                <div className="manager-warehouse-tabs" role="tablist" aria-label="Раздел склада">
+                  {[['warehouse', 'Управление складом'], ['pricing', 'Тарифы и акции']].map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="tab"
+                      aria-selected={warehouseTab === value}
+                      className={warehouseTab === value ? 'is-active' : ''}
+                      onClick={() => setWarehouseTab(value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </header>
+            )}
+
             {/* Breadcrumb и заголовок — только для полной страницы */}
-            {!embedded && (
+            {!embedded && !isManagerView && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                 <button
@@ -1581,7 +1653,7 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
             )}
 
             {/* Табы переключения: Склад / Тарифы и акции — только для полной страницы */}
-            {!embedded && isAdminOrManager && (
+            {!embedded && isAdminOrManager && !isManagerView && (
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex gap-1 bg-gray-100 p-1 rounded-xl w-fit">
                   <button
@@ -1611,7 +1683,10 @@ const WarehouseData = ({ embedded = false, onBookingComplete }) => {
             {/* Контент: Тарифы и акции — только для полной страницы */}
             {!embedded && warehouseTab === 'pricing' && isAdminOrManager && (
               <div className="space-y-6">
-                <PricingRuleManagement />
+                <PricingRuleManagement
+                  variant={isManagerView ? 'manager' : 'default'}
+                  defaultWarehouseId={isManagerView && warehouseId ? String(warehouseId) : undefined}
+                />
 
                 <CameraStorageAdminPanel warehouseId={warehouseId} />
 

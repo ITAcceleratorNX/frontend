@@ -11,11 +11,31 @@ import {
 } from '../../../../shared/lib/managerWorkspacePresentation';
 import { getNotificationTarget } from './NotificationCard';
 import ManagerOrderPreview from '../ManagerOrderPreview';
+import { Bell, CreditCard, FileText } from 'lucide-react';
+
+const pluralDays = (count) => {
+  const n = Math.abs(count) % 100;
+  const last = n % 10;
+  if (n > 10 && n < 20) return 'дней';
+  if (last === 1) return 'день';
+  if (last >= 2 && last <= 4) return 'дня';
+  return 'дней';
+};
+
+const pluralUsers = (count) => {
+  const n = Math.abs(count) % 100;
+  const last = n % 10;
+  if (n > 10 && n < 20) return 'пользователей';
+  if (last === 1) return 'пользователь';
+  if (last >= 2 && last <= 4) return 'пользователя';
+  return 'пользователей';
+};
 
 function NotificationComposer({ users = [], onSend, sending }) {
   const [title, setTitle] = useState(''),
     [message, setMessage] = useState('');
-  const [all, setAll] = useState(true),
+  // null — получатели ещё не выбраны (кнопка отправки неактивна, Figma 186:2130)
+  const [mode, setMode] = useState(null),
     [selected, setSelected] = useState([]),
     [query, setQuery] = useState('');
   const [type, setType] = useState('general'),
@@ -23,6 +43,7 @@ function NotificationComposer({ users = [], onSend, sending }) {
     [sms, setSms] = useState(false);
   const [error, setError] = useState(''),
     [sent, setSent] = useState(false);
+  const all = mode === 'all';
   const visible = users.filter((user) =>
     `${user.name || ''} ${user.email || ''} ${user.phone || ''}`
       .toLowerCase()
@@ -30,8 +51,17 @@ function NotificationComposer({ users = [], onSend, sending }) {
   );
   const recipients = all
     ? users.map((user) => user.id)
-    : selected.filter((id) => users.some((user) => user.id === id));
+    : mode === 'select'
+      ? selected.filter((id) => users.some((user) => user.id === id))
+      : [];
   const valid = title.trim() && message.trim() && recipients.length > 0;
+  const hint = !recipients.length
+    ? mode === 'select'
+      ? 'Отметьте хотя бы одного получателя'
+      : 'Выберите получателей'
+    : !title.trim() || !message.trim()
+      ? 'Заполните заголовок и текст'
+      : `Получателей: ${recipients.length}`;
   const submit = async (event) => {
     event.preventDefault();
     if (!valid || sending) return;
@@ -50,7 +80,7 @@ function NotificationComposer({ users = [], onSend, sending }) {
       setTitle('');
       setMessage('');
       setSelected([]);
-      setAll(true);
+      setMode(null);
       setEmail(false);
       setSms(false);
       setSent(true);
@@ -59,111 +89,133 @@ function NotificationComposer({ users = [], onSend, sending }) {
     }
   };
   return (
-    <form
-      className="manager-panel manager-notification-compose"
-      onSubmit={submit}
-      aria-label="Создание уведомления"
-    >
-      {sent && (
-        <p role="status" className="manager-badge manager-status-success mb-4">
-          Уведомление успешно отправлено
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="manager-inline-error">
-          {error}
-        </p>
-      )}
-      <label>
-        Заголовок уведомления
-        <input
-          type="text"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          required
-        />
-      </label>
-      <div className="mb-4">
-        <label htmlFor="manager-notification-message">Текст уведомления</label>
-        <textarea
-          id="manager-notification-message"
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          rows={5}
-          required
-        />
-      </div>
-      <label>
-        Тип уведомления
-        <select value={type} onChange={(event) => setType(event.target.value)}>
-          <option value="general">Общее уведомление</option>
-          <option value="payment">Уведомление о платеже</option>
-          <option value="contract">Уведомление о договоре</option>
-        </select>
-      </label>
-      <label className="manager-checkbox-label">
-        <input type="checkbox" checked={all} onChange={(event) => setAll(event.target.checked)} />
-        Всем доступным получателям ({users.length})
-      </label>
-      {!all && (
-        <>
-          <label>
-            Поиск получателей
-            <input
-              type="text"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Имя, email или телефон"
-            />
-          </label>
-          <div className="manager-recipient-list">
-            {visible.length ? (
-              visible.map((user) => (
-                <label key={user.id} className="manager-checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(user.id)}
-                    onChange={() =>
-                      setSelected((previous) =>
-                        previous.includes(user.id)
-                          ? previous.filter((id) => id !== user.id)
-                          : [...previous, user.id],
-                      )
-                    }
-                  />
-                  {user.name || user.email || `Клиент #${user.id}`}
-                </label>
-              ))
-            ) : (
-              <p>Получатели не найдены</p>
-            )}
-          </div>
-        </>
-      )}
-      <div className="flex flex-wrap gap-4">
-        <label className="manager-checkbox-label">
+    <form className="manager-notification-compose" onSubmit={submit} aria-label="Создание уведомления">
+      <div className="manager-panel manager-notification-compose-main">
+        {sent && (
+          <p role="status" className="manager-badge manager-status-success mb-4">
+            Уведомление успешно отправлено
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="manager-inline-error">
+            {error}
+          </p>
+        )}
+        <label className="manager-field">
+          <span>Заголовок уведомления *</span>
           <input
-            type="checkbox"
-            checked={email}
-            onChange={(event) => setEmail(event.target.checked)}
+            type="text"
+            className="manager-input"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Например: Важное обновление системы"
+            required
           />
-          Через Email
         </label>
-        <label className="manager-checkbox-label">
-          <input type="checkbox" checked={sms} onChange={(event) => setSms(event.target.checked)} />
-          Через SMS
+        <label className="manager-field">
+          <span>Текст уведомления *</span>
+          <textarea
+            className="manager-input"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="Введите подробное описание уведомления…"
+            rows={7}
+            required
+          />
         </label>
+        <div className="manager-notification-options">
+          <label className="manager-field">
+            <span>Тип уведомления</span>
+            <select className="manager-input" value={type} onChange={(event) => setType(event.target.value)}>
+              <option value="general">Общее уведомление</option>
+              <option value="payment">Уведомление о платеже</option>
+              <option value="contract">Уведомление о договоре</option>
+            </select>
+          </label>
+          <fieldset className="manager-notification-channels">
+            <legend>Дополнительно отправить</legend>
+            <label className="manager-checkbox-label">
+              <input type="checkbox" checked={email} onChange={(event) => setEmail(event.target.checked)} />
+              Email
+            </label>
+            <label className="manager-checkbox-label">
+              <input type="checkbox" checked={sms} onChange={(event) => setSms(event.target.checked)} />
+              SMS
+            </label>
+          </fieldset>
+        </div>
       </div>
-      <button
-        type="submit"
-        className="manager-btn manager-btn-primary"
-        disabled={!valid || sending}
-      >
-        {sending ? 'Отправка…' : 'Отправить уведомление'}
-      </button>
+      <aside className="manager-panel manager-notification-recipients" aria-labelledby="manager-recipients-title">
+        <h2 id="manager-recipients-title">Получатели</h2>
+        <div role="radiogroup" aria-labelledby="manager-recipients-title" className="manager-radio-cards">
+          <label className={`manager-radio-card${mode === 'select' ? ' is-active' : ''}`}>
+            <input type="radio" name="recipients" checked={mode === 'select'} onChange={() => setMode('select')} />
+            <span>
+              <strong>Выбрать получателей</strong>
+              <small>Поиск по имени, email или телефону</small>
+            </span>
+          </label>
+          {mode === 'select' && (
+            <div className="manager-recipient-picker">
+              <input
+                type="search"
+                className="manager-input"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Имя, email или телефон"
+                aria-label="Поиск получателей"
+              />
+              <div className="manager-recipient-list">
+                {visible.length ? (
+                  visible.map((user) => (
+                    <label key={user.id} className="manager-checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(user.id)}
+                        onChange={() =>
+                          setSelected((previous) =>
+                            previous.includes(user.id)
+                              ? previous.filter((id) => id !== user.id)
+                              : [...previous, user.id],
+                          )
+                        }
+                      />
+                      <span>
+                        {user.name || user.email || `Клиент #${user.id}`}
+                        {user.name && (user.email || user.phone) && (
+                          <small className="manager-secondary">{user.email || user.phone}</small>
+                        )}
+                      </span>
+                    </label>
+                  ))
+                ) : (
+                  <p className="manager-secondary">Получатели не найдены</p>
+                )}
+              </div>
+            </div>
+          )}
+          <label className={`manager-radio-card${all ? ' is-active' : ''}`}>
+            <input type="radio" name="recipients" checked={all} onChange={() => setMode('all')} />
+            <span>
+              <strong>Отправить всем</strong>
+              <small>
+                {users.length} {pluralUsers(users.length)}
+              </small>
+            </span>
+          </label>
+        </div>
+        <button type="submit" className="manager-btn manager-btn-primary w-full" disabled={!valid || sending}>
+          {sending ? 'Отправка…' : 'Отправить уведомление'}
+        </button>
+        <p className="manager-secondary manager-notification-hint" aria-live="polite">
+          {hint}
+        </p>
+      </aside>
     </form>
   );
 }
+
+const NOTIFICATION_ICONS = { contract: FileText, payment: CreditCard };
 
 export default function ManagerNotifications() {
   const navigate = useNavigate(),
@@ -219,16 +271,13 @@ export default function ManagerNotifications() {
   return (
     <section className="manager-workspace manager-notifications space-y-5">
       <header className="manager-page-heading">
-        <div className="flex items-center gap-3">
-          <h1>Уведомления</h1>
-          <span className="manager-count">{total}</span>
-        </div>
-        <p>Создание уведомлений и история событий</p>
+        <h1>Уведомления</h1>
+        <p>Управление уведомлениями и коммуникацией с пользователями</p>
       </header>
-      <Tabs defaultValue="history">
-        <TabsList aria-label="Раздел уведомлений">
+      <Tabs defaultValue="create">
+        <TabsList aria-label="Раздел уведомлений" className="manager-pill-tabs">
           <TabsTrigger value="create">Создать уведомление</TabsTrigger>
-          <TabsTrigger value="history">История уведомлений ({total})</TabsTrigger>
+          <TabsTrigger value="history">История уведомлений · {total}</TabsTrigger>
         </TabsList>
         <TabsContent value="create">
           <NotificationComposer
@@ -247,6 +296,7 @@ export default function ManagerNotifications() {
             }}
             onClear={() => setSearchParams(null)}
             isLoading={search.isFetching}
+            variant="manager"
           />
           {loading ? (
             <div className="manager-panel manager-state" role="status">
@@ -272,62 +322,74 @@ export default function ManagerNotifications() {
               Уведомлений не найдено
             </div>
           ) : (
-            <div className="manager-panel manager-notification-list p-5">
+            <div className="manager-panel manager-notification-list">
               {groups.map(([date, items]) => (
-                <section key={date}>
+                <section key={date} aria-label={date}>
                   <h2>{date}</h2>
-                  {items.map((notification, index) => {
-                    const item = presentManagerNotification(notification),
-                      created = notification.created_at && new Date(notification.created_at);
-                    return (
-                      <article key={notification.notification_id ?? notification.id ?? index}>
-                        <header>
-                          <strong>{item.title}</strong>
-                          <time>
-                            {created && Number.isFinite(created.getTime())
-                              ? created.toLocaleTimeString('ru-RU', {
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })
-                              : ''}
-                          </time>
-                        </header>
-                        <p>{item.message}</p>
-                        {item.endDate && (
-                          <p className="manager-secondary">Договор до {item.endDate}</p>
-                        )}
-                        {item.days !== null && (
-                          <span
-                            className={`manager-badge manager-status-${item.days < 0 ? 'danger' : 'warning'}`}
+                  <ul>
+                    {items.map((notification, index) => {
+                      const item = presentManagerNotification(notification),
+                        created = notification.created_at && new Date(notification.created_at);
+                      const isContract =
+                        notification.notification_type === 'contract' ||
+                        item.days !== null ||
+                        /CONTRACT_EVENT/.test(notification.title || '');
+                      const kind = isContract ? 'contract' : notification.notification_type;
+                      const Icon = NOTIFICATION_ICONS[kind] || Bell;
+                      const urgent = item.days !== null && item.days <= 7;
+                      return (
+                        <li key={notification.notification_id ?? notification.id ?? index}>
+                          <button
+                            type="button"
+                            className={`manager-notification-item${notification.is_read === false ? ' is-unread' : ''}`}
+                            onClick={() => open(notification)}
                           >
-                            {item.days < 0
-                              ? `Истёк: ${Math.abs(item.days)} дн. назад`
-                              : `Осталось: ${item.days} дн.`}
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          className="manager-reset mt-3"
-                          onClick={() => open(notification)}
-                        >
-                          Открыть
-                        </button>
-                      </article>
-                    );
-                  })}
+                            <span className={`manager-notification-icon${urgent ? ' is-warning' : ''}`} aria-hidden="true">
+                              <Icon size={16} />
+                            </span>
+                            <span className="manager-notification-body">
+                              <span className="manager-notification-title">
+                                <strong>{item.title}</strong>
+                                {item.days !== null && (
+                                  <span className={`manager-badge ${item.days < 0 ? 'manager-status-danger' : urgent ? 'manager-status-warning' : 'manager-badge-neutral'}`}>
+                                    {item.days < 0
+                                      ? `Истёк ${Math.abs(item.days)} ${pluralDays(item.days)} назад`
+                                      : item.days === 0
+                                        ? 'Истекает сегодня'
+                                        : `Осталось ${item.days} ${pluralDays(item.days)}`}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="manager-notification-text">
+                                {item.message}
+                                {item.endDate && ` Договор до ${item.endDate}.`}
+                              </span>
+                            </span>
+                            <time dateTime={notification.created_at || undefined}>
+                              {created && Number.isFinite(created.getTime())
+                                ? created.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+                                : ''}
+                            </time>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </section>
               ))}
+              {(searching ? search.hasNextPage : data.hasNextPage) && (
+                <footer className="manager-notification-more">
+                  <button
+                    type="button"
+                    className="manager-btn manager-btn-accent-outline"
+                    disabled={searching ? search.isFetchingNextPage : data.isFetchingNextPage}
+                    onClick={() => (searching ? search.fetchNextPage() : data.fetchNextPage())}
+                  >
+                    {(searching ? search.isFetchingNextPage : data.isFetchingNextPage) ? 'Загрузка…' : 'Показать ещё'}
+                  </button>
+                </footer>
+              )}
             </div>
-          )}
-          {(searching ? search.hasNextPage : data.hasNextPage) && (
-            <button
-              type="button"
-              className="manager-btn manager-btn-outline"
-              disabled={searching ? search.isFetchingNextPage : data.isFetchingNextPage}
-              onClick={() => (searching ? search.fetchNextPage() : data.fetchNextPage())}
-            >
-              Показать ещё
-            </button>
           )}
         </TabsContent>
       </Tabs>

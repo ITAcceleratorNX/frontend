@@ -13,7 +13,22 @@ export function countWarehouseBoxes(storages = []) {
     freePercent: total ? Math.round(((counts.VACANT || 0) / total) * 100) : 0,
   };
 }
-export function groupManagerNotifications(notifications) {
+const sameDay = (a, b) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/** Заголовок дня в истории: «Сегодня», «Вчера, 9 декабря» или «8 декабря 2026 г.» */
+export function formatNotificationDay(date, now = new Date()) {
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (sameDay(date, now)) return 'Сегодня';
+  const dayMonth = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  if (sameDay(date, yesterday)) return `Вчера, ${dayMonth}`;
+  return date.getFullYear() === now.getFullYear()
+    ? dayMonth
+    : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function groupManagerNotifications(notifications, now = new Date()) {
   const groups = new Map();
   [...notifications]
     .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0))
@@ -21,7 +36,7 @@ export function groupManagerNotifications(notifications) {
       const date = new Date(notification.created_at);
       const key =
         notification.created_at && Number.isFinite(date.getTime())
-          ? date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+          ? formatNotificationDay(date, now)
           : 'Дата не указана';
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(notification);
@@ -47,11 +62,13 @@ export function presentManagerNotification(notification) {
       ? new Date(end).toLocaleDateString('ru-RU')
       : null;
   const daysValue = notification.contract_days_remaining ?? meta.contract_days_remaining;
+  // Бэкенд отдаёт номер заказа в related_order_id; order_id и metadata — запасные источники
+  const orderId = notification.related_order_id ?? notification.order_id ?? meta.order_id ?? null;
   const days = typeof daysValue === 'number' && Number.isFinite(daysValue) ? daysValue : null;
   return {
     title: technical ? 'Напоминание о договоре' : notification.title || 'Уведомление',
     message: technical
-      ? `Проверьте срок действия договора${notification.order_id ? ` по заказу #${notification.order_id}` : ''}.`
+      ? `Проверьте срок действия договора${orderId ? ` по заказу #${orderId}` : ''}.`
       : notification.message || '',
     endDate,
     days,

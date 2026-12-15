@@ -157,7 +157,7 @@ function ArchiveDialog({ modal, onClose, onConfirm }) {
             if (modal.isProcessing) event.preventDefault();
           }}
         >
-          <span className="manager-dialog-icon">
+          <span className="manager-dialog-icon manager-dialog-icon-warning">
             <Archive size={24} aria-hidden="true" />
           </span>
           <Dialog.Title>Перенести в архив?</Dialog.Title>
@@ -186,7 +186,7 @@ function ArchiveDialog({ modal, onClose, onConfirm }) {
             </button>
             <button
               type="button"
-              className="manager-btn manager-btn-primary"
+              className="manager-btn manager-btn-warning"
               onClick={onConfirm}
               disabled={modal.isProcessing}
             >

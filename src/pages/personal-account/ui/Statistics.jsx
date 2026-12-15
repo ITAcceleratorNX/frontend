@@ -8,6 +8,11 @@ import {
   Sector,
   ResponsiveContainer,
   Tooltip,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
 } from 'recharts';
 import { statisticsApi } from '../../../shared/api/statisticsApi';
 import { usersApi } from '../../../shared/api/usersApi';
@@ -1016,6 +1021,77 @@ const PieChart = ({ data, highlightedKey = 'all', totalCount, isDark = false }) 
   );
 };
 
+/* Кабинет менеджера: графики в фирменной зелёной палитре (Figma 187:2275) */
+const MANAGER_BAR_COLORS = ['#a8e0d6', '#00a991'];
+const MANAGER_DONUT_COLORS = ['#004743', '#00a991', '#4fc3b0', '#a8e0d6', '#9ca3af', '#d1d5db', '#6b7280', '#e5e7eb'];
+const MANAGER_SUMMARY_TITLES = {
+  requests: 'Заявки',
+  paidRequests: 'Оплаченные заявки',
+  salesTotal: 'Сумма продаж',
+  leads: 'Лиды',
+  occupancy: 'Заполняемость складов',
+  returns: 'Возвраты и расторжения',
+};
+
+const ManagerBarChart = ({ data, isDark }) => {
+  const rows = (data.labels || []).map((label, index) => {
+    const row = { label };
+    (data.datasets || []).forEach((dataset) => {
+      row[dataset.name] = dataset.values?.[index] ?? 0;
+    });
+    return row;
+  });
+  const tick = isDark ? '#9ca3af' : '#6b7280';
+  return (
+    <div className="manager-bar-chart" role="img" aria-label="Заявки и оплаченные заявки по периодам">
+      <ResponsiveContainer width="100%" height={240}>
+        <BarChart data={rows} barGap={4} barCategoryGap="22%" margin={{ top: 8, right: 0, bottom: 0, left: -24 }}>
+          <CartesianGrid vertical={false} stroke={isDark ? '#374151' : '#f1f5f9'} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: tick, fontSize: 12 }} />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: tick, fontSize: 12 }} />
+          <Tooltip cursor={{ fill: isDark ? '#ffffff10' : '#00a99110' }} />
+          {(data.datasets || []).map((dataset, index) => (
+            <Bar key={dataset.name} dataKey={dataset.name} fill={MANAGER_BAR_COLORS[index] || dataset.color} radius={[3, 3, 0, 0]} maxBarSize={18} />
+          ))}
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
+
+const ManagerDonut = ({ data, total }) => {
+  const items = [...data].sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
+  return (
+    <div className="manager-donut">
+      <div className="manager-donut-chart">
+        <ResponsiveContainer width="100%" height={180}>
+          <RechartsPieChart>
+            <Pie data={items} dataKey="count" nameKey="label" innerRadius={56} outerRadius={84} startAngle={90} endAngle={-270} stroke="none" isAnimationActive={false}>
+              {items.map((item, index) => (
+                <Cell key={item.key ?? item.label} fill={MANAGER_DONUT_COLORS[index % MANAGER_DONUT_COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip formatter={(value, name) => [formatNumber(value), name]} />
+          </RechartsPieChart>
+        </ResponsiveContainer>
+        <div className="manager-donut-center" aria-hidden="true">
+          <strong>{formatNumber(total || 0)}</strong>
+          <span>визитов</span>
+        </div>
+      </div>
+      <ul className="manager-donut-legend">
+        {items.map((item, index) => (
+          <li key={item.key ?? item.label}>
+            <i style={{ background: MANAGER_DONUT_COLORS[index % MANAGER_DONUT_COLORS.length] }} />
+            <span>{item.label}</span>
+            <b>{item.value ?? 0}%</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 const FilterSelect = ({ label, value, onChange, options }) => (
   <FormSelect
     label={label}
@@ -1033,6 +1109,7 @@ const Statistics = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
   const isManager = user?.role === 'MANAGER';
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [activeTab, setActiveTab] = useState('requests');
   const [requestsSearch, setRequestsSearch] = useState('');
@@ -1225,8 +1302,71 @@ const Statistics = () => {
     printable.print();
   };
 
+  const moreFiltersCount = ['paymentStatus', 'contractStatus', 'leadSource', 'utmMedium', 'utmCampaign'].filter(
+    (key) => filters[key] !== 'all',
+  ).length;
+
   return (
     <div className="manager-workspace manager-analytics space-y-8">
+      {isManager ? (
+        <>
+          <header className="manager-crm-heading">
+            <div>
+              <h1>Статистика и аналитика</h1>
+              <p>Заявки, продажи, лиды и заполняемость складов. Показаны только ваши закреплённые клиенты.</p>
+            </div>
+            <div className="manager-crm-actions">
+              <button type="button" onClick={exportToExcel} disabled={isStatisticsLoading || !!statisticsError} className="manager-btn manager-btn-accent-outline">
+                Экспорт в Excel
+              </button>
+              <button type="button" onClick={exportToPdf} disabled={isStatisticsLoading || !!statisticsError} className="manager-btn manager-btn-primary">
+                Экспорт в PDF
+              </button>
+            </div>
+          </header>
+          <div className="manager-panel manager-stats-filters">
+            <div className="manager-stats-filter-row">
+              <FilterSelect label="Период" value={filters.period} onChange={handleFilterChange('period')} options={PERIOD_OPTIONS} />
+              <FilterSelect label="Склад" value={filters.warehouse} onChange={handleFilterChange('warehouse')} options={WAREHOUSE_OPTIONS} />
+              <FilterSelect label="Тип хранения" value={filters.storageType} onChange={handleFilterChange('storageType')} options={STORAGE_TYPE_OPTIONS} />
+              <FilterSelect label="Статус заявки" value={filters.applicationStatus} onChange={handleFilterChange('applicationStatus')} options={APPLICATION_STATUS_OPTIONS} />
+              <button
+                type="button"
+                className={`manager-btn manager-crm-more${showMoreFilters || moreFiltersCount ? ' is-active' : ''}`}
+                aria-expanded={showMoreFilters}
+                aria-controls="manager-stats-more-filters"
+                onClick={() => setShowMoreFilters((value) => !value)}
+              >
+                Ещё фильтры{moreFiltersCount > 0 && ` · ${moreFiltersCount}`}
+              </button>
+            </div>
+            {showMoreFilters && (
+              <div id="manager-stats-more-filters" className="manager-crm-more-grid">
+                <FilterSelect label="Оплата" value={filters.paymentStatus} onChange={handleFilterChange('paymentStatus')} options={PAYMENT_STATUS_OPTIONS} />
+                <FilterSelect label="Контракт" value={filters.contractStatus} onChange={handleFilterChange('contractStatus')} options={CONTRACT_STATUS_OPTIONS} />
+                <FilterSelect label="Источник трафика" value={filters.leadSource} onChange={handleFilterChange('leadSource')} options={LEAD_SOURCE_OPTIONS} />
+                <FilterSelect
+                  label="UTM Medium"
+                  value={filters.utmMedium}
+                  onChange={handleFilterChange('utmMedium')}
+                  options={[{ value: 'all', label: 'Все medium' }, ...(utmFilterOptions?.utmMedium || []).map((m) => ({ value: m, label: m }))]}
+                />
+                <FilterSelect
+                  label="UTM Campaign"
+                  value={filters.utmCampaign}
+                  onChange={handleFilterChange('utmCampaign')}
+                  options={[{ value: 'all', label: 'Все campaign' }, ...(utmFilterOptions?.utmCampaign || []).map((c) => ({ value: c, label: c }))]}
+                />
+              </div>
+            )}
+            {Object.entries(filters).some(([key, value]) => key !== 'period' && value !== 'all') && (
+              <button type="button" onClick={handleResetFilters} className="manager-link-button manager-stats-reset">
+                Сбросить фильтры
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -1394,6 +1534,8 @@ const Statistics = () => {
         </div>
       </div>
 
+      )}
+
       {statisticsError && <div className="manager-panel p-5" role="alert"><p>{statisticsError}</p><button type="button" className="manager-btn manager-btn-outline mt-3" onClick={() => queryClient.invalidateQueries({ queryKey: ['statistics'] })}>Повторить загрузку статистики</button></div>}
       {isStatisticsLoading ? (
         <div className="flex items-center justify-center py-12">
@@ -1401,9 +1543,16 @@ const Statistics = () => {
         </div>
       ) : (
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {summary.map((card) => (
-          <SummaryCard key={card.key} title={card.title} value={card.value} styleKey={card.key} />
-        ))}
+        {summary.map((card) =>
+          isManager ? (
+            <div key={card.key} className={`manager-panel manager-kpi manager-kpi-${card.key}`}>
+              <p>{MANAGER_SUMMARY_TITLES[card.key] || card.title}</p>
+              <strong>{card.key === 'salesTotal' ? `${formatNumber(card.rawValue || 0)} ₸` : card.value}</strong>
+            </div>
+          ) : (
+            <SummaryCard key={card.key} title={card.title} value={card.value} styleKey={card.key} />
+          ),
+        )}
       </div>
       )}
 
@@ -1422,15 +1571,19 @@ const Statistics = () => {
           </div>
             {lineChartData.labels && lineChartData.labels.length > 0 ? (
               <>
+          {isManager ? (
+            <ManagerBarChart data={lineChartData} isDark={isDark} />
+          ) : (
           <div className="rounded-2xl bg-slate-50 p-4">
             <LineChart data={lineChartData} isDark={isDark} />
           </div>
+          )}
           <div className="mt-4 flex flex-wrap items-center gap-6">
                   {lineChartData.datasets?.map((dataset) => (
               <div key={dataset.name} className="flex items-center gap-2 text-sm text-slate-600">
                 <span
                   className="inline-block h-3 w-3 rounded-full"
-                  style={{ backgroundColor: dataset.color }}
+                  style={{ backgroundColor: isManager ? MANAGER_BAR_COLORS[lineChartData.datasets.indexOf(dataset)] || dataset.color : dataset.color }}
                 />
                 {dataset.name}
               </div>
@@ -1446,7 +1599,7 @@ const Statistics = () => {
           <div className="flex flex-col gap-2 pb-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-900">Источники трафика (первые визиты)</h2>
-              {leadSources && leadSources.totalCount > 0 && (
+              {!isManager && leadSources && leadSources.totalCount > 0 && (
                 <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-semibold text-indigo-700">
                   Всего: {formatNumber(leadSources.totalCount)}
                 </span>
@@ -1458,7 +1611,11 @@ const Statistics = () => {
           </div>
             {leadSources && leadSources.length > 0 ? (
               <>
-          <PieChart data={leadSources} highlightedKey={filters.leadSource} totalCount={leadSources.totalCount} isDark={isDark} />
+          {isManager ? (
+            <ManagerDonut data={leadSources} total={leadSources.totalCount} />
+          ) : (
+            <PieChart data={leadSources} highlightedKey={filters.leadSource} totalCount={leadSources.totalCount} isDark={isDark} />
+          )}
               </>
             ) : (
               <div className="py-12 text-center text-slate-500">Нет данных для отображения</div>
@@ -1487,13 +1644,15 @@ const Statistics = () => {
                     <div key={item.key}>
                       <div className="flex items-center justify-between text-sm font-medium text-slate-600">
                         <div className="flex items-center gap-2">
-                          <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
+                          {!isManager && <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />}
                           <span className="text-slate-700">{item.label}</span>
                         </div>
-                        <span className="text-slate-900">{item.value} ({percent}%)</span>
+                        <span className={isManager ? 'manager-secondary' : 'text-slate-900'}>
+                          {isManager ? `${formatNumber(item.value)} · ${percent}%` : `${item.value} (${percent}%)`}
+                        </span>
                       </div>
                       <div className="mt-1.5 h-2 rounded-full bg-slate-100">
-                        <div className="h-2 rounded-full transition-all" style={{ width: `${Math.max(percent, 4)}%`, backgroundColor: item.color }} />
+                        <div className="h-2 rounded-full transition-all" style={{ width: `${Math.max(percent, isManager ? 1 : 4)}%`, backgroundColor: isManager ? '#00a991' : item.color }} />
                       </div>
                     </div>
                   );
@@ -1521,13 +1680,15 @@ const Statistics = () => {
                     <div key={item.key}>
                       <div className="flex items-center justify-between text-sm font-medium text-slate-600">
                         <div className="flex items-center gap-2">
-                          <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
+                          {!isManager && <span className="inline-block h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />}
                           <span className="text-slate-700">{item.label}</span>
                         </div>
-                        <span className="text-slate-900">{item.value} ({percent}%)</span>
+                        <span className={isManager ? 'manager-secondary' : 'text-slate-900'}>
+                          {isManager ? `${formatNumber(item.value)} · ${percent}%` : `${item.value} (${percent}%)`}
+                        </span>
                       </div>
                       <div className="mt-1.5 h-2 rounded-full bg-slate-100">
-                        <div className="h-2 rounded-full transition-all" style={{ width: `${Math.max(percent, 4)}%`, backgroundColor: item.color }} />
+                        <div className="h-2 rounded-full transition-all" style={{ width: `${Math.max(percent, isManager ? 1 : 4)}%`, backgroundColor: isManager ? '#00a991' : item.color }} />
                       </div>
                     </div>
                   );

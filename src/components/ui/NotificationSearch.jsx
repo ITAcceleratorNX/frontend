@@ -9,7 +9,8 @@ import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { cn } from '../../shared/lib/utils';
 
-export const NotificationSearch = ({ onSearch, onClear, isLoading = false }) => {
+export const NotificationSearch = ({ onSearch, onClear, isLoading = false, variant = 'default' }) => {
+  const isManager = variant === 'manager';
   const [searchParams, setSearchParams] = useState({
     query: '',
     notification_type: 'all',
@@ -61,6 +62,18 @@ export const NotificationSearch = ({ onSearch, onClear, isLoading = false }) => 
     onClear();
   };
 
+  // В кабинете менеджера поиск по тексту применяется сам, без кнопки «Поиск» (Figma 186:2233)
+  useEffect(() => {
+    if (!isManager || searchParams.query === appliedParams.query) return undefined;
+    const timer = setTimeout(() => {
+      const next = { ...appliedParams, query: searchParams.query };
+      setAppliedParams(next);
+      onSearch(next);
+    }, 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isManager, searchParams.query]);
+
   const handleDateSelect = (field, date) => {
     if (date) {
       setSearchParams(prev => ({
@@ -88,7 +101,7 @@ export const NotificationSearch = ({ onSearch, onClear, isLoading = false }) => 
   const hasUnappliedChanges = JSON.stringify(searchParams) !== JSON.stringify(appliedParams);
 
   return (
-    <div className="space-y-4 p-4 bg-gray-50 rounded-lg border">
+    <div className={isManager ? 'manager-notification-search space-y-4' : 'space-y-4 p-4 bg-gray-50 rounded-lg border'}>
       {/* Основная строка поиска */}
       <div className="manager-toolbar flex gap-2 items-center">
         <div className="relative flex-1">
@@ -97,42 +110,48 @@ export const NotificationSearch = ({ onSearch, onClear, isLoading = false }) => 
             placeholder="Поиск по заголовку и сообщению..."
             value={searchParams.query}
             onChange={(e) => handleInputChange('query', e.target.value)}
-            className="pl-10"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && hasUnappliedChanges) handleApplySearch();
+            }}
+            aria-label="Поиск по заголовку и сообщению"
+            className={isManager ? 'pl-10 manager-input' : 'pl-10'}
           />
         </div>
         
         <Button
           variant="outline"
           onClick={() => setShowAdvanced(!showAdvanced)}
-          className="whitespace-nowrap"
+          aria-expanded={showAdvanced}
+          className={isManager ? 'manager-btn manager-btn-accent-outline whitespace-nowrap' : 'whitespace-nowrap'}
         >
           {showAdvanced ? 'Скрыть фильтры' : 'Расширенные фильтры'}
         </Button>
 
-        <Button
-          onClick={handleApplySearch}
-          disabled={!hasUnappliedChanges}
-          className="bg-blue-600 hover:bg-blue-700 text-white"
-        >
-          <Search className="h-4 w-4 mr-1" />
-          Поиск
-        </Button>
+        {(!isManager || (showAdvanced && hasUnappliedChanges)) && (
+          <Button
+            onClick={handleApplySearch}
+            disabled={!hasUnappliedChanges}
+            className={isManager ? 'manager-btn manager-btn-primary' : 'bg-blue-600 hover:bg-blue-700 text-white'}
+          >
+            {isManager ? 'Применить' : <><Search className="h-4 w-4 mr-1" />Поиск</>}
+          </Button>
+        )}
 
         {hasActiveFilters && (
           <Button
             variant="outline"
             onClick={handleClearFilters}
-            className="text-red-600 hover:text-red-700"
+            className={isManager ? 'manager-btn manager-btn-outline' : 'text-red-600 hover:text-red-700'}
           >
-            <X className="h-4 w-4 mr-1" />
-            Очистить
+            <X className="h-4 w-4 mr-1" aria-hidden="true" />
+            {isManager ? 'Сбросить' : 'Очистить'}
           </Button>
         )}
       </div>
 
       {/* Расширенные фильтры */}
       {showAdvanced && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className={isManager ? 'manager-panel manager-notification-filters grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'}>
           <FormSelect
             label="Тип уведомления"
             labelVariant="default"
@@ -232,7 +251,7 @@ export const NotificationSearch = ({ onSearch, onClear, isLoading = false }) => 
       )}
 
       {/* Индикатор загрузки */}
-      {(isLoading || isSearching) && (
+      {!isManager && (isLoading || isSearching) && (
         <div className="flex items-center justify-center py-4">
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
           <span className="ml-2 text-sm text-gray-600">Поиск...</span>

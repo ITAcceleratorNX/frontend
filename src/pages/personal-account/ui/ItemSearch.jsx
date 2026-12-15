@@ -10,6 +10,29 @@ import { Card } from '../../../components/ui/card';
 import { Button } from '../../../components/ui/button';
 import EditLocationModal from './EditLocationModal';
 
+const MANAGER_SEARCH_GROUPS = [
+  ['Вещь и заказ', [
+    ['itemId', 'ID вещи', 'Например: 26328001'],
+    ['boxNumber', 'Номер бокса', 'Например: 59'],
+    ['orderId', 'ID заказа', 'Номер заявки, например: 371'],
+  ]],
+  ['Клиент', [
+    ['clientName', 'Имя или фамилия', 'Например: Сапаров'],
+    ['phone', 'Телефон', '+7 (___) ___-__-__'],
+    ['email', 'Email', 'Почта клиента'],
+    ['iin', 'ИИН', '12 цифр'],
+  ]],
+];
+
+const pluralItems = (count) => {
+  const n = Math.abs(Number(count)) % 100;
+  const last = n % 10;
+  if (n > 10 && n < 20) return 'вещей';
+  if (last === 1) return 'вещь';
+  if (last >= 2 && last <= 4) return 'вещи';
+  return 'вещей';
+};
+
 const ItemSearch = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -201,19 +224,45 @@ const ItemSearch = () => {
   };
 
   return (
-    <div className="manager-workspace manager-item-search w-full max-w-6xl mx-auto p-4 sm:p-6 min-w-0">
-      <h2 className="text-lg sm:text-xl font-bold text-[#00A991] mb-4">Поиск вещей</h2>
+    <div className={isManager ? 'manager-workspace manager-item-search w-full min-w-0' : 'manager-workspace manager-item-search w-full max-w-6xl mx-auto p-4 sm:p-6 min-w-0'}>
+      {isManager ? (
+        <header className="manager-page-heading">
+          <h1>Поиск вещей</h1>
+        </header>
+      ) : (
+        <h2 className="text-lg sm:text-xl font-bold text-[#00A991] mb-4">Поиск вещей</h2>
+      )}
 
       {/* Фильтры поиска вещей */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 mb-6">
-        <p className="text-sm text-gray-600 mb-4">Используйте один или несколько параметров для поиска вещей</p>
+      <div className={isManager ? 'manager-panel manager-item-search-form' : 'bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 mb-6'}>
+        <p className={isManager ? 'manager-item-search-hint' : 'text-sm text-gray-600 mb-4'}>
+          {isManager ? 'Заполните одно или несколько полей' : 'Используйте один или несколько параметров для поиска вещей'}
+        </p>
         {isManager ? <form onSubmit={(event) => { event.preventDefault(); handleSearchItems(1); }}>
-          <div className="manager-search-groups">{[
-            ['Вещь и заказ', [['itemId','ID вещи'], ['boxNumber','Номер бокса'], ['orderId','ID заказа']]],
-            ['Клиент', [['clientName','Имя или фамилия клиента'], ['phone','Телефон'], ['email','Email'], ['iin','ИИН']]],
-          ].map(([title, fields]) => <fieldset key={title}><legend>{title}</legend>{fields.map(([key,label]) => <label key={key}>{label}<input value={filters[key]} onChange={(event) => setFilters((current) => ({...current,[key]:event.target.value}))} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} /></label>)}</fieldset>)}</div>
-          <button type="submit" className="manager-btn manager-btn-primary" disabled={isLoading}>{isLoading ? 'Поиск…' : 'Найти вещи'}</button>
-          {hasActiveFilters && <button type="button" className="manager-btn manager-btn-outline ml-2" onClick={handleResetFilters}>Сбросить фильтры</button>}
+          <div className="manager-search-groups">{MANAGER_SEARCH_GROUPS.map(([title, fields]) => (
+            <fieldset key={title}>
+              <legend>{title}</legend>
+              <div className={fields.length === 3 ? 'manager-search-row manager-search-row-3' : 'manager-search-row'}>
+                {fields.map(([key, label, placeholder]) => (
+                  <label key={key} className="manager-field">
+                    <span>{label}</span>
+                    <input
+                      className="manager-input"
+                      value={filters[key]}
+                      placeholder={placeholder}
+                      onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}
+                      type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
+                      inputMode={key === 'iin' || key === 'itemId' || key === 'orderId' ? 'numeric' : undefined}
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}</div>
+          <div className="manager-form-actions manager-item-search-actions">
+            {hasActiveFilters && <button type="button" className="manager-btn manager-btn-outline" onClick={handleResetFilters}>Сбросить</button>}
+            <button type="submit" className="manager-btn manager-btn-primary" disabled={isLoading}>{isLoading ? 'Поиск…' : 'Найти вещи'}</button>
+          </div>
         </form> : <><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <div>
             <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">ID вещи</label>
@@ -312,7 +361,82 @@ const ItemSearch = () => {
       {searchError && <div role="alert" className="manager-panel p-4 mb-4"><p>{searchError}</p><button type="button" className="manager-btn manager-btn-outline mt-2" onClick={() => handleSearchItems(searchPage)}>Повторить поиск</button></div>}
       {isManager && <ManagerOrderPreview orderId={openedOrderId} onClose={() => setOpenedOrderId(null)} />}
       {/* Результаты поиска вещей по фильтрам */}
-      {searchResults.length > 0 && (
+      {isManager && searchResults.length > 0 && (
+        <section className="manager-panel manager-item-results" aria-label="Результаты поиска вещей">
+          <header>
+            <h2>Найдено: {searchMeta?.total ?? searchResults.length} {pluralItems(searchMeta?.total ?? searchResults.length)}</h2>
+          </header>
+          <div className="manager-item-results-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">ID вещи</th>
+                  <th scope="col">Название</th>
+                  <th scope="col">Объём</th>
+                  <th scope="col">Тип груза</th>
+                  <th scope="col">Склад и бокс</th>
+                  <th scope="col">Клиент</th>
+                  <th scope="col">Заказ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {searchResults.map((d) => {
+                  const item = d.item || {};
+                  const clientId = d.user_id || d.userId;
+                  return (
+                    <tr key={item.id || `${d.order_id}-${item.public_id}`}>
+                      <td className="manager-item-id">{item.public_id || '—'}</td>
+                      <td>
+                        {item.name || '—'}
+                        {d.status != null && (
+                          <span className="manager-secondary manager-item-delivery">{getMovingStatusText(d.status, d.direction)}</span>
+                        )}
+                      </td>
+                      <td className="manager-nowrap">{item.volume != null ? `${item.volume} м³` : '—'}</td>
+                      <td><span className="manager-badge manager-badge-neutral">{getCargoMarkText(item.cargo_mark)}</span></td>
+                      <td>
+                        {d.warehouseAddress || '—'}
+                        {d.storageName && <span className="manager-secondary">Бокс {d.storageName}</span>}
+                        {d.storage_type === 'CLOUD' && (
+                          <span className="manager-secondary manager-item-location">
+                            {item.location || 'Расположение не определено'}
+                            <button type="button" className="manager-link-icon" aria-label="Изменить расположение вещи" title="Изменить расположение вещи" onClick={() => handleEditLocation(item)}>
+                              <Edit size={12} aria-hidden="true" />
+                            </button>
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        {clientId ? (
+                          <button type="button" className="manager-payment-order-link" onClick={() => navigate(getUserProfilePath(clientId, user.role))}>{d.userName || 'Открыть профиль'}</button>
+                        ) : (d.userName || '—')}
+                        {d.userPhone && <span className="manager-secondary">{d.userPhone}</span>}
+                      </td>
+                      <td>
+                        {d.order_id ? (
+                          <button type="button" className="manager-item-order" onClick={() => setOpenedOrderId(d.order_id)}>Заказ #{d.order_id}</button>
+                        ) : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <footer className="manager-pagination">
+            <span className="manager-page-summary">
+              {searchMeta?.totalPages > 1 ? `Страница ${searchPage} из ${searchMeta.totalPages}` : `1–${searchResults.length} из ${searchMeta?.total ?? searchResults.length}`}
+            </span>
+            {searchMeta && searchMeta.totalPages > 1 && (
+              <nav aria-label="Страницы результатов">
+                <button type="button" className="manager-btn manager-btn-outline" onClick={() => handleSearchItems(searchPage - 1)} disabled={searchPage <= 1}>Назад</button>
+                <button type="button" className="manager-btn manager-btn-outline" onClick={() => handleSearchItems(searchPage + 1)} disabled={searchPage >= searchMeta.totalPages}>Вперёд</button>
+              </nav>
+            )}
+          </footer>
+        </section>
+      )}
+      {!isManager && searchResults.length > 0 && (
         <div className="mb-8">
           <p className="text-sm text-gray-600 mb-3">
             Найдено: <span className="font-semibold text-[#00A991]">{searchMeta?.total ?? searchResults.length}</span> вещей

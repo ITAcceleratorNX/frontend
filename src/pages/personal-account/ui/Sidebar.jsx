@@ -295,7 +295,7 @@ const Sidebar = ({ activeNav, setActiveNav }) => {
           )}>Профиль:</h3>
           <div className="flex items-start gap-3">
             {/* Avatar with gradient */}
-            <div className={clsx('w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-xl flex-shrink-0', isManager ? 'bg-[#00A991]' : 'bg-gradient-to-r from-[#004743] to-[#00A991]')}>
+            <div className={clsx('w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-xl flex-shrink-0', 'bg-gradient-to-br from-[#004743] to-[#00A991]')}>
               {(user?.name || user?.email || 'U').charAt(0).toUpperCase()}
             </div>
             
