@@ -344,7 +344,9 @@ export default function KameraHraneniyaAlmatyPage() {
         onOpenChange={setGateOpen}
         serviceType={SERVICE_TYPE}
         pageSection="phone_gating"
-        title="Покажем номер сразу — оставьте контакт"
+        title="Оставьте заявку на бронь"
+        description="Менеджер перезвонит в течение 15 минут, подберет место и ответит на вопросы."
+        submitLabel="Отправить заявку"
       />
       <WhatsAppLeadModal
         open={waLeadOpen}

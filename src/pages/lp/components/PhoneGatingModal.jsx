@@ -26,6 +26,7 @@ export default function PhoneGatingModal({
   pageSection = 'phone_gating',
   title = 'Покажем номер сразу — оставьте контакт',
   description = 'Заполните форму. Менеджер ExtraSpace перезвонит в течение 15 минут, номер для звонка откроется на следующей странице.',
+  submitLabel = 'Показать номер',
   showClientType = false,
   initialClientType = 'b2c',
 }) {
@@ -59,7 +60,7 @@ export default function PhoneGatingModal({
             pageSection={pageSection}
             formId="phone-gating"
             variant="modal"
-            submitLabel="Показать номер"
+            submitLabel={submitLabel}
             showClientType={showClientType}
             initialClientType={initialClientType}
             onSuccess={handleFormSuccess}
