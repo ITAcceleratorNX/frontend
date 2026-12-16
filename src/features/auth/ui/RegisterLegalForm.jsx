@@ -220,7 +220,7 @@ export const RegisterLegalForm = ({ userType = 'LEGAL', setUserType, showTypeSel
   };
 
   return (
-    <>
+    <div className="auth-scope contents">
       <button
         type="button"
         onClick={() => navigate('/')}
@@ -594,7 +594,7 @@ export const RegisterLegalForm = ({ userType = 'LEGAL', setUserType, showTypeSel
         </div>
       </div>
     </div>
-    </>
+    </div>
   );
 };
 

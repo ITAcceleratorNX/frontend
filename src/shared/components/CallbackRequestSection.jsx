@@ -30,7 +30,7 @@ const buildLeadPayload = (formData) => {
   };
 };
 
-const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
+const CallbackRequestSection = ({ showRegisterPrompt = false, variant = 'default', subtitle }) => {
   const navigate = useNavigate();
   const { t } = useLocale();
   const [formData, setFormData] = useState({ name: '', phone: '' });
@@ -76,6 +76,76 @@ const CallbackRequestSection = ({ showRegisterPrompt = false }) => {
   };
 
   const blockTitle = t('callback.title.block');
+
+  if (variant === 'dark') {
+    // Figma «Обратный звонок»: тёмно-зелёная карточка, тот же обработчик /submit-lead.
+    return (
+      <section id="callback-request-section" className="w-full px-2 py-7 sm:px-4 lg:py-12">
+        <div className="mx-auto grid max-w-[1408px] gap-8 rounded-[24px] bg-[#07574F] px-5 py-10 text-white sm:rounded-[32px] sm:px-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-14 lg:py-16">
+          <div>
+            <h2 className="font-soyuz-grotesk text-[32px] font-bold lowercase leading-[1.05] sm:text-[40px] lg:text-[48px]">
+              {t('callback.title')}
+            </h2>
+            <p className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-white/80 sm:text-base">
+              {subtitle ?? t('callback.desc')}
+            </p>
+            {showRegisterPrompt && (
+              <button
+                type="button"
+                onClick={() => navigate('/login', { state: { from: '/' } })}
+                className="mt-5 inline-flex items-center gap-1.5 bg-transparent p-0 text-sm font-semibold text-[#9ED5C4] hover:!transform-none hover:!shadow-none hover:text-white"
+              >
+                <span>{t('auth.login')}</span>
+                <ChevronRight className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Input
+                type="text"
+                placeholder={t('callback.name')}
+                aria-label={t('callback.name')}
+                value={formData.name}
+                onChange={(e) => handleInputChange('name', e.target.value)}
+                className="h-[54px] w-full rounded-full border-0 bg-white px-6 text-[15px] text-[#202422] placeholder:text-[#8A918E]"
+                autoComplete="name"
+              />
+              <PhoneInput
+                value={formData.phone}
+                onChange={(value) => handleInputChange('phone', value)}
+                placeholder={t('callback.phone')}
+                inputClassName="h-[54px] w-full rounded-full border-0 bg-white px-6 text-[15px] text-[#202422] placeholder:text-[#8A918E]"
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-[54px] w-full rounded-full bg-[#31876D] text-[15px] font-semibold text-white transition-colors hover:bg-[#2a7260] disabled:opacity-70"
+            >
+              {isSubmitting ? t('callback.sending') : t('callback.submit')}
+            </Button>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-white/75">
+              <span>{t('callback.orCallColon')}</span>
+              <a href={TEL_LINK} className="font-semibold text-white hover:underline">
+                {DISPLAY_PHONE}
+              </a>
+              <span aria-hidden>·</span>
+              <a
+                href={WHATSAPP_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white hover:underline"
+              >
+                WhatsApp
+              </a>
+            </p>
+          </form>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="callback-request-section" className="w-full bg-white py-12 sm:py-16 lg:py-20">

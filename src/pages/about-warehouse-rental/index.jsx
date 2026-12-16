@@ -1,6 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Clock } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Clock,
+  List,
+  Map as MapIcon,
+  MapPin,
+  Navigation,
+  Phone,
+} from 'lucide-react';
 import { Header } from '../../widgets';
 import Footer from '../../widgets/Footer';
 import PageSeo from '../../shared/seo/PageSeo';
@@ -16,16 +26,123 @@ import {
 } from '../../shared/seo/pageMeta';
 import { SITE_ADDRESS, SITE_PHONE } from '../../shared/seo/siteContent.js';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
-import heroWarehouse from '@/assets/komfort-city/display/20260226-IMG_5213.webp';
-import formatBox from '@/assets/komfort-city/display/20260226-IMG_5210.webp';
-import formatCloud from '@/assets/komfort-city/display/20260226-IMG_5215.webp';
-import formatRoom from '@/assets/komfort-city/display/20260226-IMG_5208.webp';
+import {
+  INFO_BTN_OUTLINE_LIGHT,
+  INFO_BTN_PRIMARY,
+  INFO_LEAD_CLASS,
+  INFO_PAGE_BG,
+  InfoH2,
+  InfoHero,
+  InfoSection,
+  InfoSteps,
+} from '../../shared/ui/info/InfoBlocks.jsx';
+import heroWarehouse from '@/assets/komfort-city/hero/20260226-IMG_5196.webp';
+import formatCloudImage from '@/assets/formats/format-cloud.webp';
+import formatRoomImage from '@/assets/formats/format-room.webp';
 
 const TWO_GIS_URL = 'https://2gis.kz/almaty/firm/70000001109783334';
 const ROUTE_URL =
   'https://2gis.kz/almaty/directions/points/%7C76.900575%2C43.201302%3B?m=76.900575%2C43.201302%2F18';
+const BOOKING_SCHEME_URL = '/individual-storage#booking-scheme';
 
-const FORMAT_IMAGES = [formatBox, formatCloud, formatRoom];
+/** Фото форматов из макета «Форматы хранения» (Figma 105:862: замок, коридор склада, открытый бокс). */
+const FORMAT_IMAGES = ['/images/formats/01.webp', formatCloudImage, formatRoomImage];
+
+/** «от 18 000 ₸ / мес» → сумма крупно, остальное мелко, как на плашке макета. */
+function FormatPrice({ price }) {
+  const match = String(price ?? '').match(/^(.*?)(\d[\d\s]*\s?₸)(.*)$/);
+  if (!match) {
+    return <span className="text-base font-bold text-[#202422]">{price}</span>;
+  }
+  const [, before, amount, after] = match;
+  return (
+    <span className="min-w-0 text-[13px] text-[#5C625F]">
+      {before ? <span>{before.trim()} </span> : null}
+      <span className="font-soyuz-grotesk text-[22px] font-bold leading-none text-[#202422] sm:text-[26px]">
+        {amount.trim()}
+      </span>
+      {after ? <span> {after.trim()}</span> : null}
+    </span>
+  );
+}
+
+function FormatPreview({ format, moreLabel }) {
+  if (!format) return null;
+  return (
+    <div className="relative overflow-hidden rounded-[24px] bg-[#E7ECE9] sm:rounded-[32px]">
+      <img
+        key={format.id}
+        src={format.image}
+        alt={format.title}
+        className="aspect-[4/3] h-full w-full object-cover sm:aspect-[680/460]"
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-full bg-white py-2 pl-5 pr-2 shadow-sm sm:inset-x-5 sm:bottom-5">
+        <FormatPrice price={format.price} />
+        <Link
+          to={format.href}
+          className="group inline-flex shrink-0 items-center gap-3 text-sm font-semibold text-[#202422]"
+        >
+          <span className="hidden sm:inline">{moreLabel}</span>
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#31876D] text-white transition-transform group-hover:translate-x-0.5">
+            <ArrowRight className="h-5 w-5" aria-hidden />
+            <span className="sr-only sm:hidden">{moreLabel}</span>
+          </span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function WarehouseCard({ warehouse, t, compact = false }) {
+  return (
+    <article className="rounded-[24px] border border-[#E3E8E5] bg-white p-6">
+      <h3 className="text-lg font-bold leading-snug text-[#202422] sm:text-xl">{warehouse.name}</h3>
+      <ul className="mt-4 space-y-3 text-[14px] leading-relaxed text-[#3F4643]">
+        <li className="flex items-start gap-3">
+          <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#31876D]" aria-hidden />
+          {warehouse.address}
+        </li>
+        <li className="flex items-start gap-3">
+          <Phone className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#31876D]" aria-hidden />
+          <a href={`tel:${warehouse.phone.replace(/[^\d+]/g, '')}`} className="hover:text-[#31876D]">
+            {t('about.phoneLabel')} {warehouse.phone}
+          </a>
+        </li>
+        <li className="flex items-start gap-3">
+          <Clock className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#31876D]" aria-hidden />
+          {warehouse.hours}
+        </li>
+      </ul>
+      <div className={`mt-5 grid gap-2 ${compact ? '' : 'sm:grid-cols-1'}`}>
+        <Link to={BOOKING_SCHEME_URL} className={`${INFO_BTN_PRIMARY} w-full`}>
+          {t('about.cta.box')}
+          <ChevronRight className="h-4 w-4" aria-hidden />
+        </Link>
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 pt-1">
+          <a
+            href={ROUTE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#31876D] hover:underline"
+          >
+            <Navigation className="h-4 w-4" aria-hidden />
+            {t('branches.route')}
+          </a>
+          <a
+            href={TWO_GIS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#31876D] hover:underline"
+          >
+            {t('branches.2gis')}
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function AboutWarehouseRentPage() {
   const seo = PAGE_SEO.about;
@@ -36,13 +153,13 @@ export default function AboutWarehouseRentPage() {
     () =>
       (page.formats ?? []).map((item, index) => ({
         ...item,
-        image: FORMAT_IMAGES[index] ?? formatBox,
+        image: FORMAT_IMAGES[index] ?? FORMAT_IMAGES[0],
       })),
     [page.formats],
   );
   const [viewMode, setViewMode] = useState('map');
   const [activeFormat, setActiveFormat] = useState(0);
-  const touchStartX = React.useRef(null);
+  const mobileTabsRef = useRef(null);
 
   const warehouse = useMemo(
     () => ({
@@ -55,6 +172,7 @@ export default function AboutWarehouseRentPage() {
   );
 
   const active = formats[activeFormat] ?? formats[0];
+  const [introLead, ...introRest] = page.introParagraphs ?? [];
 
   const scrollToCallback = () => {
     document.getElementById('callback-request-section')?.scrollIntoView({
@@ -63,20 +181,9 @@ export default function AboutWarehouseRentPage() {
     });
   };
 
-  const onTouchStart = (e) => {
-    touchStartX.current = e.touches[0]?.clientX ?? null;
-  };
-
-  const onTouchEnd = (e) => {
-    if (touchStartX.current == null) return;
-    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
-    const delta = endX - touchStartX.current;
-    touchStartX.current = null;
-    if (Math.abs(delta) < 40) return;
-    setActiveFormat((prev) => {
-      if (delta < 0) return Math.min(formats.length - 1, prev + 1);
-      return Math.max(0, prev - 1);
-    });
+  const selectFormat = (index, target) => {
+    setActiveFormat(index);
+    target?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   };
 
   return (
@@ -96,367 +203,283 @@ export default function AboutWarehouseRentPage() {
         jsonLdId="about"
       />
 
-      <div className="bg-white font-sans">
+      <div className={`${INFO_PAGE_BG} font-sans`}>
         <Header />
 
-        {/* Hero — Figma: warehouse photo + gradient */}
-        <section className="relative isolate min-h-[72vh] overflow-hidden">
-          <img
-            src={heroWarehouse}
-            alt={t('about.heroAlt')}
-            className="absolute inset-0 h-full w-full object-cover"
-            width={1920}
-            height={1280}
-            loading="eager"
-            fetchPriority="high"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-[#0e1729] via-[#0e1729]/65 to-[#0e1729]/25"
-            aria-hidden
-          />
-          <div className="relative z-10 mx-auto flex min-h-[72vh] max-w-5xl flex-col items-center justify-center px-4 py-24 text-center text-white sm:px-6 lg:px-8">
-            <span className="mb-4 inline-flex items-center rounded-full bg-[#31876D]/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-              {t('about.heroBadge')}
-            </span>
-            <h1 className="font-soyuz-grotesk text-4xl font-bold lowercase leading-tight sm:text-5xl lg:text-6xl">
-              {t('about.hero')}
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm font-medium text-white sm:text-base">
-              {t('about.sub')}
-            </p>
-            <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-              <Link
-                to="/individual-storage#booking-scheme"
-                className="inline-flex h-12 items-center justify-center rounded-3xl bg-[#31876D] px-6 text-sm font-semibold text-white hover:opacity-90"
-              >
-                {t('about.cta.box')}
-              </Link>
-              <button
-                type="button"
-                onClick={scrollToCallback}
-                className="inline-flex h-12 items-center justify-center rounded-3xl border border-white/50 bg-transparent px-6 text-sm font-semibold text-white hover:bg-white/10"
-              >
-                {t('about.cta.call')}
-              </button>
-            </div>
-          </div>
-        </section>
+        {/* Первый экран — Figma 102:794 */}
+        <InfoHero
+          badge={t('about.heroBadge')}
+          title={t('about.hero')}
+          subtitle={t('about.sub')}
+          image={heroWarehouse}
+          imageAlt={t('about.heroAlt')}
+        >
+          <Link to={BOOKING_SCHEME_URL} className={INFO_BTN_PRIMARY}>
+            {t('about.cta.box')}
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </Link>
+          <button type="button" onClick={scrollToCallback} className={INFO_BTN_OUTLINE_LIGHT}>
+            {t('about.cta.call')}
+          </button>
+        </InfoHero>
 
-        {/* Intro — SEO 14.12.2026 */}
-        <section className="w-full py-14 lg:py-24">
-          <div className="container mx-auto grid gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8">
-            <h2 className="font-soyuz-grotesk text-3xl font-bold lowercase leading-tight text-[#202422] sm:text-4xl">
-              {page.introTitle}
-            </h2>
-            <div className="space-y-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-              {(page.introParagraphs ?? []).map((paragraph) => (
-                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+        {/* Двухколоночный информационный блок — Figma 102:819 */}
+        <InfoSection className="pt-14 lg:pt-24">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-16">
+            <InfoH2>{page.introTitle}</InfoH2>
+            <div className="space-y-4">
+              {introLead ? (
+                <p className="text-lg leading-snug text-[#202422] sm:text-[22px]">{introLead}</p>
+              ) : null}
+              {introRest.map((paragraph) => (
+                <p key={paragraph.slice(0, 24)} className={INFO_LEAD_CLASS}>
+                  {paragraph}
+                </p>
               ))}
             </div>
           </div>
-        </section>
+        </InfoSection>
 
-        {/* Formats — Figma: list left + preview right (desktop), swipe (mobile) */}
-        <section className="w-full bg-[#F7FAF9] py-14 lg:py-24">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-soyuz-grotesk mb-4 text-center text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-              {t('formats.title')}
-            </h2>
-            <p className="mx-auto mb-8 max-w-3xl text-center text-sm leading-relaxed text-[#5C625F] sm:text-base lg:mb-12">
-              {page.formatsLead}
-            </p>
+        {/* Форматы хранения — Figma 105:862 / 105:941 */}
+        <InfoSection>
+          <InfoH2>{t('formats.title')}</InfoH2>
+          {page.formatsLead ? (
+            <p className={`${INFO_LEAD_CLASS} mt-4 max-w-[720px]`}>{page.formatsLead}</p>
+          ) : null}
 
-            {/* Desktop */}
-            <div className="hidden gap-8 lg:grid lg:grid-cols-12 lg:items-stretch">
-              <nav className="flex flex-col justify-center gap-2 lg:col-span-4">
-                {formats.map((format, index) => {
-                  const selected = index === activeFormat;
-                  return (
-                    <button
-                      key={format.id}
-                      type="button"
-                      onClick={() => setActiveFormat(index)}
-                      className={`rounded-2xl px-5 py-4 text-left text-lg font-semibold transition-colors ${
-                        selected
-                          ? 'bg-[#31876D] text-white shadow-md'
-                          : 'bg-transparent text-[#5C625F] hover:bg-white'
-                      }`}
-                    >
-                      {format.title}
-                    </button>
-                  );
-                })}
-              </nav>
-              <div className="overflow-hidden rounded-[28px] bg-white shadow-lg lg:col-span-8">
-                <div className="relative aspect-[16/10]">
-                  <img
-                    src={active.image}
-                    alt={active.title}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-white/95 px-5 py-4 backdrop-blur">
-                    <div>
-                      <p className="text-sm font-semibold text-[#273655]">{active.title}</p>
-                      <p className="text-base font-bold text-[#31876D]">{active.price}</p>
-                    </div>
-                    <Link
-                      to={active.href}
-                      className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#31876D] px-5 text-sm font-semibold text-white hover:opacity-90"
-                    >
-                      {t('formats.more')}
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile swipe — center active, neighbors peek */}
-            <div className="lg:hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-              <div className="-mx-4 overflow-hidden px-4">
-                <div
-                  className="flex gap-3 transition-transform duration-300 ease-out"
-                  style={{
-                    transform: `translateX(calc(${activeFormat} * -78% + 11%))`,
-                  }}
-                >
-                  {formats.map((format, index) => {
-                    const selected = index === activeFormat;
-                    return (
-                      <button
-                        key={format.id}
-                        type="button"
-                        onClick={() => setActiveFormat(index)}
-                        className={`w-[78%] shrink-0 overflow-hidden rounded-3xl border bg-white text-left shadow-sm transition ${
-                          selected ? 'border-[#31876D] scale-100' : 'border-[#e5e9ed] scale-[0.96] opacity-80'
-                        }`}
-                      >
-                        <div className="aspect-[16/10] overflow-hidden">
-                          <img
-                            src={format.image}
-                            alt={format.title}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="space-y-2 p-4">
-                          <h3 className="text-base font-bold text-[#273655]">{format.title}</h3>
-                          <p className="text-sm font-semibold text-[#31876D]">{format.price}</p>
-                          <Link
-                            to={format.href}
-                            className="inline-flex text-sm font-semibold text-[#31876D] hover:underline"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {t('formats.more')}
-                          </Link>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="mt-4 flex justify-center gap-2">
-                {formats.map((f, i) => (
+          {/* Desktop: список слева, фото и цена справа */}
+          <div className="mt-10 hidden gap-12 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-start">
+            <div role="tablist" aria-label={t('formats.title')} className="flex flex-col gap-7 pt-2">
+              {formats.map((format, index) => {
+                const selected = index === activeFormat;
+                return (
                   <button
-                    key={f.id}
+                    key={format.id}
                     type="button"
-                    aria-label={f.title}
-                    onClick={() => setActiveFormat(i)}
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      i === activeFormat ? 'bg-[#31876D]' : 'bg-[#d5d8e1]'
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveFormat(index)}
+                    className={`group bg-transparent p-0 text-left transition-opacity hover:!translate-y-0 hover:!transform-none hover:!shadow-none ${
+                      selected ? 'opacity-100' : 'opacity-[0.32] hover:opacity-60'
                     }`}
-                  />
-                ))}
-              </div>
+                  >
+                    <span className="block font-soyuz-grotesk text-[32px] font-bold lowercase leading-tight text-[#202422]">
+                      {format.title}
+                    </span>
+                    <span className="mt-2 block text-[15px] leading-relaxed text-[#202422]">
+                      {format.text}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <FormatPreview format={active} moreLabel={t('formats.more')} />
+          </div>
+
+          {/* Mobile: названия листаются по горизонтали, выбранный — по центру */}
+          <div className="mt-6 lg:hidden">
+            <div
+              ref={mobileTabsRef}
+              role="tablist"
+              aria-label={t('formats.title')}
+              className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[12%] pb-2 [scrollbar-width:none] sm:-mx-6 [&::-webkit-scrollbar]:hidden"
+            >
+              {formats.map((format, index) => {
+                const selected = index === activeFormat;
+                return (
+                  <button
+                    key={format.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={(e) => selectFormat(index, e.currentTarget)}
+                    className={`shrink-0 snap-center bg-transparent p-0 text-left transition-opacity hover:!translate-y-0 hover:!transform-none hover:!shadow-none ${
+                      selected ? 'opacity-100' : 'opacity-[0.32]'
+                    }`}
+                  >
+                    <span className="block whitespace-nowrap font-soyuz-grotesk text-[24px] font-bold lowercase leading-tight text-[#202422]">
+                      {format.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 min-h-[44px] text-[15px] leading-relaxed text-[#202422]">{active?.text}</p>
+            <div className="mt-4">
+              <FormatPreview format={active} moreLabel={t('formats.more')} />
             </div>
           </div>
-        </section>
+        </InfoSection>
 
-        {/* Prices & conditions — SEO 14.12.2026 */}
-        <section className="w-full py-14 lg:py-24">
-          <div className="container mx-auto max-w-3xl space-y-10 px-4 sm:px-6 lg:px-8">
-            <div>
-              <h2 className="font-soyuz-grotesk mb-4 text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-                {page.pricesTitle}
-              </h2>
-              <p className="mb-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">{page.pricesLead}</p>
-              <ul className="space-y-2 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                {(page.priceItems ?? []).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
+        {/* Цены и условия (текущие тексты страницы) */}
+        <InfoSection>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-[24px] border border-[#E3E8E5] bg-white p-6 sm:p-8">
+              <InfoH2 className="!text-[28px] sm:!text-[32px]">{page.pricesTitle}</InfoH2>
+              <p className={`${INFO_LEAD_CLASS} mt-3`}>{page.pricesLead}</p>
+              <ul className="mt-5 divide-y divide-[#EDF0EE] border-y border-[#EDF0EE]">
+                {(page.priceItems ?? []).map((line) => {
+                  const [name, ...rest] = line.split(' — ');
+                  return (
+                    <li
+                      key={line}
+                      className="flex flex-col gap-1 py-3 text-[14px] leading-relaxed sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                    >
+                      <span className="font-semibold text-[#202422]">{name}</span>
+                      {rest.length ? (
+                        <span className="text-[#3F4643] sm:text-right">{rest.join(' — ')}</span>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
-              <p className="mt-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">
+              <p className="mt-4 text-[14px] leading-relaxed text-[#5C625F]">
                 {page.pricesFootnoteBefore}
-                <Link to="/individual-storage" className="font-medium text-[#31876D] hover:underline">
+                <Link to="/individual-storage" className="font-semibold text-[#31876D] hover:underline">
                   {t('formats.individual.title').toLowerCase()}
                 </Link>
                 ,{' '}
-                <Link to="/cloud-storage" className="font-medium text-[#31876D] hover:underline">
+                <Link to="/cloud-storage" className="font-semibold text-[#31876D] hover:underline">
                   {t('formats.cloud.title').toLowerCase()}
                 </Link>
                 {t('about.pricesFootnoteMid')}
-                <Link to="/storage-room" className="font-medium text-[#31876D] hover:underline">
+                <Link to="/storage-room" className="font-semibold text-[#31876D] hover:underline">
                   {t('formats.room.title').toLowerCase()}
                 </Link>
                 {page.pricesFootnoteAfter}
               </p>
             </div>
 
-            <div>
-              <h2 className="font-soyuz-grotesk mb-4 text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-                {page.conditionsTitle}
-              </h2>
-              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#5C625F] sm:text-base">
+            <div className="rounded-[24px] border border-[#E3E8E5] bg-white p-6 sm:p-8">
+              <InfoH2 className="!text-[28px] sm:!text-[32px]">{page.conditionsTitle}</InfoH2>
+              <ul className="mt-5 space-y-3">
                 {(page.conditions ?? []).map((line) => (
-                  <li key={line}>{line}</li>
+                  <li key={line} className="flex items-start gap-3 text-[15px] leading-relaxed text-[#3F4643]">
+                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EEF5F2] text-[#31876D]">
+                      <Check className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                    {line}
+                  </li>
                 ))}
               </ul>
             </div>
-
-            <div>
-              <h2 className="font-soyuz-grotesk mb-4 text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-                {page.howTitle}
-              </h2>
-              <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                {(page.howSteps ?? []).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ol>
-              <p className="mt-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">
-                {page.howQuestions}{' '}
-                <a href="tel:+77783911425" className="font-medium text-[#31876D] hover:underline">
-                  +7 778 391 1425
-                </a>{' '}
-                {page.howOrWa}
-              </p>
-            </div>
           </div>
-        </section>
+        </InfoSection>
 
-        {/* Our warehouse */}
-        <section className="w-full bg-[#F7FAF9] py-14 lg:py-24">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-soyuz-grotesk text-center text-3xl font-bold lowercase text-[#202422] sm:text-4xl">
-              {page.warehouseTitle}
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-[#5C625F] sm:text-base">
-              {page.warehouseLead}
-            </p>
-            <div className="mt-6 flex justify-center">
-              <div className="inline-flex rounded-full bg-[#E6E6E6] p-1">
-                <button
-                  type="button"
-                  className={`rounded-full px-5 py-1.5 text-sm font-semibold transition-colors ${
-                    viewMode === 'map' ? 'bg-[#31876D] text-white shadow' : 'text-[#383838]'
-                  }`}
-                  onClick={() => setViewMode('map')}
-                >
-                  {page.viewMap}
-                </button>
-                <button
-                  type="button"
-                  className={`rounded-full px-5 py-1.5 text-sm font-semibold transition-colors ${
-                    viewMode === 'list' ? 'bg-[#31876D] text-white shadow' : 'text-[#383838]'
-                  }`}
-                  onClick={() => setViewMode('list')}
-                >
-                  {page.viewList}
-                </button>
+        {/* Как арендовать — последовательные шаги */}
+        <InfoSection>
+          <InfoH2>{page.howTitle}</InfoH2>
+          <div className="mt-8 lg:mt-10">
+            <InfoSteps items={page.howSteps ?? []} />
+          </div>
+          <p className={`${INFO_LEAD_CLASS} mt-6`}>
+            {page.howQuestions}{' '}
+            <a href="tel:+77783911425" className="font-semibold text-[#31876D] hover:underline">
+              +7 778 391 1425
+            </a>{' '}
+            {page.howOrWa}
+          </p>
+        </InfoSection>
+
+        {/* Наши склады — Figma 109:947 / 109:1043 */}
+        <InfoSection>
+          <InfoH2>{page.warehouseTitle}</InfoH2>
+          {page.warehouseLead ? (
+            <p className={`${INFO_LEAD_CLASS} mt-4 max-w-[720px]`}>{page.warehouseLead}</p>
+          ) : null}
+
+          <div className="mt-8 grid gap-4 lg:mt-10 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-6">
+            <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 rounded-full bg-[#EDF0EE] p-1" role="tablist">
+                {[
+                  { id: 'map', label: page.viewMap, Icon: MapIcon },
+                  { id: 'list', label: page.viewList, Icon: List },
+                ].map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === id}
+                    onClick={() => setViewMode(id)}
+                    className={`inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors hover:!transform-none ${
+                      viewMode === id
+                        ? 'bg-white text-[#202422] shadow-sm hover:!shadow-sm'
+                        : 'bg-transparent text-[#5C625F] hover:!shadow-none hover:text-[#202422]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className={viewMode === 'map' ? 'hidden lg:block' : 'lg:hidden'}>
+                <WarehouseCard warehouse={warehouse} t={t} />
               </div>
             </div>
 
             {viewMode === 'map' ? (
-              <div className="relative mx-auto mt-8 max-w-5xl overflow-hidden rounded-3xl border border-[#e5e9ed] bg-white lg:grid lg:grid-cols-12">
-                <div className="hidden p-6 lg:col-span-5 lg:block">
-                  <h3 className="text-lg font-bold text-[#273655]">{warehouse.name}</h3>
-                  <p className="mt-3 flex items-start gap-2 text-sm text-[#5C625F]">
-                    <MapPin size={16} className="mt-0.5 shrink-0 text-[#31876D]" />
-                    {warehouse.address}
-                  </p>
-                  <p className="mt-2 flex items-center gap-2 text-sm text-[#5C625F]">
-                    <Phone size={16} className="shrink-0 text-[#31876D]" />
-                    {warehouse.phone}
-                  </p>
-                  <p className="mt-2 flex items-center gap-2 text-sm text-[#5C625F]">
-                    <Clock size={16} className="shrink-0 text-[#31876D]" />
-                    {warehouse.hours}
-                  </p>
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    <a
-                      href={TWO_GIS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center justify-center rounded-xl bg-[#31876D] px-3 text-sm font-semibold text-white"
-                    >
-                      {t('branches.2gis')}
-                    </a>
-                    <Link
-                      to="/individual-storage#booking-scheme"
-                      className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d5d8e1] px-3 text-sm font-semibold text-[#273655]"
-                    >
-                      {t('about.cta.box')}
-                    </Link>
-                  </div>
+              <div className="relative">
+                <div className="overflow-hidden rounded-[24px] sm:rounded-[32px] [&_.lp-map-inner]:rounded-none">
+                  <TwoGisMap height={520} mobileHeight={360} />
                 </div>
-                <div className="relative lg:col-span-7">
-                  <TwoGisMap height={420} mobileHeight={360} />
-                  {/* Mobile: card overlaps map by 56px (ТЗ) */}
-                  <div className="pointer-events-none absolute inset-x-3 bottom-0 z-10 -translate-y-[56px] lg:hidden">
-                    <div className="pointer-events-auto rounded-2xl border border-[#e5e9ed] bg-white/95 p-4 shadow-lg backdrop-blur">
-                      <h3 className="text-base font-bold text-[#273655]">{warehouse.name}</h3>
-                      <p className="mt-1 text-sm text-[#5C625F]">{warehouse.address}</p>
-                      <p className="mt-1 text-sm text-[#5C625F]">{warehouse.phone} · {warehouse.hours}</p>
-                      <Link
-                        to="/individual-storage#booking-scheme"
-                        className="mt-3 inline-flex h-10 items-center justify-center rounded-xl bg-[#31876D] px-4 text-sm font-semibold text-white"
-                      >
-                        {t('about.cta.box')}
-                      </Link>
-                    </div>
-                  </div>
+                {/* Mobile: карточка заходит на карту снизу на 56 px */}
+                <div className="relative z-10 -mt-14 px-3 lg:hidden">
+                  <WarehouseCard warehouse={warehouse} t={t} compact />
                 </div>
               </div>
             ) : (
-              <div className="mx-auto mt-8 max-w-xl">
-                <article className="rounded-3xl border border-[#e5e9ed] bg-white p-6 shadow-sm">
-                  <h3 className="text-lg font-bold text-[#273655]">{warehouse.name}</h3>
-                  <p className="mt-2 text-sm text-[#5C625F]">{warehouse.address}</p>
-                  <p className="mt-1 text-sm text-[#5C625F]">
-                    {t('about.phoneLabel')} {warehouse.phone}
+              <ul className="hidden lg:block">
+                <li className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_auto] items-center gap-6 rounded-[24px] border border-[#E3E8E5] bg-white p-6">
+                  <div>
+                    <h3 className="text-lg font-bold text-[#202422]">{warehouse.name}</h3>
+                    <p className="mt-1 text-sm text-[#5C625F]">{warehouse.hours}</p>
+                  </div>
+                  <p className="flex items-start gap-2 text-sm text-[#3F4643]">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
+                    {warehouse.address}
                   </p>
-                  <p className="mt-1 text-sm text-[#5C625F]">{warehouse.hours}</p>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <a
+                    href={`tel:${warehouse.phone.replace(/[^\d+]/g, '')}`}
+                    className="flex items-center gap-2 text-sm text-[#3F4643] hover:text-[#31876D]"
+                  >
+                    <Phone className="h-4 w-4 shrink-0 text-[#31876D]" aria-hidden />
+                    {warehouse.phone}
+                  </a>
+                  <div className="flex items-center gap-4">
                     <a
                       href={ROUTE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d5d8e1] px-4 text-sm font-semibold text-[#273655]"
+                      className="text-sm font-semibold text-[#31876D] hover:underline"
                     >
                       {t('branches.route')}
                     </a>
-                    <Link
-                      to="/individual-storage#booking-scheme"
-                      className="inline-flex h-10 items-center justify-center rounded-xl bg-[#31876D] px-4 text-sm font-semibold text-white"
-                    >
+                    <Link to={BOOKING_SCHEME_URL} className={INFO_BTN_PRIMARY}>
                       {t('about.cta.box')}
+                      <ChevronRight className="h-4 w-4" aria-hidden />
                     </Link>
                   </div>
-                </article>
-              </div>
+                </li>
+              </ul>
             )}
           </div>
-        </section>
+        </InfoSection>
 
+        {/* Частые вопросы — Figma 102:926 */}
         <FAQAccordion
           items={aboutFaqItems}
           title={t('faq.about.title')}
           subtitle={t('faq.home.subtitle')}
           defaultOpenIndex={0}
+          variant="split"
         />
 
-        <CallbackRequestSection showRegisterPrompt />
+        {/* Обратный звонок — Figma 102:948, обработчик как на главной */}
+        <CallbackRequestSection variant="dark" showRegisterPrompt />
 
-        <ServiceFactsBlock />
+        <div className="pt-7 lg:pt-12">
+          <ServiceFactsBlock />
+        </div>
         <Footer />
       </div>
     </>

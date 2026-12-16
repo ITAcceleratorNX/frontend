@@ -7,7 +7,7 @@ import { useLocale } from '@/shared/context/LocaleContext.jsx';
  * Compact 2-link block at the bottom of each service page.
  * Texts: shared/i18n/dictionary.js
  */
-export default function OtherFormatsBlock({ exclude }) {
+export default function OtherFormatsBlock({ exclude, variant = 'default' }) {
   const { t } = useLocale();
 
   const items = useMemo(() => {
@@ -33,6 +33,37 @@ export default function OtherFormatsBlock({ exclude }) {
     ];
     return all.filter((item) => item.key !== exclude);
   }, [exclude, t]);
+
+  if (variant === 'info') {
+    return (
+      <section className="w-full py-7 lg:py-12">
+        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-[72px]">
+          <h2 className="font-soyuz-grotesk text-[32px] font-bold lowercase leading-[1.05] text-[#202422] sm:text-[40px] lg:text-[48px]">
+            {t('formats.other.title')}
+          </h2>
+          <div className={`mt-8 grid grid-cols-1 gap-4 ${items.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+            {items.map((item) => (
+              <Link
+                key={item.key}
+                to={item.to}
+                className="group flex items-center justify-between gap-4 rounded-[24px] border border-[#E3E8E5] bg-white p-6 transition-colors hover:border-[#31876D]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31876D] focus-visible:ring-offset-2"
+              >
+                <div>
+                  <p className="font-soyuz-grotesk text-[22px] font-bold lowercase leading-tight text-[#202422]">
+                    {item.title}
+                  </p>
+                  <p className="mt-1.5 text-[14px] text-[#5C625F]">{item.description}</p>
+                </div>
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#31876D] text-white transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight className="h-5 w-5" aria-hidden />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="w-full bg-white py-14 lg:py-24">

@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import ServiceShell from '../services/components/ServiceShell.jsx';
 import PageSeo from '../../shared/seo/PageSeo.jsx';
 import { buildBreadcrumbJsonLd } from '../../shared/seo/pageMeta.js';
 import { getLocalizedPosts } from './getLocalizedPost.js';
+import BlogCover from './BlogCover.jsx';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
+import { INFO_PAGE_BG, InfoContainer } from '../../shared/ui/info/InfoBlocks.jsx';
 
 /** Soyuz Grotesk: clearer Latin t/r only. */
 function withClearTr(text) {
@@ -39,60 +42,63 @@ export default function BlogListPage() {
         jsonLdId="blog-list"
       />
 
-      <section className="w-full bg-stone-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
-          <span className="mb-4 inline-flex items-center rounded-full bg-[#31876D]/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#31876D]">
-            {blogTitle}
-          </span>
-          <h1 className="max-w-3xl font-soyuz-grotesk text-3xl font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
-            {withClearTr(blogTitle)}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
-            {t('blog.lead')}
-          </p>
-        </div>
-      </section>
+      <div className={INFO_PAGE_BG}>
+        <section className="w-full pb-7 pt-10 sm:pt-14 lg:pb-12 lg:pt-20">
+          <InfoContainer>
+            <h1 className="max-w-3xl font-soyuz-grotesk text-[40px] font-bold leading-[1.02] text-[#202422] sm:text-[52px] lg:text-[64px]">
+              {withClearTr(blogTitle)}
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5C625F] sm:text-lg">
+              {t('blog.lead')}
+            </p>
+          </InfoContainer>
+        </section>
 
-      <section className="w-full bg-white py-10 sm:py-14">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {posts.map((post) => (
-              <li key={post.slug}>
-                <article className="flex h-full flex-col rounded-2xl border border-gray-200 bg-[#F7FAF9] p-5 transition-colors hover:border-[#31876D]/40 sm:p-6">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <time className="text-xs text-[#6B7280]" dateTime={post.date}>
-                      {new Date(post.date).toLocaleDateString(dateLocale, {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      })}
-                    </time>
-                    {post.tags?.[0] && (
-                      <span className="rounded-full bg-[#31876D]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#31876D]">
-                        {post.tags[0]}
+        <section className="w-full pb-14 pt-7 lg:pb-24 lg:pt-12">
+          <InfoContainer>
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {posts.map((post) => (
+                <li key={post.slug} className="min-w-0">
+                  <article className="group relative flex h-full flex-col overflow-hidden rounded-[24px] border border-[#E3E8E5] bg-white transition-shadow hover:shadow-[0_12px_32px_rgba(32,36,34,0.08)]">
+                    <BlogCover post={post} className="aspect-[16/10] w-full" />
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {post.tags?.[0] && (
+                          <span className="rounded-full bg-[#EEF5F2] px-2.5 py-1 text-[12px] font-semibold text-[#31876D]">
+                            {post.tags[0]}
+                          </span>
+                        )}
+                        <time className="text-[13px] text-[#6B7270]" dateTime={post.date}>
+                          {new Date(post.date).toLocaleDateString(dateLocale, {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })}
+                        </time>
+                      </div>
+                      <h2 className="mt-3 text-lg font-bold leading-snug text-[#202422] [overflow-wrap:anywhere]">
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          className="after:absolute after:inset-0 group-hover:text-[#31876D]"
+                        >
+                          {post.title}
+                        </Link>
+                      </h2>
+                      <p className="mt-2 line-clamp-3 flex-1 text-[14px] leading-relaxed text-[#5C625F]">
+                        {post.excerpt}
+                      </p>
+                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#31876D]">
+                        {t('blog.read').replace(/\s*→$/, '')}
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                       </span>
-                    )}
-                  </div>
-                  <h2 className="mt-3 text-lg font-bold leading-snug text-[#202422]">
-                    <Link to={`/blog/${post.slug}`} className="hover:text-[#31876D]">
-                      {post.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#5C625F]">
-                    {post.excerpt}
-                  </p>
-                  <Link
-                    to={`/blog/${post.slug}`}
-                    className="mt-4 inline-flex text-sm font-semibold text-[#31876D] hover:underline"
-                  >
-                    {t('blog.read')}
-                  </Link>
-                </article>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </InfoContainer>
+        </section>
+      </div>
     </ServiceShell>
   );
 }

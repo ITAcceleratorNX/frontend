@@ -147,27 +147,27 @@ input:focus {
   border-color: #273655;
 }
 
-/* Эффект наведения на кнопки */
-button {
+/* Эффект наведения на кнопки — только внутри форм входа/регистрации, не на всём сайте */
+.auth-scope button {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-button:hover:not(:disabled) {
+.auth-scope button:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(39, 54, 85, 0.15);
 }
 
-button:active:not(:disabled) {
+.auth-scope button:active:not(:disabled) {
   transform: translateY(0);
 }
 
 /* Кнопка «На главную» на страницах входа/регистрации — без глобальной тени и сдвига */
-button.auth-nav-back {
+.auth-scope button.auth-nav-back {
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-button.auth-nav-back:hover:not(:disabled),
-button.auth-nav-back:active:not(:disabled) {
+.auth-scope button.auth-nav-back:hover:not(:disabled),
+.auth-scope button.auth-nav-back:active:not(:disabled) {
   transform: none;
   box-shadow: none;
 }
