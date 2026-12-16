@@ -247,7 +247,7 @@ export const RegisterForm = ({ userType = 'INDIVIDUAL', setUserType, showTypeSel
   };
   
   return (
-    <>
+    <div className="auth-scope contents">
       <button
         type="button"
         onClick={() => navigate('/')}
@@ -577,7 +577,7 @@ export const RegisterForm = ({ userType = 'INDIVIDUAL', setUserType, showTypeSel
         </div>
       </div>
     </div>
-    </>
+    </div>
   );
 };
 

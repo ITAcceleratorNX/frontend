@@ -181,7 +181,7 @@ export const LoginForm = () => {
   const isSubmitting = isLoading || authLoading;
   
   return (
-    <>
+    <div className="auth-scope contents">
       <button
         type="button"
         onClick={() => navigate('/')}
@@ -413,7 +413,7 @@ export const LoginForm = () => {
         </div>
       </div>
     </div>
-    </>
+    </div>
   );
 };
 

@@ -19,6 +19,7 @@ function FAQAccordion({
   subtitle,
   id = 'faq',
   defaultOpenIndex = null,
+  variant = 'default',
 }) {
   const { t } = useLocale();
   const resolvedTitle = title ?? t('faq.title');
@@ -26,6 +27,57 @@ function FAQAccordion({
     Number.isInteger(defaultOpenIndex) && defaultOpenIndex >= 0 && defaultOpenIndex < items.length
       ? `faq-${defaultOpenIndex}`
       : undefined;
+
+  if (variant === 'split') {
+    return (
+      <section id={id} className="w-full py-7 lg:py-12">
+        <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-16 lg:px-[72px]">
+          <header>
+            <h2 className="font-soyuz-grotesk text-[32px] font-bold lowercase leading-[1.05] text-[#202422] sm:text-[40px] lg:text-[48px]">
+              {resolvedTitle}
+            </h2>
+            {subtitle && (
+              <p className="mt-4 max-w-[420px] text-[15px] leading-relaxed text-[#5C625F]">{subtitle}</p>
+            )}
+          </header>
+          <Accordion
+            type="single"
+            collapsible
+            defaultValue={defaultValue}
+            className="w-full border-b border-[#E3E8E5] [&_button]:bg-transparent [&_button]:shadow-none [&_button:hover]:bg-transparent [&_button:focus]:bg-transparent [&_button:focus-visible]:outline-none"
+          >
+            {items.map((item, idx) => (
+              <AccordionItem
+                key={item.q}
+                value={`faq-${idx}`}
+                className="border-t border-[#E3E8E5] border-b-0"
+              >
+                <AccordionTrigger
+                  hideChevron
+                  className="group flex w-full items-center gap-4 hover:!transform-none hover:!shadow-none py-5 text-left text-[15px] font-bold text-[#202422] no-underline hover:no-underline sm:py-6 sm:text-base"
+                >
+                  <span className="pr-2">{item.q}</span>
+                  <span className="relative ml-auto inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF5F2] text-[#31876D]">
+                    <Plus
+                      className="h-[18px] w-[18px] transition-opacity group-data-[state=open]:opacity-0"
+                      aria-hidden
+                    />
+                    <X
+                      className="absolute h-[18px] w-[18px] opacity-0 transition-opacity group-data-[state=open]:opacity-100"
+                      aria-hidden
+                    />
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="pb-6 pr-12 text-[15px] leading-relaxed text-[#5C625F]">
+                  {item.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id={id} className="w-full bg-white py-14 lg:py-24">

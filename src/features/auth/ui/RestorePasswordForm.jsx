@@ -202,7 +202,7 @@ export const RestorePasswordForm = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F5F5] p-4 sm:p-6 lg:p-8">
+    <div className="auth-scope min-h-screen flex items-center justify-center bg-[#F5F5F5] p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-[520px] mx-auto">
         {/* Карточка формы восстановления */}
         <div className="bg-white rounded-[25px] border border-[#DFDFDF] shadow-[0px_4px_8.8px_rgba(0,0,0,0.25)] overflow-hidden">
