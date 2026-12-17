@@ -1236,7 +1236,8 @@ const WarehouseSVGMap = React.forwardRef(({
             const boxStatus = boxData?.status ?? getBoxStatus(box.name);
             const showBookedLock = boxStatus === 'PENDING';
             // Замок у занятых боксов на схеме бронирования (как в Figma)
-            const showInlineLock = palette !== 'status' && isOccupied;
+            const isServiceRoom = /^(wc|туалет)$/i.test(String(box.name).trim());
+            const showInlineLock = palette !== 'status' && isOccupied && !isServiceRoom;
             const labelHalfWidth = String(box.name).length * 5;
             
             let centerX, centerY;
