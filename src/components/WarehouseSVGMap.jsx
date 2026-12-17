@@ -1134,7 +1134,8 @@ const WarehouseSVGMap = React.forwardRef(({
         <div style={{
           position: 'absolute',
           top: '16px',
-          left: '16px',
+          left: '50%',
+          transform: 'translateX(-50%)',
           zIndex: 10,
           display: 'inline-flex',
           gap: '8px'
@@ -1148,8 +1149,9 @@ const WarehouseSVGMap = React.forwardRef(({
                 style={{
                   padding: '8px 16px',
                   borderRadius: '20px',
-                  background: isActive ? 'rgba(255, 255, 255, 0.25)' : 'transparent',
-                  color: 'white',
+                  whiteSpace: 'nowrap',
+                  background: isActive ? '#FFFFFF' : 'transparent',
+                  color: isActive ? '#1F5E4B' : 'white',
                   fontSize: '14px',
                   fontWeight: '600',
                   cursor: 'pointer',

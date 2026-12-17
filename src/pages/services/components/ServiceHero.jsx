@@ -49,19 +49,19 @@ export default function ServiceHero({
   };
 
   return (
-    <section className="w-full bg-stone-50">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-center">
-          <div className="lg:col-span-6">
+    <section className="w-full bg-[#FAFAF9]">
+      <div className="mx-auto w-full max-w-[1248px] px-4 pb-6 pt-10 sm:px-6 sm:pt-14 lg:pb-12 lg:pt-14">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
+          <div>
             {badge && (
-              <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[#31876D]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#31876D]">
+              <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[#E3F0EB] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#1F5E4B]">
                 {badge}
               </span>
             )}
-            <h1 className="font-soyuz-grotesk text-3xl font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
+            <h1 className="font-soyuz-grotesk text-[32px] font-bold leading-[1.05] text-[#202422] sm:text-[44px] lg:text-[52px] lg:max-w-[520px]">
               {title}
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#5C625F] sm:text-base">
               {description}
             </p>
             {onCtaClick && (
@@ -77,8 +77,8 @@ export default function ServiceHero({
           </div>
 
           {videoSrc ? (
-            <div ref={containerRef} className="lg:col-span-6">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+            <div ref={containerRef}>
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[24px] bg-black">
                 <video
                   ref={videoRef}
                   poster={videoPoster}

@@ -11,9 +11,9 @@ const InlineBookingScheme = forwardRef(function InlineBookingScheme({ format }, 
     <section
       ref={ref}
       id="booking-scheme"
-      className="w-full scroll-mt-16 bg-stone-50 py-14 lg:py-24"
+      className="w-full scroll-mt-16 bg-[#FAFAF9] pb-14 pt-6 lg:pb-16 lg:pt-12"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1248px] px-4 sm:px-6">
         <Suspense
           fallback={
             <div className="flex h-[60vh] items-center justify-center">

@@ -27,7 +27,7 @@ export default function LockerSummary({
   const endLabel = formatEndDate(endDateISO, locale);
 
   return (
-    <div className="border-2 border-dashed border-gray-300 rounded-3xl bg-transparent p-4 sm:p-6">
+    <div className="rounded-[20px] border-2 border-dashed border-[#D9DEDB] bg-transparent p-4 sm:p-5">
       <h3 className="text-lg font-bold text-[#373737] mb-4">{t("booking.summary")}</h3>
 
       {isPriceLoading ? (

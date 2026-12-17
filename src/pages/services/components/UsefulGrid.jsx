@@ -25,14 +25,14 @@ export default function UsefulGrid({
       : 'sm:grid-cols-2 lg:grid-cols-4';
 
   return (
-    <section id={id} className={`w-full ${background} py-14 lg:py-24`}>
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
-          <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
+    <section id={id} className={`w-full ${background} py-14 lg:py-[72px]`}>
+      <div className="mx-auto w-full max-w-[1248px] px-4 sm:px-6">
+        <header className="mx-auto mb-8 max-w-2xl text-center sm:mb-12">
+          <h2 className="font-soyuz-grotesk text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-3 text-sm text-[#555A65] sm:text-base">{subtitle}</p>
+            <p className="mt-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">{subtitle}</p>
           )}
         </header>
 
@@ -40,27 +40,27 @@ export default function UsefulGrid({
           {items.map((item) => (
             <li
               key={item.title}
-              className={`flex flex-col gap-3 rounded-3xl border border-[#e5e9ed] bg-white p-6 shadow-sm ${
+              className={`flex flex-col gap-3 rounded-[24px] border border-[#E6EAE8] bg-white p-6 ${
                 iconOnly ? 'items-center text-center' : ''
               }`}
             >
               {item.num || item.Icon ? (
                 <div className={`flex items-center gap-3 ${iconOnly ? 'justify-center' : ''}`}>
                   {item.num ? (
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#31876D] font-soyuz-grotesk text-base font-bold text-white">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#2F7F67] text-sm font-semibold text-white">
                       {item.num}
                     </span>
                   ) : null}
                   {item.Icon && (!item.num || showIconWithStep) ? (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#31876D]/10 text-[#31876D]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E3F0EB] text-[#2F7F67]">
                       <item.Icon size={22} aria-hidden />
                     </div>
                   ) : null}
                 </div>
               ) : null}
-              <h3 className="text-base font-bold text-[#273655]">{item.title}</h3>
+              <h3 className="text-base font-bold text-[#202422]">{item.title}</h3>
               {item.text && (
-                <p className="text-sm leading-relaxed text-[#4b5563]">{item.text}</p>
+                <p className="text-sm leading-relaxed text-[#5C625F]">{item.text}</p>
               )}
             </li>
           ))}

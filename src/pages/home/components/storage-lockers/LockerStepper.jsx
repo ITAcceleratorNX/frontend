@@ -21,7 +21,7 @@ export default function LockerStepper({
   return (
     <div className={cn("w-full", className)}>
       {label && (
-        <span className="mb-2 flex h-5 items-center gap-2 text-sm font-medium text-[#202422]">
+        <span className={cn("mb-2 flex h-5 items-center gap-2 text-sm", LabelIcon ? "font-medium text-[#202422]" : "text-[#5C625F]")}>
           {LabelIcon && (
             <LabelIcon className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
           )}

@@ -90,25 +90,25 @@ export default function IndividualStoragePage() {
 
       <OtherFormatsBlock exclude="INDIVIDUAL" />
 
-      <section id="ceny" className="w-full bg-white py-14 lg:py-24">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <header className="mx-auto mb-8 max-w-2xl text-center">
-            <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
+      <section id="ceny" className="w-full bg-[#F7F9F8] py-14 lg:py-[72px]">
+        <div className="mx-auto w-full max-w-[1248px] px-4 sm:px-6">
+          <header className="mx-auto mb-8 max-w-2xl text-center sm:mb-12">
+            <h2 className="font-soyuz-grotesk text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
               {t('prices.short')}
             </h2>
-            <p className="mt-3 text-sm text-[#555A65]">{t('prices.boxNote')}</p>
+            <p className="mt-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">{t('prices.boxNote')}</p>
           </header>
-          <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-[#e5e9ed]">
-            <div className="grid grid-cols-3 bg-[#F7FAF9] text-sm font-semibold text-[#273655]">
-              <div className="p-4">{t('prices.size')}</div>
-              <div className="p-4">{t('prices.lower')}</div>
-              <div className="p-4">{t('prices.upper')}</div>
+          <div className="mx-auto max-w-[800px] overflow-hidden rounded-[24px] border border-[#E6EAE8] bg-white">
+            <div className="grid grid-cols-3 bg-[#E3F0EB] text-sm font-semibold text-[#1F5E4B]">
+              <div className="px-4 py-4 sm:px-6">{t('prices.size')}</div>
+              <div className="px-4 py-4 sm:px-6">{t('prices.lower')}</div>
+              <div className="px-4 py-4 sm:px-6">{t('prices.upper')}</div>
             </div>
             {BOX_PRICE_ROWS.map((row) => (
-              <div key={row.size} className="grid grid-cols-3 border-t border-[#e5e9ed] text-sm text-[#374151]">
-                <div className="p-4 font-medium">{row.size}</div>
-                <div className="p-4">{row.lower}</div>
-                <div className="p-4">{row.upper}</div>
+              <div key={row.size} className="grid grid-cols-3 border-t border-[#E6EAE8] text-sm text-[#202422] sm:text-base">
+                <div className="px-4 py-4 font-bold sm:px-6">{row.size}</div>
+                <div className="px-4 py-4 sm:px-6">{row.lower}</div>
+                <div className="px-4 py-4 sm:px-6">{row.upper}</div>
               </div>
             ))}
           </div>
@@ -121,7 +121,7 @@ export default function IndividualStoragePage() {
         subtitle={t('service.how.sub')}
         items={steps}
         columns={4}
-        background="bg-[#F7FAF9]"
+        background="bg-white"
         ordered
       />
 
@@ -131,7 +131,7 @@ export default function IndividualStoragePage() {
         subtitle={t('service.who.sub')}
         items={useCases}
         columns={4}
-        background="bg-white"
+        background="bg-[#F7F9F8]"
       />
 
       <UsefulGrid
@@ -139,7 +139,7 @@ export default function IndividualStoragePage() {
         title={t('service.includes')}
         items={advantages}
         columns={3}
-        background="bg-[#F7FAF9]"
+        background="bg-white"
       />
 
       <FAQAccordion
