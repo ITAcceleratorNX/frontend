@@ -80,6 +80,7 @@ export const DICTIONARY = {
   'formats.from': { ru: 'от', kk: 'бастап' },
   'formats.more': { ru: 'Подробнее', kk: 'Толығырақ' },
   'formats.unit.month': { ru: '/ мес', kk: '/ ай' },
+  'common.close': { ru: 'Закрыть', kk: 'Жабу' },
   'formats.unit.m3': { ru: '/ м³', kk: '/ м³' },
   'formats.unit.day': { ru: '/ сутки', kk: '/ тәулік' },
   'formats.other.title': { ru: 'Другие форматы хранения', kk: 'Басқа сақтау форматтары' },

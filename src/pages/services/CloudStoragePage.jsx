@@ -161,7 +161,6 @@ export default function CloudStoragePage() {
         columns={4}
         background="bg-[#F7FAF9]"
         ordered
-        showIconWithStep
       />
 
       <UsefulGrid
@@ -184,6 +183,8 @@ export default function CloudStoragePage() {
         items={faqItems}
         title={t('faq.cloud.title')}
         subtitle={t('faq.subtitle.contact')}
+        variant="service"
+        background="bg-white"
       />
 
       <ServiceFactsBlock />

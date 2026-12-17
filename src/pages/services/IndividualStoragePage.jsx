@@ -146,6 +146,7 @@ export default function IndividualStoragePage() {
         items={faqItems}
         title={t('faq.individual.title')}
         subtitle={t('faq.subtitle.contact')}
+        variant="service"
       />
 
       <ServiceFactsBlock />

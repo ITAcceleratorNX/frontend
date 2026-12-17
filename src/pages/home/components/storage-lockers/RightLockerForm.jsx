@@ -87,6 +87,7 @@ export default function RightLockerForm({
           <div className="flex w-full flex-col">
             <LockerStepper
               label={t("booking.locker.termDays")}
+              layout="inline"
               value={days}
               onChange={onDaysChange}
               min={1}

@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Plus, X } from 'lucide-react';
+import { ChevronDown, Plus, X } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
@@ -20,6 +20,7 @@ function FAQAccordion({
   id = 'faq',
   defaultOpenIndex = null,
   variant = 'default',
+  background = 'bg-[#F7F9F8]',
 }) {
   const { t } = useLocale();
   const resolvedTitle = title ?? t('faq.title');
@@ -79,19 +80,33 @@ function FAQAccordion({
     );
   }
 
+  // 'service' — страницы услуг по Figma: светлый фон, белые карточки, шеврон
+  const isService = variant === 'service';
+
   return (
-    <section id={id} className="w-full bg-white py-14 lg:py-24">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="mx-auto mb-10 max-w-3xl text-center">
-          <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
+    <section
+      id={id}
+      className={isService ? `w-full ${background} py-14 lg:py-[72px]` : 'w-full bg-white py-14 lg:py-24'}
+    >
+      <div className={isService ? 'mx-auto w-full max-w-[1248px] px-4 sm:px-6' : 'container mx-auto px-4 sm:px-6 lg:px-8'}>
+        <header className={isService ? 'mx-auto mb-8 max-w-5xl text-center sm:mb-12' : 'mx-auto mb-10 max-w-3xl text-center'}>
+          <h2
+            className={
+              isService
+                ? 'font-soyuz-grotesk text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl'
+                : 'font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl'
+            }
+          >
             {resolvedTitle}
           </h2>
           {subtitle && (
-            <p className="mt-4 text-sm text-[#555A65] sm:text-base">{subtitle}</p>
+            <p className={isService ? 'mt-4 text-sm text-[#5C625F] sm:text-base' : 'mt-4 text-sm text-[#555A65] sm:text-base'}>
+              {subtitle}
+            </p>
           )}
         </header>
 
-        <div className="mx-auto max-w-3xl">
+        <div className={isService ? 'mx-auto max-w-[800px]' : 'mx-auto max-w-3xl'}>
           <Accordion
             type="single"
             collapsible
@@ -102,13 +117,25 @@ function FAQAccordion({
               <AccordionItem
                 key={item.q}
                 value={`faq-${idx}`}
-                className="my-3 overflow-hidden rounded-2xl border border-[#e5e9ed] bg-white px-5 shadow-sm"
+                className={
+                  isService
+                    ? 'my-2.5 overflow-hidden rounded-2xl border border-[#E6EAE8] bg-white px-5'
+                    : 'my-3 overflow-hidden rounded-2xl border border-[#e5e9ed] bg-white px-5 shadow-sm'
+                }
               >
                 <AccordionTrigger
                   hideChevron
-                  className="group -mx-5 px-5 py-4 text-left text-[15px] font-semibold text-[#273655] no-underline hover:no-underline sm:text-base"
+                  className={`group -mx-5 px-5 py-4 text-left text-[15px] font-semibold no-underline hover:no-underline sm:text-base ${
+                    isService ? 'text-[#202422] hover:!translate-y-0' : 'text-[#273655]'
+                  }`}
                 >
                   <span className="pr-4">{item.q}</span>
+                  {isService ? (
+                    <ChevronDown
+                      className="ml-auto h-5 w-5 shrink-0 text-[#202422] transition-transform group-data-[state=open]:rotate-180"
+                      aria-hidden
+                    />
+                  ) : (
                   <span className="relative ml-auto inline-flex h-5 w-5 shrink-0 items-center justify-center text-[#31876D]">
                     <Plus
                       className="h-5 w-5 transition-opacity group-data-[state=open]:opacity-0"
@@ -119,8 +146,9 @@ function FAQAccordion({
                       aria-hidden
                     />
                   </span>
+                  )}
                 </AccordionTrigger>
-                <AccordionContent className="pb-4 text-sm leading-relaxed text-[#4b5563] sm:text-[15px]">
+                <AccordionContent className={`pb-4 text-sm leading-relaxed sm:text-[15px] ${isService ? 'text-[#5C625F]' : 'text-[#4b5563]'}`}>
                   {item.a}
                 </AccordionContent>
               </AccordionItem>

@@ -27,7 +27,7 @@ export default function UsefulGrid({
   return (
     <section id={id} className={`w-full ${background} py-14 lg:py-[72px]`}>
       <div className="mx-auto w-full max-w-[1248px] px-4 sm:px-6">
-        <header className="mx-auto mb-8 max-w-2xl text-center sm:mb-12">
+        <header className="mx-auto mb-8 max-w-4xl text-center sm:mb-12">
           <h2 className="font-soyuz-grotesk text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
             {title}
           </h2>
@@ -40,12 +40,10 @@ export default function UsefulGrid({
           {items.map((item) => (
             <li
               key={item.title}
-              className={`flex flex-col gap-3 rounded-[24px] border border-[#E6EAE8] bg-white p-6 ${
-                iconOnly ? 'items-center text-center' : ''
-              }`}
+              className={`flex flex-col gap-3 rounded-[24px] border border-[#E6EAE8] bg-white p-6`}
             >
               {item.num || item.Icon ? (
-                <div className={`flex items-center gap-3 ${iconOnly ? 'justify-center' : ''}`}>
+                <div className="flex items-center gap-3">
                   {item.num ? (
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#2F7F67] text-sm font-semibold text-white">
                       {item.num}

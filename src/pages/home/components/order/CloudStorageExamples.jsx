@@ -176,7 +176,7 @@ export default function CloudStorageExamples({ tariffs = [], title, subtitle }) 
 
   return (
     <section
-      className="mb-10 rounded-[24px] bg-white p-5 sm:p-8"
+      className="mb-10 sm:rounded-[24px] sm:bg-white sm:p-8"
       aria-roledescription="карусель"
       aria-label={resolvedTitle}
     >

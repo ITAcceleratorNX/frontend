@@ -2930,6 +2930,9 @@ const HomePage = memo(({
                     isSubmittingOrder={isSubmittingOrder}
                     bookingReady={individualMandatoryBookingReady}
                     onBook={handleIndividualBookButtonClick}
+                    monthlyPrice={costSummary?.baseMonthly ?? null}
+                    discountPercent={fullPaymentDiscountInfo?.discountPercent ?? 0}
+                    onClose={() => setPreviewStorage(null)}
                   />
                 )}
               </div>

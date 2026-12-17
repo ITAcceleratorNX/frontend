@@ -143,6 +143,8 @@ const WarehouseSVGMap = React.forwardRef(({
 }, ref) => {
   const svgRef = useRef(null);
   const panZoomRef = useRef(null);
+  // Последний автоматически подогнанный вид: пока пользователь не двигал карту, подгоняем её заново при изменении размера блока
+  const lastInitialViewRef = useRef(null);
   const [hoveredId, setHoveredId] = useState(null);
   const [selectedMap, setSelectedMap] = useState(initialSelectedMap);
   const animationFrameRef = useRef(null);
@@ -692,6 +694,8 @@ const WarehouseSVGMap = React.forwardRef(({
               x: initialView.panX, 
               y: initialView.panY 
             });
+            
+            lastInitialViewRef.current = { zoom: panZoomRef.current.getZoom(), ...panZoomRef.current.getPan() };
           }
         }
       });
@@ -788,6 +792,7 @@ const WarehouseSVGMap = React.forwardRef(({
           x: initialView.panX, 
           y: initialView.panY 
         });
+        lastInitialViewRef.current = { zoom: panZoomRef.current.getZoom(), ...panZoomRef.current.getPan() };
         
         if (import.meta.env.DEV) {
           console.log('✅ panZoom успешно инициализирован для:', { name, mapNum });
@@ -923,6 +928,8 @@ const WarehouseSVGMap = React.forwardRef(({
                 x: initialView.panX, 
                 y: initialView.panY 
               });
+              
+              lastInitialViewRef.current = { zoom: panZoomRef.current.getZoom(), ...panZoomRef.current.getPan() };
             } catch (error) {
               console.error('Error applying initial view:', error);
               // Если применение не удалось, переинициализируем
@@ -940,6 +947,41 @@ const WarehouseSVGMap = React.forwardRef(({
       setSelectedMap(initialSelectedMap);
     }
   }, [initialSelectedMap]);
+
+  // Блок со схемой может поменять высоту после первой подгонки (догрузились данные, шрифты).
+  // Если вид не менялся пользователем, подгоняем карту под новый размер, чтобы её не обрезало.
+  useEffect(() => {
+    const container = svgRef.current?.parentElement;
+    if (!container || typeof ResizeObserver === 'undefined') return undefined;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const pz = panZoomRef.current;
+        const last = lastInitialViewRef.current;
+        if (!pz || !last || !container.clientWidth || !container.clientHeight) return;
+        const pan = pz.getPan();
+        const untouched =
+          Math.abs(pz.getZoom() - last.zoom) < 0.001 &&
+          Math.abs(pan.x - last.x) < 1 &&
+          Math.abs(pan.y - last.y) < 1;
+        if (!untouched) return;
+        const view = getInitialView(warehouseName, selectedMap, container.clientWidth, container.clientHeight);
+        try {
+          pz.zoomAtPoint(view.zoom, { x: container.clientWidth / 2, y: container.clientHeight / 2 });
+          pz.pan({ x: view.panX, y: view.panY });
+          lastInitialViewRef.current = { zoom: pz.getZoom(), ...pz.getPan() };
+        } catch {
+          // карта ещё не готова — оставляем как есть
+        }
+      });
+    });
+    observer.observe(container);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [warehouseName, selectedMap, getInitialView]);
 
   // Обработчик изменения размера окна
   useEffect(() => {
@@ -999,6 +1041,11 @@ const WarehouseSVGMap = React.forwardRef(({
     }
 
     let fillColor, strokeColor, strokeWidth, textColor;
+
+    // Figma: туалет — тёмно-серый без замка
+    if (/^(wc|туалет)$/i.test(String(boxName).trim())) {
+      return { fillColor: '#4A5466', strokeColor: '#4A5466', strokeWidth: 1, textColor: '#C9CED6', isOccupied };
+    }
 
     // Figma: свободный — тёмно-зелёный, занятый — серый с замком, выбранный — белый
     if (isSelected) {

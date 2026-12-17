@@ -98,7 +98,7 @@ export default function StorageRoomPage() {
         subtitle={c('roomHowSub')}
         items={steps}
         columns={3}
-        background="bg-[#F7FAF9]"
+        background="bg-white"
         ordered
       />
 
@@ -107,7 +107,7 @@ export default function StorageRoomPage() {
         title={t('service.who')}
         items={useCases}
         columns={4}
-        background="bg-white"
+        background="bg-[#F7F9F8]"
       />
 
       <UsefulGrid
@@ -115,7 +115,7 @@ export default function StorageRoomPage() {
         title={whatStoreTitle}
         items={storeItems}
         columns={4}
-        background="bg-[#F7FAF9]"
+        background="bg-[#F7F9F8]"
         iconOnly
       />
 
@@ -123,6 +123,7 @@ export default function StorageRoomPage() {
         items={faqItems}
         title={t('faq.room.title')}
         subtitle={t('faq.subtitle.contact')}
+        variant="service"
       />
 
       <ServiceFactsBlock />
