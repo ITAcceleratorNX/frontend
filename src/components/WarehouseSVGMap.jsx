@@ -1000,32 +1000,22 @@ const WarehouseSVGMap = React.forwardRef(({
 
     let fillColor, strokeColor, strokeWidth, textColor;
 
-    const baseColor = isOccupied ? '#4A5568' : '#07574F';
-    const textBaseColor = '#C5E0DB';
-
+    // Figma: свободный — тёмно-зелёный, занятый — серый с замком, выбранный — белый
     if (isSelected) {
-      if (isOccupied) {
-        fillColor = '#6A7588';
-      } else {
-        fillColor = '#0F8A77';
-      }
+      fillColor = isOccupied ? '#7D8996' : '#FFFFFF';
       strokeColor = '#FFFFFF';
-      strokeWidth = 4;
-      textColor = '#FFFFFF';
+      strokeWidth = 3;
+      textColor = isOccupied ? '#FFFFFF' : '#07574F';
     } else if (isHovered) {
-      if (isOccupied) {
-        fillColor = '#6A7588';
-      } else {
-        fillColor = '#0D7A6B';
-      }
-      strokeColor = '#C5E0DB';
-      strokeWidth = 2.5;
+      fillColor = isOccupied ? '#7D8996' : '#0D7A6B';
+      strokeColor = '#FFFFFF';
+      strokeWidth = 2;
       textColor = '#FFFFFF';
     } else {
-      fillColor = baseColor;
-      strokeColor = isOccupied ? '#5A6578' : '#0A6B5F';
+      fillColor = isOccupied ? '#8E99A6' : '#07574F';
+      strokeColor = isOccupied ? '#8E99A6' : '#07574F';
       strokeWidth = 1;
-      textColor = textBaseColor;
+      textColor = isOccupied ? '#F3F5F7' : '#FFFFFF';
     }
 
     return { fillColor, strokeColor, strokeWidth, textColor, isOccupied };
@@ -1245,6 +1235,9 @@ const WarehouseSVGMap = React.forwardRef(({
             const boxData = getBoxData(box.name);
             const boxStatus = boxData?.status ?? getBoxStatus(box.name);
             const showBookedLock = boxStatus === 'PENDING';
+            // Замок у занятых боксов на схеме бронирования (как в Figma)
+            const showInlineLock = palette !== 'status' && isOccupied;
+            const labelHalfWidth = String(box.name).length * 5;
             
             let centerX, centerY;
             
@@ -1349,7 +1342,7 @@ const WarehouseSVGMap = React.forwardRef(({
                 
                 {/* Название бокса */}
                 <text
-                  x={centerX}
+                  x={showInlineLock ? centerX - 7 : centerX}
                   y={centerY}
                   textAnchor="middle"
                   fontSize="16"
@@ -1360,9 +1353,25 @@ const WarehouseSVGMap = React.forwardRef(({
                 >
                   {box.name}
                 </text>
+                {showInlineLock && (
+                  <g
+                    transform={`translate(${centerX - 7 + labelHalfWidth + 3}, ${centerY - 12})`}
+                    style={{ pointerEvents: 'none' }}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 6 V4.2 a3.5 3.5 0 0 1 7 0 V6"
+                      fill="none"
+                      stroke={textColor}
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                    <rect x="1" y="6" width="11" height="8" rx="2" fill="none" stroke={textColor} strokeWidth="1.6" />
+                  </g>
+                )}
                 
                 {/* Информация при hover: Mega Tower — площадь и объём (× высота потолков) */}
-                {(hoveredId === box.name || isBoxSelected(box?.name)) && boxData && (
+                {(hoveredId === box.name || isBoxSelected(box?.name)) && boxData && !showInlineLock && (
                   showBookedLock ? (
                     <g style={{ pointerEvents: 'none', userSelect: 'none' }}>
                       <rect
