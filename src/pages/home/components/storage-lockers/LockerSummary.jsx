@@ -27,8 +27,8 @@ export default function LockerSummary({
   const endLabel = formatEndDate(endDateISO, locale);
 
   return (
-    <div className="border-2 border-dashed border-gray-300 rounded-3xl bg-transparent p-4 sm:p-6">
-      <h3 className="text-lg font-bold text-[#373737] mb-4">{t("booking.summary")}</h3>
+    <div className="rounded-[20px] border-2 border-dashed border-[#D9DEDB] bg-transparent p-4 sm:p-5">
+      <h3 className="mb-3 text-lg font-bold text-[#202422]">{t("booking.summary")}</h3>
 
       {isPriceLoading ? (
         <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -36,33 +36,20 @@ export default function LockerSummary({
           {t("booking.calculating")}
         </div>
       ) : (
-        <div className="space-y-4">
-          <div>
-            <div className="text-lg font-bold text-[#273655] flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="shrink-0">{t("booking.pay")}:</span>
-              <span className="inline-flex items-center gap-1 shrink-0">
-                {totalPrice != null && Number.isFinite(Number(totalPrice)) ? (
-                  <>
-                    <span className="text-2xl tabular-nums">
-                      {Number(totalPrice).toLocaleString("ru-RU")}
-                    </span>
-                    <span className="text-2xl leading-none">₸</span>
-                  </>
-                ) : (
-                  <span className="text-2xl">—</span>
-                )}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2 text-sm text-[#5C625F] sm:flex-row sm:items-center sm:justify-between sm:gap-4 pt-1 border-t border-gray-200">
-            <span>
-              <span className="font-medium text-[#273655]">{t("booking.locker.end")}</span> {endLabel}
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between gap-3 border-b border-[#E3E8E5] pb-3 text-sm">
+            <span className="text-[#5C625F]">{t("booking.pay")}</span>
+            <span className="font-bold tabular-nums text-[#202422]">
+              {totalPrice != null && Number.isFinite(Number(totalPrice))
+                ? `${Number(totalPrice).toLocaleString("ru-RU")} ₸`
+                : "—"}
             </span>
-            {priceLine && (
-              <span className="font-medium text-[#273655] sm:text-right">{priceLine}</span>
-            )}
           </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm font-semibold text-[#202422]">{t("booking.locker.end").replace(/:\s*$/, "")}</span>
+            <span className="text-right text-sm font-bold text-[#202422] sm:text-base">{endLabel}</span>
+          </div>
+          {priceLine && <p className="text-xs text-[#5C625F]">{priceLine}</p>}
         </div>
       )}
     </div>

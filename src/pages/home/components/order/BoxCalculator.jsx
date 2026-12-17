@@ -189,8 +189,8 @@ function BoxCalculator({
           {formatMessage(t("booking.boxCalc.megaVolumeHint"), { ceiling: MEGA_TOWER_CEILING_M })}
         </p>
       )}
-      <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-center">
-        <div className="flex items-center gap-2 bg-white/15 backdrop-blur rounded-xl px-4 py-2.5 w-full sm:w-auto h-12 sm:h-12">
+      <div className="flex flex-row items-center justify-center gap-2.5">
+        <div className="flex h-12 w-[150px] items-center gap-2 rounded-2xl bg-white/20 px-4 py-2.5 backdrop-blur sm:h-[52px]">
           <input
             type="number"
             inputMode="decimal"
@@ -200,14 +200,14 @@ function BoxCalculator({
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="bg-transparent text-white placeholder-white/70 w-24 sm:w-20 text-center text-lg font-semibold outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="w-full min-w-0 bg-transparent text-left text-lg font-semibold text-white placeholder-white/70 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
           <span className="text-white/90 text-sm">м²</span>
         </div>
         <button
           type="button"
           onClick={handleSearch}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#273655] font-bold shadow-lg ring-2 ring-white/50 hover:bg-[#F0FDF4] hover:ring-white hover:shadow-xl transition-all whitespace-nowrap h-12 sm:h-12"
+          className="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-white px-5 font-bold text-[#202422] transition-colors hover:!translate-y-0 hover:bg-[#F0FDF4] hover:!shadow-none sm:h-[52px] sm:px-6"
         >
           <Search className="w-5 h-5 shrink-0" strokeWidth={2.5} />
           {t("booking.find")}

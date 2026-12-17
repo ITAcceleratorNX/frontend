@@ -140,9 +140,12 @@ const WarehouseSVGMap = React.forwardRef(({
   // 'status' — цвета по статусам бокса для кабинета менеджера (Figma 140:1074); по умолчанию — схема бронирования
   palette = 'booking',
   hideMapSelector = false,
+  tierTabsAlign = "center",
 }, ref) => {
   const svgRef = useRef(null);
   const panZoomRef = useRef(null);
+  // Последний автоматически подогнанный вид: пока пользователь не двигал карту, подгоняем её заново при изменении размера блока
+  const lastInitialViewRef = useRef(null);
   const [hoveredId, setHoveredId] = useState(null);
   const [selectedMap, setSelectedMap] = useState(initialSelectedMap);
   const animationFrameRef = useRef(null);
@@ -460,7 +463,9 @@ const WarehouseSVGMap = React.forwardRef(({
     if (boxData && onBoxSelect) {
       onBoxSelect(boxData);
       
-      if (panZoomRef.current && svgRef.current) {
+      // Figma (мобильная схема, бокс выбран): карта остаётся целиком, без авто-приближения.
+      const keepWholeMap = isMobileRef.current && palette !== 'status';
+      if (panZoomRef.current && svgRef.current && !keepWholeMap) {
         const currentConfig = getWarehouseConfig(warehouseName, selectedMap);
         const box = currentConfig.layoutData.find(b => 
           b.name.toLowerCase() === boxName.toLowerCase()
@@ -610,7 +615,7 @@ const WarehouseSVGMap = React.forwardRef(({
         }
       }
     }
-  }, [getBoxData, onBoxSelect, constrainPan, warehouseName, selectedMap]);
+  }, [getBoxData, onBoxSelect, constrainPan, warehouseName, selectedMap, palette]);
 
   // Инициализация svg-pan-zoom - ТОЛЬКО при первой загрузке компонента
   useEffect(() => {
@@ -692,6 +697,8 @@ const WarehouseSVGMap = React.forwardRef(({
               x: initialView.panX, 
               y: initialView.panY 
             });
+            
+            lastInitialViewRef.current = { zoom: panZoomRef.current.getZoom(), ...panZoomRef.current.getPan() };
           }
         }
       });
@@ -788,6 +795,7 @@ const WarehouseSVGMap = React.forwardRef(({
           x: initialView.panX, 
           y: initialView.panY 
         });
+        lastInitialViewRef.current = { zoom: panZoomRef.current.getZoom(), ...panZoomRef.current.getPan() };
         
         if (import.meta.env.DEV) {
           console.log('✅ panZoom успешно инициализирован для:', { name, mapNum });
@@ -923,6 +931,8 @@ const WarehouseSVGMap = React.forwardRef(({
                 x: initialView.panX, 
                 y: initialView.panY 
               });
+              
+              lastInitialViewRef.current = { zoom: panZoomRef.current.getZoom(), ...panZoomRef.current.getPan() };
             } catch (error) {
               console.error('Error applying initial view:', error);
               // Если применение не удалось, переинициализируем
@@ -940,6 +950,41 @@ const WarehouseSVGMap = React.forwardRef(({
       setSelectedMap(initialSelectedMap);
     }
   }, [initialSelectedMap]);
+
+  // Блок со схемой может поменять высоту после первой подгонки (догрузились данные, шрифты).
+  // Если вид не менялся пользователем, подгоняем карту под новый размер, чтобы её не обрезало.
+  useEffect(() => {
+    const container = svgRef.current?.parentElement;
+    if (!container || typeof ResizeObserver === 'undefined') return undefined;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const pz = panZoomRef.current;
+        const last = lastInitialViewRef.current;
+        if (!pz || !last || !container.clientWidth || !container.clientHeight) return;
+        const pan = pz.getPan();
+        const untouched =
+          Math.abs(pz.getZoom() - last.zoom) < 0.001 &&
+          Math.abs(pan.x - last.x) < 1 &&
+          Math.abs(pan.y - last.y) < 1;
+        if (!untouched) return;
+        const view = getInitialView(warehouseName, selectedMap, container.clientWidth, container.clientHeight);
+        try {
+          pz.zoomAtPoint(view.zoom, { x: container.clientWidth / 2, y: container.clientHeight / 2 });
+          pz.pan({ x: view.panX, y: view.panY });
+          lastInitialViewRef.current = { zoom: pz.getZoom(), ...pz.getPan() };
+        } catch {
+          // карта ещё не готова — оставляем как есть
+        }
+      });
+    });
+    observer.observe(container);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [warehouseName, selectedMap, getInitialView]);
 
   // Обработчик изменения размера окна
   useEffect(() => {
@@ -1000,32 +1045,27 @@ const WarehouseSVGMap = React.forwardRef(({
 
     let fillColor, strokeColor, strokeWidth, textColor;
 
-    const baseColor = isOccupied ? '#4A5568' : '#07574F';
-    const textBaseColor = '#C5E0DB';
+    // Figma: туалет — тёмно-серый без замка
+    if (/^(wc|туалет)$/i.test(String(boxName).trim())) {
+      return { fillColor: '#4A5466', strokeColor: '#4A5466', strokeWidth: 1, textColor: '#C9CED6', isOccupied };
+    }
 
+    // Figma: свободный — тёмно-зелёный, занятый — серый с замком, выбранный — белый
     if (isSelected) {
-      if (isOccupied) {
-        fillColor = '#6A7588';
-      } else {
-        fillColor = '#0F8A77';
-      }
+      fillColor = isOccupied ? '#7D8996' : '#FFFFFF';
       strokeColor = '#FFFFFF';
-      strokeWidth = 4;
-      textColor = '#FFFFFF';
+      strokeWidth = 3;
+      textColor = isOccupied ? '#FFFFFF' : '#07574F';
     } else if (isHovered) {
-      if (isOccupied) {
-        fillColor = '#6A7588';
-      } else {
-        fillColor = '#0D7A6B';
-      }
-      strokeColor = '#C5E0DB';
-      strokeWidth = 2.5;
+      fillColor = isOccupied ? '#7D8996' : '#0D7A6B';
+      strokeColor = '#FFFFFF';
+      strokeWidth = 2;
       textColor = '#FFFFFF';
     } else {
-      fillColor = baseColor;
-      strokeColor = isOccupied ? '#5A6578' : '#0A6B5F';
+      fillColor = isOccupied ? '#8E99A6' : '#07574F';
+      strokeColor = isOccupied ? '#8E99A6' : '#07574F';
       strokeWidth = 1;
-      textColor = textBaseColor;
+      textColor = isOccupied ? '#F3F5F7' : '#FFFFFF';
     }
 
     return { fillColor, strokeColor, strokeWidth, textColor, isOccupied };
@@ -1134,7 +1174,8 @@ const WarehouseSVGMap = React.forwardRef(({
         <div style={{
           position: 'absolute',
           top: '16px',
-          left: '16px',
+          left: tierTabsAlign === 'start' ? '12px' : '50%',
+          transform: tierTabsAlign === 'start' ? 'none' : 'translateX(-50%)',
           zIndex: 10,
           display: 'inline-flex',
           gap: '8px'
@@ -1148,8 +1189,9 @@ const WarehouseSVGMap = React.forwardRef(({
                 style={{
                   padding: '8px 16px',
                   borderRadius: '20px',
-                  background: isActive ? 'rgba(255, 255, 255, 0.25)' : 'transparent',
-                  color: 'white',
+                  whiteSpace: 'nowrap',
+                  background: isActive ? '#FFFFFF' : 'transparent',
+                  color: isActive ? '#1F5E4B' : 'white',
                   fontSize: '14px',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -1243,6 +1285,10 @@ const WarehouseSVGMap = React.forwardRef(({
             const boxData = getBoxData(box.name);
             const boxStatus = boxData?.status ?? getBoxStatus(box.name);
             const showBookedLock = boxStatus === 'PENDING';
+            // Замок у занятых боксов на схеме бронирования (как в Figma)
+            const isServiceRoom = /^(wc|туалет)$/i.test(String(box.name).trim());
+            const showInlineLock = palette !== 'status' && isOccupied && !isServiceRoom;
+            const labelHalfWidth = String(box.name).length * 5;
             
             let centerX, centerY;
             
@@ -1347,7 +1393,7 @@ const WarehouseSVGMap = React.forwardRef(({
                 
                 {/* Название бокса */}
                 <text
-                  x={centerX}
+                  x={showInlineLock ? centerX - 7 : centerX}
                   y={centerY}
                   textAnchor="middle"
                   fontSize="16"
@@ -1358,9 +1404,25 @@ const WarehouseSVGMap = React.forwardRef(({
                 >
                   {box.name}
                 </text>
+                {showInlineLock && (
+                  <g
+                    transform={`translate(${centerX - 7 + labelHalfWidth + 3}, ${centerY - 12})`}
+                    style={{ pointerEvents: 'none' }}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 6 V4.2 a3.5 3.5 0 0 1 7 0 V6"
+                      fill="none"
+                      stroke={textColor}
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                    <rect x="1" y="6" width="11" height="8" rx="2" fill="none" stroke={textColor} strokeWidth="1.6" />
+                  </g>
+                )}
                 
                 {/* Информация при hover: Mega Tower — площадь и объём (× высота потолков) */}
-                {(hoveredId === box.name || isBoxSelected(box?.name)) && boxData && (
+                {(hoveredId === box.name || isBoxSelected(box?.name)) && boxData && !showInlineLock && (
                   showBookedLock ? (
                     <g style={{ pointerEvents: 'none', userSelect: 'none' }}>
                       <rect

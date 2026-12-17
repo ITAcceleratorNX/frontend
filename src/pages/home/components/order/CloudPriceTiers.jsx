@@ -13,27 +13,27 @@ export default function CloudPriceTiers({ tierPrices, currentVolume = 0 }) {
   const activeType = currentVolume > 0 ? resolveCloudTier(currentVolume).priceType : null;
 
   return (
-    <div>
+    <div className="rounded-[24px] bg-[#F5F7F6] p-4 sm:rounded-none sm:bg-transparent sm:p-0">
       <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <h3 className="text-base font-bold text-[#202422] sm:text-lg">{t("booking.cloud.tierTitle")}</h3>
         <p className="text-sm text-[#6B6B6B]">{t("booking.cloud.tierLead")}</p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-5">
         {rows.map((row, index) => {
           const active = row.priceType === activeType;
           const copyRow = tierCopy[index];
           return (
             <div
               key={row.priceType}
-              className={`flex flex-col items-center justify-center rounded-2xl bg-white px-2.5 py-3.5 text-center ${
+              className={`flex flex-col items-center justify-center rounded-2xl bg-white px-1.5 py-3 text-center sm:px-2.5 sm:py-3.5 ${
                 active ? "ring-2 ring-[#31876D]" : "border border-[#E6EAE8]"
               }`}
             >
               <dt className="text-[10px] font-medium uppercase tracking-wide text-[#8A918E]">
                 {copyRow?.volume ?? row.label}
               </dt>
-              <dd className="mt-1 text-base font-bold text-[#31876D] sm:text-lg">
+              <dd className="mt-1 whitespace-nowrap text-[15px] font-bold text-[#31876D] sm:text-lg">
                 {row.priceLabel}
               </dd>
             </div>

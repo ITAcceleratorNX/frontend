@@ -175,12 +175,18 @@ export default function CloudStorageExamples({ tariffs = [], title, subtitle }) 
   const activeDot = ((index % total) + total) % total;
 
   return (
-    <section className="mb-10" aria-roledescription="карусель" aria-label={resolvedTitle}>
+    <section
+      className="mb-10 sm:rounded-[24px] sm:bg-white sm:p-8"
+      aria-roledescription="карусель"
+      aria-label={resolvedTitle}
+    >
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-[#273655] md:text-3xl">{resolvedTitle}</h2>
+          <h2 className="text-2xl font-bold leading-tight text-[#202422] md:text-[28px]">
+            {resolvedTitle}
+          </h2>
           {resolvedSubtitle && (
-            <p className="mt-2 max-w-2xl text-sm text-[#6B6B6B]">{resolvedSubtitle}</p>
+            <p className="mt-2 max-w-xl text-sm text-[#5C625F]">{resolvedSubtitle}</p>
           )}
         </div>
 
@@ -189,7 +195,7 @@ export default function CloudStorageExamples({ tariffs = [], title, subtitle }) 
             <button
               type="button"
               onClick={() => handleManualStep(-1)}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#31876D] bg-transparent text-[#31876D] transition-colors hover:bg-[#31876D]/10"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#31876D] bg-transparent text-[#31876D] transition-colors hover:!translate-y-0 hover:!shadow-none hover:bg-[#31876D]/10"
               aria-label={t("cloud.examples.prev")}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -205,7 +211,7 @@ export default function CloudStorageExamples({ tariffs = [], title, subtitle }) 
             <button
               type="button"
               onClick={() => handleManualStep(1)}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#31876D] bg-transparent text-[#31876D] transition-colors hover:bg-[#31876D]/10"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#31876D] bg-transparent text-[#31876D] transition-colors hover:!translate-y-0 hover:!shadow-none hover:bg-[#31876D]/10"
               aria-label={t("cloud.examples.next")}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -257,7 +263,7 @@ export default function CloudStorageExamples({ tariffs = [], title, subtitle }) 
                 canScroll && (slideIndex < total || slideIndex >= total * 2) ? "true" : undefined
               }
             >
-              <article className="flex h-full select-none flex-col items-center rounded-3xl bg-[#04A68E] p-4 md:p-6">
+              <article className="flex h-full select-none flex-col items-center rounded-[24px] bg-[#4CA286] p-4 md:p-6">
                 <div className="mb-4 flex h-32 w-full items-center justify-center md:h-40">
                   <img
                     src={item.image}
@@ -267,7 +273,7 @@ export default function CloudStorageExamples({ tariffs = [], title, subtitle }) 
                     className="max-h-full max-w-full object-contain"
                   />
                 </div>
-                <p className="text-center text-sm font-medium leading-tight text-[#B0E4DD] md:text-base">
+                <p className="text-center text-sm font-medium leading-tight text-white/90 md:text-base">
                   {item.name}
                 </p>
                 {item.volumeLabel && (

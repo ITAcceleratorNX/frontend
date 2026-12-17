@@ -10,9 +10,6 @@ import {
   Baby,
   Archive,
   Boxes,
-  Disc,
-  Bike,
-  Ruler,
 } from 'lucide-react';
 
 import ServiceShell from './components/ServiceShell.jsx';
@@ -25,12 +22,11 @@ import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
-import CloudPriceTiers from '../home/components/order/CloudPriceTiers.jsx';
+import CloudPricesTable from './components/CloudPricesTable.jsx';
 
 const STEP_ICONS = [CloudUpload, Truck, Camera, Package];
 const WHO_ICONS = [Home, Building2];
 const STORE_ICONS = [Shirt, Baby, Archive, Boxes];
-const VOLUME_EXAMPLE_ICONS = [Package, Disc, Bike, Ruler];
 
 export default function CloudStoragePage() {
   const schemeRef = useRef(null);
@@ -63,10 +59,6 @@ export default function CloudStoragePage() {
     [c],
   );
 
-  const volumeExamples = useMemo(() => c('cloudVolumeExamples') ?? [], [c]);
-  const priceExample = c('cloudPriceExample');
-  const warehouseNote = c('cloudWarehouseNote');
-  const volumeLead = c('volumeExamplesLead');
 
   const faqItems = useMemo(
     () => [...(c('cloudFaq') ?? []), ...(c('cloudFaqExtra') ?? [])],
@@ -106,50 +98,7 @@ export default function CloudStoragePage() {
         videoTitle={t('service.cloud.badge')}
       />
 
-      <section id="primery-obyoma" className="w-full bg-[#F7FAF9] py-14 lg:py-24">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-soyuz-grotesk mb-2 text-center text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
-            {t('service.volumeExamples')}
-          </h2>
-          <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-[#5C625F]">
-            {volumeLead}
-          </p>
-          <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            {volumeExamples.map((item, index) => {
-              const Icon = VOLUME_EXAMPLE_ICONS[index] || Package;
-              return (
-                <article
-                  key={item.title}
-                  className="flex flex-col items-center gap-2 rounded-2xl border border-[#e5e9ed] bg-white p-5 text-center shadow-sm"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#31876D]/10 text-[#31876D]">
-                    <Icon size={22} aria-hidden />
-                  </div>
-                  <p className="text-sm font-semibold text-[#273655]">{item.title}</p>
-                  <p className="text-lg font-bold text-[#31876D]">{item.volume}</p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section id="ceny-oblako" className="w-full bg-white py-14 lg:py-24">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <header className="mx-auto mb-8 max-w-3xl text-center">
-            <h2 className="font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl">
-              {t('service.cloudPrices')}
-            </h2>
-            <p className="mt-3 text-sm text-[#5C625F]">{priceExample}</p>
-          </header>
-          <div className="mx-auto max-w-4xl rounded-3xl border border-[#e5e9ed] bg-[#F7FAF9] p-5 sm:p-7">
-            <CloudPriceTiers />
-            <p className="mt-4 text-center text-sm text-[#5C625F]">{warehouseNote}</p>
-          </div>
-        </div>
-      </section>
-
-      <InlineBookingScheme ref={schemeRef} format="CLOUD" />
+      <InlineBookingScheme ref={schemeRef} format="CLOUD" afterExamples={<CloudPricesTable />} />
 
       <OtherFormatsBlock exclude="CLOUD" />
 
@@ -161,7 +110,6 @@ export default function CloudStoragePage() {
         columns={4}
         background="bg-[#F7FAF9]"
         ordered
-        showIconWithStep
       />
 
       <UsefulGrid
@@ -184,6 +132,8 @@ export default function CloudStoragePage() {
         items={faqItems}
         title={t('faq.cloud.title')}
         subtitle={t('faq.subtitle.contact')}
+        variant="service"
+        background="bg-white"
       />
 
       <ServiceFactsBlock />

@@ -14,11 +14,11 @@ export default function VolumePills({ value, onChange, className }) {
             type="button"
             onClick={() => onChange(m)}
             className={cn(
-              "min-w-[4.25rem] px-4 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200",
-              "shadow-sm hover:shadow active:scale-[0.98]",
+              "h-10 min-w-[3.75rem] rounded-full px-4 text-sm font-semibold transition-colors duration-200",
+              "hover:!translate-y-0 hover:!shadow-none active:scale-[0.98]",
               active
-                ? "bg-[#31876D] text-white shadow-md shadow-[#31876D]/35"
-                : "bg-[#E8EBEA] text-[#3D4542] hover:bg-[#DDE3E0]"
+                ? "bg-[#31876D] text-white"
+                : "bg-[#ECEFEE] text-[#3D4542] hover:bg-[#E1E6E3]"
             )}
           >
             {m} м²

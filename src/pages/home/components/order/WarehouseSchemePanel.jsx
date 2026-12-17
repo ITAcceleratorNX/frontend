@@ -18,12 +18,11 @@ function WarehouseSchemePanel({ dropdownItems = [],
 
     return (
         <div
-            className="flex aspect-square min-h-[420px] w-full flex-col rounded-2xl max-lg:aspect-auto max-lg:h-[70vh] max-lg:max-h-[720px]"
+            className="flex aspect-[756/696] min-h-[420px] w-full flex-col rounded-2xl max-lg:aspect-auto max-lg:min-h-0 max-lg:!p-4"
             style={{
-                background: "linear-gradient(to bottom, #00A991 0%, #31876D 100%)",
-                padding: "20px",
-                borderRadius: "20px",
-                boxShadow: "0 10px 40px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06)",
+                background: "linear-gradient(to bottom, #58AB8E 0%, #3F8A6E 100%)",
+                padding: "24px",
+                borderRadius: "28px",
                 position: "relative",
                 minHeight: 0,
                 overflow: "hidden",
@@ -50,10 +49,10 @@ function WarehouseSchemePanel({ dropdownItems = [],
                 </div>
 
                 {/* zoom buttons */}
-                <div className="flex gap-2 flex-shrink-0">
+                <div className="flex gap-2 flex-shrink-0 max-lg:hidden">
                     <button
                         onClick={() => mapRef?.current?.zoomIn?.()}
-                        className="w-10 h-10 rounded-full bg-[#A8E6CF] text-gray-600 flex items-center justify-center hover:bg-[#90D4B8] transition-colors shadow-md font-bold text-xl"
+                        className="flex h-11 w-11 items-center justify-center rounded-full bg-[#CFE8DD] text-xl font-bold text-[#1F5E4B] transition-colors hover:!translate-y-0 hover:bg-[#BFE0D2] hover:!shadow-none"
                         aria-label={t('map.zoomIn')}
                     >
                         +
@@ -61,7 +60,7 @@ function WarehouseSchemePanel({ dropdownItems = [],
 
                     <button
                         onClick={() => mapRef?.current?.zoomOut?.()}
-                        className="w-10 h-10 rounded-full bg-[#A8E6CF] text-gray-600 flex items-center justify-center hover:bg-[#90D4B8] transition-colors shadow-md font-bold text-xl"
+                        className="flex h-11 w-11 items-center justify-center rounded-full bg-[#CFE8DD] text-xl font-bold text-[#1F5E4B] transition-colors hover:!translate-y-0 hover:bg-[#BFE0D2] hover:!shadow-none"
                         aria-label={t('map.zoomOut')}
                     >
                         −
@@ -78,14 +77,32 @@ function WarehouseSchemePanel({ dropdownItems = [],
                 initialSearchSize={initialSearchSize}
             />
 
-            <div className="flex-1 w-full h-full min-h-0 min-w-0 relative z-0">
+            <div className="relative z-0 h-full min-h-0 w-full min-w-0 flex-1 max-lg:aspect-[20/17] max-lg:h-auto max-lg:flex-none">
                 <div style={{ width: "100%", height: "100%", overflow: "hidden", position: "relative" }}>
                     {renderWarehouseScheme({ isFullscreen: true })}
                 </div>
-                <p className="pointer-events-none absolute bottom-3 left-0 right-0 px-3 text-center text-[11px] font-medium text-white/90 drop-shadow lg:hidden">
-                    {t('map.pinchHint')}
-                </p>
+                {/* Figma mobile: zoom buttons in the tier row */}
+                <div className="absolute right-2 top-4 z-10 flex gap-2 lg:hidden">
+                    <button
+                        onClick={() => mapRef?.current?.zoomIn?.()}
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-[#CFE8DD] text-xl font-bold text-[#1F5E4B] transition-colors hover:!translate-y-0 hover:bg-[#BFE0D2] hover:!shadow-none"
+                        aria-label={t('map.zoomIn')}
+                    >
+                        +
+                    </button>
+
+                    <button
+                        onClick={() => mapRef?.current?.zoomOut?.()}
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-[#CFE8DD] text-xl font-bold text-[#1F5E4B] transition-colors hover:!translate-y-0 hover:bg-[#BFE0D2] hover:!shadow-none"
+                        aria-label={t('map.zoomOut')}
+                    >
+                        −
+                    </button>
+                </div>
             </div>
+            <p className="pointer-events-none mt-3 shrink-0 px-3 text-center text-[11px] font-medium text-white/85 lg:hidden">
+                {t('map.pinchHint')}
+            </p>
         </div>
     );
 }

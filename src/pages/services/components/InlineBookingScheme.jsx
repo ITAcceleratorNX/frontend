@@ -6,14 +6,14 @@ const HomePage = lazy(() => import('../../home/index.jsx'));
  * Inline booking on product pages: warehouse map (INDIVIDUAL), cloud tariffs (CLOUD),
  * or lockers form (LOCKERS). Uses the same HomePage flow as the main-site modal.
  */
-const InlineBookingScheme = forwardRef(function InlineBookingScheme({ format }, ref) {
+const InlineBookingScheme = forwardRef(function InlineBookingScheme({ format, afterExamples = null }, ref) {
   return (
     <section
       ref={ref}
       id="booking-scheme"
-      className="w-full scroll-mt-16 bg-stone-50 py-14 lg:py-24"
+      className="w-full scroll-mt-16 bg-[#FAFAF9] pb-14 pt-6 lg:pb-16 lg:pt-12"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1248px] px-4 sm:px-6">
         <Suspense
           fallback={
             <div className="flex h-[60vh] items-center justify-center">
@@ -21,7 +21,7 @@ const InlineBookingScheme = forwardRef(function InlineBookingScheme({ format }, 
             </div>
           }
         >
-          <HomePage bookingEmbedFormat={format} />
+          <HomePage bookingEmbedFormat={format} embedAfterExamples={afterExamples} />
         </Suspense>
       </div>
     </section>

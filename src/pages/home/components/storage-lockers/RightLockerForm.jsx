@@ -1,13 +1,11 @@
 import React from "react";
-import { MapPin, Package, Calendar, Clock, User } from "lucide-react";
+import { User } from "lucide-react";
 import { useLocale } from "@/shared/context/LocaleContext.jsx";
 import { FormSelect } from "@/shared/ui/FormSelect.jsx";
 import VolumePills from "./VolumePills";
 import LockerStepper from "./LockerStepper";
 import LockerDatePicker from "./LockerDatePicker";
 import LockerSummary from "./LockerSummary";
-
-const ACCENT = "#31876D";
 
 export default function RightLockerForm({
   locations = [],
@@ -38,15 +36,14 @@ export default function RightLockerForm({
   const { t } = useLocale();
 
   return (
-    <div className="flex min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg">
-      <h2 className="font-soyuz-grotesk mb-6 text-2xl font-bold text-[#202422] sm:text-3xl">
+    <div className="flex min-h-[450px] flex-col py-2">
+      <h2 className="mb-6 text-2xl font-bold lowercase leading-tight text-[#202422] sm:text-[28px]">
         {t("booking.locker.setup")}
       </h2>
 
       <div className="flex flex-1 flex-col gap-6">
         <div>
-          <label className="mb-2 flex items-center gap-2 text-sm font-medium text-[#202422]">
-            <MapPin className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
+          <label className="mb-2 block text-sm text-[#5C625F]">
             {t("booking.locker.location")}
           </label>
           {locations.length === 0 ? (
@@ -59,26 +56,24 @@ export default function RightLockerForm({
               onChange={(v) => onWarehouseChange?.(Number(v))}
               options={locations.map((l) => ({ value: String(l.id), label: l.label }))}
               placeholder={t("booking.chooseWarehouse")}
-              triggerClassName="h-[52px] w-full rounded-2xl border border-gray-200 bg-white text-left text-base font-medium text-[#202422] shadow-sm focus:ring-2 focus:ring-[#31876D] focus:ring-offset-0"
+              triggerClassName="h-[52px] w-full rounded-full border border-[#E3E8E5] bg-white text-left text-base font-medium text-[#202422] shadow-sm focus:ring-2 focus:ring-[#31876D] focus:ring-offset-0"
             />
           )}
         </div>
 
         <div>
-          <label className="mb-2 flex items-center gap-2 text-sm font-medium text-[#202422]">
-            <Package className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
+          <label className="mb-2 block text-sm text-[#5C625F]">
             {t("booking.locker.area")}
           </label>
           <VolumePills value={volumeM3} onChange={onVolumeChange} />
         </div>
 
-        <div className="grid grid-cols-1 items-end gap-5 sm:grid-cols-2 sm:gap-4">
+        <div className="grid grid-cols-1 items-end gap-5">
           <div className="flex w-full flex-col">
             <label
               htmlFor="locker-start-date"
-              className="mb-2 flex h-5 items-center gap-2 text-sm font-medium text-[#202422]"
+              className="mb-2 block text-sm text-[#5C625F]"
             >
-              <Calendar className="h-4 w-4 shrink-0" strokeWidth={2} style={{ color: ACCENT }} aria-hidden />
               {t("booking.locker.startDate")}
             </label>
             <LockerDatePicker
@@ -92,7 +87,7 @@ export default function RightLockerForm({
           <div className="flex w-full flex-col">
             <LockerStepper
               label={t("booking.locker.termDays")}
-              labelIcon={Clock}
+              layout="inline"
               value={days}
               onChange={onDaysChange}
               min={1}
@@ -153,14 +148,14 @@ export default function RightLockerForm({
             type="button"
             onClick={onBook}
             disabled={!canSubmit || isSubmitting || isPriceLoading}
-            className="w-full bg-[#31876D] text-white font-semibold py-2.5 px-6 rounded-3xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-12 w-full rounded-full bg-[#31876D] px-6 text-base font-semibold text-white transition-colors hover:bg-[#2a7260] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? t("booking.cloud.creatingOrder") : t("booking.bookBox")}
           </button>
           <button
             type="button"
             onClick={onCallback}
-            className="w-full bg-transparent border border-gray-300 text-[#616161] font-semibold py-2.5 px-6 rounded-3xl hover:bg-gray-100/50 transition-colors"
+            className="h-12 w-full rounded-full border border-[#D9DEDB] bg-transparent px-6 text-base font-semibold text-[#5C625F] transition-colors hover:bg-white"
           >
             {t("booking.locker.callback")}
           </button>

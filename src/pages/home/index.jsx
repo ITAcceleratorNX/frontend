@@ -186,7 +186,7 @@ const CITY_STORAGE_EASE = [0.22, 1, 0.36, 1];
  */
 function BookingShell({ isEmbed, isOpen, onOpenChange, children }) {
   if (isEmbed) {
-    return <div className="w-full bg-white">{children}</div>;
+    return <div className="w-full">{children}</div>;
   }
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -202,6 +202,7 @@ const HomePage = memo(({
   embedInitialVolume = null,
   embedInitialMonths = null,
   embedInitialDays = null,
+  embedAfterExamples = null,
 } = {}) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -2286,6 +2287,7 @@ const HomePage = memo(({
           <div className="w-full h-full" style={{ width: '100%', height: '100%', minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
             <WarehouseSVGMap
               ref={isFullscreen ? mapRef : null}
+              tierTabsAlign={isMobileView ? "start" : "center"}
               warehouse={selectedWarehouse}
               storageBoxes={storageBoxes}
               onBoxSelect={handleBoxSelect}
@@ -2430,7 +2432,7 @@ const HomePage = memo(({
     <div
       className={
         isEmbed
-          ? "font-['Montserrat'] w-full bg-white"
+          ? "font-['Montserrat'] w-full"
           : "font-['Montserrat'] min-h-screen bg-white flex flex-col"
       }
     >
@@ -2502,8 +2504,15 @@ const HomePage = memo(({
 
       <BookingShell isEmbed={isEmbed} isOpen={isStorageFormatModalOpen} onOpenChange={setIsStorageFormatModalOpen}>
       {/* Секция: Хранение в городе */}
-      <section ref={tabsSectionRef} className="w-full scroll-mt-14 bg-[#FFF] py-6 sm:scroll-mt-16 sm:py-8">
-        <div className="container mx-auto px-2 sm:px-2 lg:px-3 xl:px-3 max-w-7xl">
+      <section
+        ref={tabsSectionRef}
+        className={
+          isEmbed
+            ? "w-full scroll-mt-14 sm:scroll-mt-16"
+            : "w-full scroll-mt-14 bg-[#FFF] py-6 sm:scroll-mt-16 sm:py-8"
+        }
+      >
+        <div className={isEmbed ? "w-full" : "container mx-auto px-2 sm:px-2 lg:px-3 xl:px-3 max-w-7xl"}>
           {/* Заголовок */}
           {!isEmbed && (
             <h2 className="font-soyuz-grotesk text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-[#202422] font-bold mb-6">
@@ -2725,11 +2734,11 @@ const HomePage = memo(({
 
               <Tabs value={activeStorageTab} onValueChange={setActiveStorageTab} className="w-full">
 
-            <TabsContent value="INDIVIDUAL" className="mt-8">
-              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+            <TabsContent value="INDIVIDUAL" className={isEmbed ? "mt-0" : "mt-8"}>
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
                 <div
                   ref={promoMapSectionRef}
-                  className={`flex w-full flex-col lg:col-span-7 ${
+                  className={`flex w-full min-w-0 flex-col ${
                     previewStorage?.status === "VACANT" ? "max-lg:pb-48" : ""
                   } ${
                     mapStepEmphasisActive
@@ -2766,8 +2775,8 @@ const HomePage = memo(({
                 </div>
 
                 {/* Правая панель - Форма конфигурации (desktop рядом; mobile — + нижний dock) */}
-                <div className="hidden min-h-[450px] flex-col rounded-3xl bg-[#F7FAF9] p-6 shadow-lg lg:col-span-5 lg:sticky lg:top-24 lg:flex">
-                  <h2 className="font-soyuz-grotesk text-2xl sm:text-3xl font-bold text-[#202422] mb-6">
+                <div className="hidden min-h-[450px] flex-col rounded-[24px] bg-[#F5F7F6] p-6 lg:sticky lg:top-24 lg:flex">
+                  <h2 className="font-soyuz-grotesk text-2xl sm:text-[32px] font-bold leading-tight text-[#202422] mb-5">
                     {t("city.configure")}
                   </h2>
 
@@ -2890,7 +2899,7 @@ const HomePage = memo(({
                         isSubmittingOrder ||
                         (isAdminOrManager && !selectedClientUser && individualMandatoryBookingReady)
                       }
-                      className={`w-full font-semibold py-2.5 px-6 rounded-3xl transition-opacity ${
+                      className={`h-12 w-full rounded-full px-6 text-base font-semibold transition-opacity ${
                         individualMandatoryBookingReady
                           ? "bg-[#31876D] text-white hover:opacity-90"
                           : "bg-[#31876D]/40 text-white hover:bg-[#31876D]/50 cursor-pointer"
@@ -2906,7 +2915,7 @@ const HomePage = memo(({
                     </button>
                     <button
                       onClick={handleCallbackRequestClick}
-                      className="w-full bg-transparent border border-gray-300 text-[#616161] font-semibold py-2.5 px-6 rounded-3xl hover:bg-gray-100/50 transition-colors"
+                      className="h-12 w-full rounded-full border border-[#D9DEDB] bg-transparent px-6 text-base font-semibold text-[#5C625F] transition-colors hover:bg-white"
                     >
                       {t("booking.locker.callback")}
                     </button>
@@ -2923,12 +2932,15 @@ const HomePage = memo(({
                     isSubmittingOrder={isSubmittingOrder}
                     bookingReady={individualMandatoryBookingReady}
                     onBook={handleIndividualBookButtonClick}
+                    monthlyPrice={costSummary?.baseMonthly ?? null}
+                    discountPercent={fullPaymentDiscountInfo?.discountPercent ?? 0}
+                    onClose={() => setPreviewStorage(null)}
                   />
                 )}
               </div>
             </TabsContent>
 
-            <TabsContent value="CLOUD" className="mt-8">
+            <TabsContent value="CLOUD" className={isEmbed ? "mt-0" : "mt-8"}>
               {CLOUD_TARIFF_BOOKING_ENABLED ? (
                 /* Секция Тарифы — оформление по тарифным карточкам */
                 <CloudTariffs
@@ -2949,10 +2961,13 @@ const HomePage = memo(({
                 <CloudStorageExamples tariffs={regularTariffs} />
               )}
 
+              {/* ТЗ Figma: таблица цен облака между каруселью и калькулятором (только на странице услуги) */}
+              {isEmbed ? embedAfterExamples : null}
+
               {/* Figma: заголовок на всю ширину; слева тарифы+форма, справа ИТОГ */}
               {!CLOUD_TARIFF_BOOKING_ENABLED && (
                 <div className="mb-6 lg:mb-8">
-                  <h2 className="text-2xl font-bold text-[#202422] md:text-3xl">
+                  <h2 className="text-2xl font-bold text-[#202422] md:text-[28px]">
                     {t("booking.cloud.formTitle")}
                   </h2>
                   <p className="mt-2 max-w-2xl text-sm text-[#6B6B6B] sm:text-base">
@@ -2961,8 +2976,8 @@ const HomePage = memo(({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
-                <div className="order-1 flex flex-col gap-6 lg:col-span-7">
+              <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+                <div className="order-1 flex min-w-0 flex-col gap-6">
                   {CLOUD_TARIFF_BOOKING_ENABLED && (
                     <h2 className="text-2xl font-bold text-[#202422]">
                       {selectedTariff?.isCustom
@@ -3035,7 +3050,7 @@ const HomePage = memo(({
                   </div>
                 </div>
 
-                <div className="order-2 lg:sticky lg:top-24 lg:col-span-5 lg:self-stretch">
+                <div className="order-2 lg:sticky lg:top-24 lg:self-stretch">
                   <CloudStorageSummary
                     selectedTariff={selectedTariff}
                     cloudDimensions={cloudDimensions}
@@ -3068,7 +3083,7 @@ const HomePage = memo(({
               </div>
             </TabsContent>
 
-            <TabsContent value="LOCKERS" className="mt-8">
+            <TabsContent value="LOCKERS" className={isEmbed ? "mt-0" : "mt-8"}>
               <StorageLockersSection
                 isActive={activeStorageTab === "LOCKERS"}
                 warehouses={dropdownItems}
