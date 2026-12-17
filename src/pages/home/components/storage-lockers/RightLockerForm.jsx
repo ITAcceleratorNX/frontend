@@ -36,8 +36,8 @@ export default function RightLockerForm({
   const { t } = useLocale();
 
   return (
-    <div className="flex min-h-[450px] flex-col rounded-[24px] bg-[#F5F7F6] p-6">
-      <h2 className="font-soyuz-grotesk mb-6 text-2xl font-bold leading-tight text-[#202422] sm:text-[32px]">
+    <div className="flex min-h-[450px] flex-col py-2">
+      <h2 className="mb-6 text-2xl font-bold lowercase leading-tight text-[#202422] sm:text-[28px]">
         {t("booking.locker.setup")}
       </h2>
 

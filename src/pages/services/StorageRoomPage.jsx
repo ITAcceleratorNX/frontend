@@ -86,6 +86,7 @@ export default function StorageRoomPage() {
         videoSrc="/videos/kamera-hraneniya.mp4"
         videoPoster="/videos/kamera-hraneniya-poster.jpg"
         videoTitle={t('service.room.badge')}
+        background="bg-white"
       />
 
       <InlineBookingScheme ref={schemeRef} format="LOCKERS" />
@@ -117,6 +118,7 @@ export default function StorageRoomPage() {
         columns={4}
         background="bg-[#F7F9F8]"
         iconOnly
+        titleFont="sans"
       />
 
       <FAQAccordion
@@ -124,6 +126,8 @@ export default function StorageRoomPage() {
         title={t('faq.room.title')}
         subtitle={t('faq.subtitle.contact')}
         variant="service"
+        background="bg-white"
+        titleFont="sans"
       />
 
       <ServiceFactsBlock />

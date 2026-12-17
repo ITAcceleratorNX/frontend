@@ -99,19 +99,20 @@ export default function IndividualStoragePage() {
             <p className="mt-4 text-sm leading-relaxed text-[#5C625F] sm:text-base">{t('prices.boxNote')}</p>
           </header>
           <div className="mx-auto max-w-[800px] overflow-hidden rounded-[24px] border border-[#E6EAE8] bg-white">
-            <div className="grid grid-cols-3 bg-[#E3F0EB] text-sm font-semibold text-[#1F5E4B]">
-              <div className="px-4 py-4 sm:px-6">{t('prices.size')}</div>
-              <div className="px-4 py-4 sm:px-6">{t('prices.lower')}</div>
-              <div className="px-4 py-4 sm:px-6">{t('prices.upper')}</div>
+            <div className="grid grid-cols-3 bg-[#E3F0EB] text-sm font-semibold text-[#202422]">
+              <div className="px-3 py-4 sm:px-6">{t('prices.size')}</div>
+              <div className="px-3 py-4 sm:px-6">{t('prices.lower')}</div>
+              <div className="px-3 py-4 sm:px-6">{t('prices.upper')}</div>
             </div>
             {BOX_PRICE_ROWS.map((row) => (
               <div key={row.size} className="grid grid-cols-3 border-t border-[#E6EAE8] text-sm text-[#202422] sm:text-base">
-                <div className="px-4 py-4 font-bold sm:px-6">{row.size}</div>
-                <div className="px-4 py-4 sm:px-6">{row.lower}</div>
-                <div className="px-4 py-4 sm:px-6">{row.upper}</div>
+                <div className="px-3 py-4 sm:px-6 sm:font-bold">{row.size}</div>
+                <div className="px-3 py-4 sm:px-6">{row.lower}</div>
+                <div className="px-3 py-4 sm:px-6">{row.upper}</div>
               </div>
             ))}
           </div>
+          <p className="mx-auto mt-4 max-w-[800px] text-center text-sm text-[#5C625F]">{t('prices.boxDiscount')}</p>
         </div>
       </section>
 

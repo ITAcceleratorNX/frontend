@@ -21,6 +21,7 @@ function FAQAccordion({
   defaultOpenIndex = null,
   variant = 'default',
   background = 'bg-[#F7F9F8]',
+  titleFont = 'soyuz',
 }) {
   const { t } = useLocale();
   const resolvedTitle = title ?? t('faq.title');
@@ -93,7 +94,7 @@ function FAQAccordion({
           <h2
             className={
               isService
-                ? 'font-soyuz-grotesk text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl'
+                ? `${titleFont === 'sans' ? 'lowercase' : 'font-soyuz-grotesk'} text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl`
                 : 'font-soyuz-grotesk text-2xl font-bold text-[#202422] sm:text-3xl md:text-4xl'
             }
           >

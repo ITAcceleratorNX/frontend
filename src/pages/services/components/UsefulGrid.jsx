@@ -15,6 +15,7 @@ export default function UsefulGrid({
   ordered = false,
   showIconWithStep = false,
   iconOnly = false,
+  titleFont = 'soyuz',
 }) {
   const Tag = ordered ? 'ol' : 'ul';
   const colsClass =
@@ -28,7 +29,9 @@ export default function UsefulGrid({
     <section id={id} className={`w-full ${background} py-14 lg:py-[72px]`}>
       <div className="mx-auto w-full max-w-[1248px] px-4 sm:px-6">
         <header className="mx-auto mb-8 max-w-4xl text-center sm:mb-12">
-          <h2 className="font-soyuz-grotesk text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl">
+          <h2
+            className={`${titleFont === 'sans' ? 'lowercase' : 'font-soyuz-grotesk'} text-[28px] font-bold leading-tight text-[#202422] sm:text-4xl lg:text-5xl`}
+          >
             {title}
           </h2>
           {subtitle && (

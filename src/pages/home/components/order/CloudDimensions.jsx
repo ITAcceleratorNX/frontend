@@ -23,17 +23,17 @@ function DimensionStepper({ label, value, onChange, lessLabel, moreLabel }) {
   return (
     <div className="min-w-0 flex-1">
       <p className="mb-2 text-sm font-medium text-[#202422]">{label}</p>
-      <div className="flex h-12 items-center gap-0.5 rounded-2xl border border-[#E6EAE8] bg-white px-1">
+      <div className="flex h-12 items-center gap-0.5 rounded-2xl border border-[#E6EAE8] bg-white px-2">
         <button
           type="button"
           aria-label={`${label}: ${lessLabel}`}
           disabled={atMin}
           onClick={() => onChange(clampDim(numeric - DIM_STEP))}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#202422] transition-colors hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-35"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E3F0EB] text-[#1F5E4B] transition-colors hover:bg-[#CFE8DD] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Minus className="h-4 w-4" aria-hidden />
         </button>
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-0.5 px-0.5">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1 px-1 sm:justify-center">
           <input
             type="number"
             inputMode="decimal"
@@ -50,7 +50,7 @@ function DimensionStepper({ label, value, onChange, lessLabel, moreLabel }) {
               const raw = parseFloat(String(e.target.value).replace(",", "."));
               onChange(clampDim(raw));
             }}
-            className="w-10 max-w-[40%] border-0 bg-transparent p-0 text-center text-base font-semibold text-[#202422] outline-none [appearance:textfield] sm:w-12 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="w-10 max-w-[40%] border-0 bg-transparent p-0 text-right sm:text-center text-base font-semibold text-[#202422] outline-none [appearance:textfield] sm:w-12 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             aria-label={label}
           />
           <span className="shrink-0 select-none text-sm text-[#6B6B6B]" aria-hidden>
@@ -62,7 +62,7 @@ function DimensionStepper({ label, value, onChange, lessLabel, moreLabel }) {
           aria-label={`${label}: ${moreLabel}`}
           disabled={atMax}
           onClick={() => onChange(clampDim(numeric + DIM_STEP))}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#202422] transition-colors hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-35"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E3F0EB] text-[#1F5E4B] transition-colors hover:bg-[#CFE8DD] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus className="h-4 w-4" aria-hidden />
         </button>
@@ -142,8 +142,8 @@ export default function CloudDimensions({
             <span className="hidden pb-3 text-lg font-medium text-[#9AA19E] sm:inline" aria-hidden>
               =
             </span>
-            <div className="min-w-[7.5rem] flex-1 sm:flex-none">
-              <p className="mb-2 text-sm font-medium text-[#202422]">
+            <div className="flex min-w-[7.5rem] flex-1 items-center justify-between gap-3 sm:block sm:flex-none">
+              <p className="text-sm font-medium text-[#5C625F] sm:mb-2 sm:text-[#202422]">
                 {t("booking.cloud.calculatedVolume")}
               </p>
               <div className="flex h-12 items-center justify-center rounded-2xl bg-[#31876D] px-4">

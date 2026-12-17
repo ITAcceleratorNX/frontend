@@ -140,6 +140,7 @@ const WarehouseSVGMap = React.forwardRef(({
   // 'status' — цвета по статусам бокса для кабинета менеджера (Figma 140:1074); по умолчанию — схема бронирования
   palette = 'booking',
   hideMapSelector = false,
+  tierTabsAlign = "center",
 }, ref) => {
   const svgRef = useRef(null);
   const panZoomRef = useRef(null);
@@ -462,7 +463,9 @@ const WarehouseSVGMap = React.forwardRef(({
     if (boxData && onBoxSelect) {
       onBoxSelect(boxData);
       
-      if (panZoomRef.current && svgRef.current) {
+      // Figma (мобильная схема, бокс выбран): карта остаётся целиком, без авто-приближения.
+      const keepWholeMap = isMobileRef.current && palette !== 'status';
+      if (panZoomRef.current && svgRef.current && !keepWholeMap) {
         const currentConfig = getWarehouseConfig(warehouseName, selectedMap);
         const box = currentConfig.layoutData.find(b => 
           b.name.toLowerCase() === boxName.toLowerCase()
@@ -612,7 +615,7 @@ const WarehouseSVGMap = React.forwardRef(({
         }
       }
     }
-  }, [getBoxData, onBoxSelect, constrainPan, warehouseName, selectedMap]);
+  }, [getBoxData, onBoxSelect, constrainPan, warehouseName, selectedMap, palette]);
 
   // Инициализация svg-pan-zoom - ТОЛЬКО при первой загрузке компонента
   useEffect(() => {
@@ -1171,8 +1174,8 @@ const WarehouseSVGMap = React.forwardRef(({
         <div style={{
           position: 'absolute',
           top: '16px',
-          left: '50%',
-          transform: 'translateX(-50%)',
+          left: tierTabsAlign === 'start' ? '12px' : '50%',
+          transform: tierTabsAlign === 'start' ? 'none' : 'translateX(-50%)',
           zIndex: 10,
           display: 'inline-flex',
           gap: '8px'

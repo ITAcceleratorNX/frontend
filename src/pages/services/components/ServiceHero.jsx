@@ -13,6 +13,7 @@ export default function ServiceHero({
   title,
   description,
   ctaLabel = 'Рассчитать стоимость',
+  background = 'bg-[#FAFAF9]',
   onCtaClick,
   videoSrc,
   videoPoster,
@@ -49,7 +50,7 @@ export default function ServiceHero({
   };
 
   return (
-    <section className="w-full bg-[#FAFAF9]">
+    <section className={`w-full ${background}`}>
       <div className="mx-auto w-full max-w-[1248px] px-4 pb-6 pt-10 sm:px-6 sm:pt-14 lg:pb-12 lg:pt-14">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
           <div>

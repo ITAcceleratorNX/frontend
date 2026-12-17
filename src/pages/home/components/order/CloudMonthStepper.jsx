@@ -26,7 +26,7 @@ export default function CloudMonthStepper({
   const isInline = layout === "inline";
   const btnClass = isInline
     ? "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F4F3] text-[#202422] transition-colors hover:bg-[#E8EAE8] disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:w-9"
-    : "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#202422] transition-colors hover:bg-[#F5F6F8] disabled:cursor-not-allowed disabled:opacity-35";
+    : "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E3F0EB] text-[#1F5E4B] transition-colors hover:bg-[#CFE8DD] disabled:cursor-not-allowed disabled:opacity-40";
 
   const controls = (
     <div

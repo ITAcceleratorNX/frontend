@@ -108,7 +108,7 @@ export default function TopicPage({ slug: slugProp }) {
   const slug = slugProp || params.slug;
   const topic = slug ? getLocalizedTopic(slug, locale) : null;
 
-  const priceNote = locale === 'kk' ? t('prices.boxNote') : BOX_PRICE_NOTE;
+  const priceNote = locale === 'kk' ? `${t('prices.boxNote')} ${t('prices.boxDiscount')}` : BOX_PRICE_NOTE;
 
   const jsonLd = useMemo(() => {
     if (!topic) return null;

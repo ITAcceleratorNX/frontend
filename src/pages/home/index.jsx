@@ -2287,6 +2287,7 @@ const HomePage = memo(({
           <div className="w-full h-full" style={{ width: '100%', height: '100%', minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
             <WarehouseSVGMap
               ref={isFullscreen ? mapRef : null}
+              tierTabsAlign={isMobileView ? "start" : "center"}
               warehouse={selectedWarehouse}
               storageBoxes={storageBoxes}
               onBoxSelect={handleBoxSelect}
