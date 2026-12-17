@@ -201,6 +201,7 @@ export const DICTIONARY = {
   },
   'prices.format': { ru: 'Формат', kk: 'Формат' },
   'prices.price': { ru: 'Цена', kk: 'Баға' },
+  'prices.volume': { ru: 'Объём', kk: 'Көлем' },
   'prices.size': { ru: 'Размер', kk: 'Өлшем' },
   'prices.lower': { ru: 'Нижний ярус', kk: 'Төменгі қабат' },
   'prices.upper': { ru: 'Верхний ярус', kk: 'Жоғарғы қабат' },

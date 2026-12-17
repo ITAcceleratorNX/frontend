@@ -202,6 +202,7 @@ const HomePage = memo(({
   embedInitialVolume = null,
   embedInitialMonths = null,
   embedInitialDays = null,
+  embedAfterExamples = null,
 } = {}) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -2959,10 +2960,13 @@ const HomePage = memo(({
                 <CloudStorageExamples tariffs={regularTariffs} />
               )}
 
+              {/* ТЗ Figma: таблица цен облака между каруселью и калькулятором (только на странице услуги) */}
+              {isEmbed ? embedAfterExamples : null}
+
               {/* Figma: заголовок на всю ширину; слева тарифы+форма, справа ИТОГ */}
               {!CLOUD_TARIFF_BOOKING_ENABLED && (
                 <div className="mb-6 lg:mb-8">
-                  <h2 className="font-soyuz-grotesk text-2xl font-bold lowercase text-[#202422] md:text-[32px]">
+                  <h2 className="text-2xl font-bold text-[#202422] md:text-[28px]">
                     {t("booking.cloud.formTitle")}
                   </h2>
                   <p className="mt-2 max-w-2xl text-sm text-[#6B6B6B] sm:text-base">

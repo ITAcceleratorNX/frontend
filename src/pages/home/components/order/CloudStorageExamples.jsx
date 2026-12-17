@@ -182,7 +182,7 @@ export default function CloudStorageExamples({ tariffs = [], title, subtitle }) 
     >
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-soyuz-grotesk text-2xl font-bold lowercase leading-tight text-[#202422] md:text-[28px]">
+          <h2 className="text-2xl font-bold leading-tight text-[#202422] md:text-[28px]">
             {resolvedTitle}
           </h2>
           {resolvedSubtitle && (
