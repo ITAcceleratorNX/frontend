@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const SCROLL_TOP_PATHS = ["/", "/about-warehouse-rental", "/public-offer", "/privacy-policy", "/online-payment"];
-
 // Функция для сброса масштаба viewport на мобильных устройствах
 const resetViewportZoom = () => {
     const viewport = document.querySelector('meta[name="viewport"]');
@@ -19,10 +17,18 @@ const resetViewportZoom = () => {
 };
 
 export default function ScrollToTop() {
-    const { pathname } = useLocation();
+    const { pathname, hash } = useLocation();
 
     useEffect(() => {
-        if (SCROLL_TOP_PATHS.includes(pathname)) {
+        if (hash) {
+            const id = decodeURIComponent(hash.replace('#', ''));
+            const target = id ? document.getElementById(id) : null;
+            if (target) {
+                target.scrollIntoView();
+            } else {
+                window.scrollTo(0, 0);
+            }
+        } else {
             window.scrollTo(0, 0);
         }
         
@@ -38,7 +44,7 @@ export default function ScrollToTop() {
             clearTimeout(timeoutId1);
             clearTimeout(timeoutId2);
         };
-    }, [pathname]);
+    }, [pathname, hash]);
 
     return null;
 }

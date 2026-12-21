@@ -38,7 +38,7 @@ export default function StorageFormatsExplainerSection() {
           <div className="space-y-3 lg:col-span-7">
             {explainerItems.map((item, index) => (
               <motion.article
-                key={item.title}
+                key={index}
                 className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}

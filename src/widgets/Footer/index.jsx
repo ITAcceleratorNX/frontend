@@ -10,9 +10,11 @@ const WHATSAPP_LINK = `https://api.whatsapp.com/send/?phone=77783911425&text=${W
 const INSTAGRAM_LINK = 'https://www.instagram.com/extraspace.kz?igsh=b3JucXd4YjF3dmw0';
 const PHONE_NUMBER = DISPLAY_PHONE;
 
+const linkClass = 'text-sm text-[#393939] transition-opacity hover:opacity-80';
+
 const Footer = () => {
   const navigate = useNavigate();
-  const { isKk, setLocale, t } = useLocale();
+  const { t } = useLocale();
 
   const handleWhatsAppClick = () => {
     window.open(WHATSAPP_LINK, '_blank', 'noopener,noreferrer');
@@ -30,66 +32,32 @@ const Footer = () => {
       }}
     >
       <div className="mx-auto max-w-[1240px] px-4">
-        <div className="mb-8">
-          <img src={logo} alt="ExtraSpace Logo" className="mb-4 h-8 w-auto object-contain" />
-          <p className="max-w-sm text-sm leading-relaxed text-[#393939]">{t('footer.desc')}</p>
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <img src={logo} alt="ExtraSpace Logo" className="h-8 w-auto object-contain" />
+          <p className="max-w-xl text-sm leading-relaxed text-[#393939] md:text-right">{t('footer.desc')}</p>
         </div>
 
         <hr className="mb-6 border-[#393939] opacity-30" />
 
-        <div className="flex flex-col items-start justify-between gap-4 text-sm text-[#393939] md:flex-row md:items-center">
-          <p>
-            {t('footer.rights')} © {new Date().getFullYear()} {t('footer.legal')}
-          </p>
-          <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-6">
-            <div className="flex flex-col gap-2 md:-ml-8">
-              <a href={TEL_LINK} className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.contacts')}: {PHONE_NUMBER}
-              </a>
-              <button
-                type="button"
-                onClick={() => navigate('/online-payment')}
-                className="text-left text-sm text-[#393939] transition-opacity hover:opacity-80"
-              >
-                {t('footer.payment')}
-              </button>
-              <Link to="/public-offer" className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.offer')}
-              </Link>
-              <Link to="/arenda-kladovki" className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.kladovka')}
-              </Link>
-              <Link to="/hranenie-shin" className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.tires')}
-              </Link>
-              <Link to="/hranenie-mebeli" className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.furniture')}
-              </Link>
-              <Link to="/blog" className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.blog')}
-              </Link>
-              <Link to="/katalogi" className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.find')}
-              </Link>
-              <button
-                type="button"
-                onClick={() => setLocale(isKk ? 'ru' : 'kk')}
-                className="text-left text-sm font-semibold text-[#31876D] transition-opacity hover:opacity-80"
-              >
-                {isKk ? t('lang.ru') : t('lang.kk')}
-              </button>
-              <Link to="/privacy-policy" className="text-sm text-[#393939] transition-opacity hover:opacity-80">
-                {t('footer.privacy')}
-              </Link>
-              <button
-                type="button"
-                onClick={() => openCookieSettings()}
-                className="text-left text-sm text-[#393939] transition-opacity hover:opacity-80"
-              >
-                {t('footer.cookies')}
-              </button>
-            </div>
-            <div className="flex items-center gap-3">
+        <div className="grid grid-cols-1 gap-8 text-sm text-[#393939] md:grid-cols-3">
+          <div className="flex flex-col gap-2">
+            <p>
+              {t('footer.rights')} © {new Date().getFullYear()} {t('footer.legal')}
+            </p>
+            <a href={TEL_LINK} className={linkClass}>
+              {t('footer.contacts')}: {PHONE_NUMBER}
+            </a>
+            <button
+              type="button"
+              onClick={() => navigate('/online-payment')}
+              className={`text-left ${linkClass}`}
+            >
+              {t('footer.payment')}
+            </button>
+            <Link to="/public-offer" className={linkClass}>
+              {t('footer.offer')}
+            </Link>
+            <div className="mt-2 flex items-center gap-3">
               <button
                 type="button"
                 onClick={handleWhatsAppClick}
@@ -111,6 +79,37 @@ const Footer = () => {
                 </svg>
               </button>
             </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Link to="/arenda-kladovki" className={linkClass}>
+              {t('footer.kladovka')}
+            </Link>
+            <Link to="/hranenie-shin" className={linkClass}>
+              {t('footer.tires')}
+            </Link>
+            <Link to="/hranenie-mebeli" className={linkClass}>
+              {t('footer.furniture')}
+            </Link>
+            <Link to="/blog" className={linkClass}>
+              {t('footer.blog')}
+            </Link>
+            <Link to="/katalogi" className={linkClass}>
+              {t('footer.find')}
+            </Link>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Link to="/privacy-policy" className={linkClass}>
+              {t('footer.privacy')}
+            </Link>
+            <button
+              type="button"
+              onClick={() => openCookieSettings()}
+              className={`text-left ${linkClass}`}
+            >
+              {t('footer.cookies')}
+            </button>
           </div>
         </div>
       </div>

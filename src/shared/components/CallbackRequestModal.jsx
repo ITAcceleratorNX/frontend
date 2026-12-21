@@ -167,7 +167,7 @@ const CallbackRequestModal = ({
                 <p className="text-xs uppercase tracking-[0.12em] text-[#6B6B6B]">{t('callback.orCall')}</p>
                 <a
                   href={TEL_LINK}
-                  className="text-lg font-semibold text-[#00A991] transition hover:text-[#008a7a]"
+                  className="whitespace-nowrap text-lg font-semibold text-[#00A991] transition hover:text-[#008a7a]"
                 >
                   {DISPLAY_PHONE}
                 </a>

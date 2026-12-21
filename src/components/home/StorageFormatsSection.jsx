@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
@@ -24,6 +24,7 @@ const cardVariants = {
 
 export default function StorageFormatsSection() {
   const { t } = useLocale();
+  const [cardsVisible, setCardsVisible] = useState(false);
   const STORAGE_FORMATS = useMemo(
     () => [
       {
@@ -80,11 +81,13 @@ export default function StorageFormatsSection() {
           className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
           variants={containerVariants}
           initial="hidden"
+          animate={cardsVisible ? "visible" : "hidden"}
           whileInView="visible"
+          onViewportEnter={() => setCardsVisible(true)}
           viewport={{ once: true, amount: 0.2 }}
         >
           {STORAGE_FORMATS.map((item) => (
-            <motion.article key={item.title} variants={cardVariants} className="h-full">
+            <motion.article key={item.to} variants={cardVariants} className="h-full">
               <Link
                 to={item.to}
                 aria-label={`${item.title} — перейти на страницу услуги`}

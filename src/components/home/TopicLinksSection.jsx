@@ -117,7 +117,7 @@ function TopicCard({ item, t }) {
 }
 
 export default function TopicLinksSection() {
-  const { isKk, setLocale, t } = useLocale();
+  const { t } = useLocale();
 
   return (
     <section className="w-full bg-white py-12 sm:py-16 lg:py-20">
@@ -142,13 +142,6 @@ export default function TopicLinksSection() {
           <Link to="/katalogi" className="hover:underline">
             {t("footer.find")}
           </Link>
-          <button
-            type="button"
-            onClick={() => setLocale(isKk ? "ru" : "kk")}
-            className="hover:underline"
-          >
-            {isKk ? t('lang.ru') : t('lang.kk')}
-          </button>
         </div>
       </div>
     </section>

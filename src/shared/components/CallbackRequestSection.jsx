@@ -128,7 +128,7 @@ const CallbackRequestSection = ({ showRegisterPrompt = false, variant = 'default
             </Button>
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-white/75">
               <span>{t('callback.orCallColon')}</span>
-              <a href={TEL_LINK} className="font-semibold text-white hover:underline">
+              <a href={TEL_LINK} className="whitespace-nowrap font-semibold text-white hover:underline">
                 {DISPLAY_PHONE}
               </a>
               <span aria-hidden>·</span>
@@ -216,7 +216,7 @@ const CallbackRequestSection = ({ showRegisterPrompt = false, variant = 'default
                   </Button>
                   <p className="text-sm text-gray-600">
                     {t('callback.orCallColon')}{' '}
-                    <a href={TEL_LINK} className="text-[#31876D] underline hover:opacity-80">
+                    <a href={TEL_LINK} className="whitespace-nowrap text-[#31876D] underline hover:opacity-80">
                       {DISPLAY_PHONE}
                     </a>
                   </p>
