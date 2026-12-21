@@ -28,6 +28,30 @@
   force = true
 
 [[redirects]]
+  from = "/kk"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/kk/individual-storage"
+  to = "/individual-storage"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/kk/cloud-storage"
+  to = "/cloud-storage"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/kk/storage-room"
+  to = "/storage-room"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/kk/moving"
   to = "/hranenie-pri-pereezde"
   status = 301

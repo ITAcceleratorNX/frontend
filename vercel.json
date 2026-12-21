@@ -25,6 +25,26 @@
       "permanent": true
     },
     {
+      "source": "/kk",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/kk/individual-storage",
+      "destination": "/individual-storage",
+      "permanent": true
+    },
+    {
+      "source": "/kk/cloud-storage",
+      "destination": "/cloud-storage",
+      "permanent": true
+    },
+    {
+      "source": "/kk/storage-room",
+      "destination": "/storage-room",
+      "permanent": true
+    },
+    {
       "source": "/kk/moving",
       "destination": "/hranenie-pri-pereezde",
       "permanent": true

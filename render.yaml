@@ -30,6 +30,18 @@ services:
         source: /moving
         destination: /hranenie-pri-pereezde
       - type: redirect
+        source: /kk
+        destination: /
+      - type: redirect
+        source: /kk/individual-storage
+        destination: /individual-storage
+      - type: redirect
+        source: /kk/cloud-storage
+        destination: /cloud-storage
+      - type: redirect
+        source: /kk/storage-room
+        destination: /storage-room
+      - type: redirect
         source: /kk/moving
         destination: /hranenie-pri-pereezde
       - type: redirect
