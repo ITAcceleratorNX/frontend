@@ -10,7 +10,6 @@ import {
   CLOUD_PRICE_TIERS,
   CLOUD_PRICE_EXAMPLE,
   CLOUD_WAREHOUSE_NOTE,
-  SERVICE_FACTS_BLOCK,
   INDIVIDUAL_FAQ_EXTRA,
   CLOUD_FAQ_EXTRA,
   CLOUD_PICKUP_FAQ,
@@ -112,7 +111,6 @@ function blogPostHtml(slug) {
     ${blogBlocksHtml(post)}
     ${blogLinksHtml(post)}
     ${faqHtml(post.faq)}
-    ${factsHtml()}
   `;
 }
 
@@ -164,10 +162,6 @@ function cloudPricesHtml() {
       </table>
       <p>${esc(CLOUD_WAREHOUSE_NOTE)}</p>
     </section>`;
-}
-
-function factsHtml() {
-  return `<p>${esc(SERVICE_FACTS_BLOCK)}</p>`;
 }
 
 const INDIVIDUAL_BASE_FAQ = [
@@ -255,7 +249,6 @@ export const PAGE_BODIES = {
       ${boxPricesHtml()}
       ${cloudPricesHtml()}
       ${faqHtml(HOME_FAQ)}
-      ${factsHtml()}
     `,
   },
   '/individual-storage': {
@@ -274,7 +267,6 @@ export const PAGE_BODIES = {
         </ol>
       </section>
       ${faqHtml([...INDIVIDUAL_FAQ_EXTRA, ...INDIVIDUAL_BASE_FAQ])}
-      ${factsHtml()}
     `,
   },
   '/cloud-storage': {
@@ -284,7 +276,6 @@ export const PAGE_BODIES = {
       <p>Храним вещи без аренды отдельного бокса. Платите за объём: от 10 000 ₸ за 1 м³ в месяц, чем больше объём — тем дешевле. Минимальный объём — 1 м³.</p>
       ${cloudPricesHtml()}
       ${faqHtml([...CLOUD_FAQ_EXTRA, ...CLOUD_BASE_FAQ])}
-      ${factsHtml()}
     `,
   },
   '/storage-room': {
@@ -293,7 +284,6 @@ export const PAGE_BODIES = {
       <h1>Камера хранения в Алматы — от 1 дня</h1>
       <p>Камера хранения в городе, а не на вокзале или в аэропорту: склад в ЖК «Комфорт Сити», проспект Серкебаева, 146. Краткосрочное хранение чемоданов, сумок и коробок: от 1 дня до 2 недель. 4 000 ₸ в сутки за 1 м².</p>
       ${faqHtml([...STORAGE_ROOM_FAQ_EXTRA, ...STORAGE_ROOM_BASE_FAQ])}
-      ${factsHtml()}
     `,
   },
   '/arenda-kladovki': {
@@ -316,7 +306,6 @@ export const PAGE_BODIES = {
           a: 'По сути это одно и то же: индивидуальное закрытое помещение на складе Extra Space.',
         },
       ])}
-      ${factsHtml()}
     `,
   },
   '/hranenie-shin': {
@@ -341,7 +330,6 @@ export const PAGE_BODIES = {
           a: 'Отдельного тарифа нет. Шины храним в облачном формате по тарифам за м³ (от 10 000 ₸ за 1 м³ в месяц) или в боксе.',
         },
       ])}
-      ${factsHtml()}
     `,
   },
   '/hranenie-mebeli': {
@@ -359,7 +347,6 @@ export const PAGE_BODIES = {
       <p>${esc(MEBEL_PRICE_LINE)}</p>
       ${boxPricesHtml()}
       ${faqHtml(MEBEL_FAQ_EXTRA)}
-      ${factsHtml()}
     `,
   },
   '/hranenie-pri-pereezde': {
@@ -376,7 +363,6 @@ export const PAGE_BODIES = {
       <p>Храните вещи между старой и новой квартирой: бокс от 1 месяца или облачное хранение с оплатой за объём.</p>
       <p><strong>Гибкий срок:</strong> бокс и облачное хранение — от 1 месяца, продлеваете онлайн. На несколько дней — камера хранения.</p>
       ${faqHtml(PEREEZD_FAQ_EXTRA)}
-      ${factsHtml()}
     `,
   },
   '/hranenie-dlya-biznesa': {
@@ -392,7 +378,6 @@ export const PAGE_BODIES = {
       <h1>Хранение для бизнеса в Алматы</h1>
       <p>Для бизнеса: боксы 3, 6 и 7 м² и облачное хранение за м³ для небольших запасов товара; договор и закрывающие документы для ТОО и ИП.</p>
       ${faqHtml(BIZNES_FAQ_EXTRA)}
-      ${factsHtml()}
     `,
   },
   '/about-warehouse-rental': {
@@ -433,7 +418,6 @@ export const PAGE_BODIES = {
       </ol>
       <h2>Наш склад</h2>
       <p>Один склад в Алматы — ЖК «Комфорт Сити», проспект Серкебаева, 146. Работает круглосуточно.</p>
-      ${factsHtml()}
       ${faqHtml(ABOUT_FAQ_ITEMS)}
     `,
   },
@@ -447,7 +431,6 @@ export const PAGE_BODIES = {
           (p) => `<li><a href="/blog/${esc(p.slug)}">${esc(p.title)}</a></li>`,
         ).join('')}
       </ul>
-      ${factsHtml()}
     `,
   },
   '/katalogi': {
@@ -455,7 +438,6 @@ export const PAGE_BODIES = {
     bodyHtml: `
       <h1>Где нас найти</h1>
       <p>Склад Extra Space в ЖК «Комфорт Сити» в Алматы — карта и контакты в 2ГИС и Яндекс.Картах.</p>
-      ${factsHtml()}
     `,
   },
   '/public-offer': {

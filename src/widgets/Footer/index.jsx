@@ -32,9 +32,9 @@ const Footer = () => {
       }}
     >
       <div className="mx-auto max-w-[1240px] px-4">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="mb-8 flex flex-col items-start gap-3">
           <img src={logo} alt="ExtraSpace Logo" className="h-8 w-auto object-contain" />
-          <p className="max-w-xl text-sm leading-relaxed text-[#393939] md:text-right">{t('footer.desc')}</p>
+          <p className="max-w-xl text-sm leading-relaxed text-[#393939]">{t('footer.desc')}</p>
         </div>
 
         <hr className="mb-6 border-[#393939] opacity-30" />

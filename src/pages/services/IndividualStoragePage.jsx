@@ -17,7 +17,6 @@ import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
-import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import { BOX_PRICE_ROWS } from '../../shared/seo/siteContent.js';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
@@ -150,7 +149,6 @@ export default function IndividualStoragePage() {
         variant="service"
       />
 
-      <ServiceFactsBlock />
     </ServiceShell>
   );
 }

@@ -12,7 +12,6 @@ import {
 import { BOX_PRICE_ROWS } from './topicConfigs.js';
 import { getLocalizedTopic, getTopicNavLinks } from './topicCopy.js';
 import { BOX_PRICE_NOTE } from '../../shared/seo/siteContent.js';
-import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import NotFoundPage from '../not-found/index.jsx';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
 import {
@@ -218,7 +217,6 @@ export default function TopicPage({ slug: slugProp }) {
           </ul>
         </InfoSection>
 
-        <ServiceFactsBlock />
       </div>
     </ServiceShell>
   );

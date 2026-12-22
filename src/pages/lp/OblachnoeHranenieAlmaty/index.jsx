@@ -26,7 +26,6 @@ import MiniFormSection from '../components/MiniFormSection.jsx';
 import Branches from '../components/Branches.jsx';
 import FAQAccordion from '../components/FAQAccordion.jsx';
 import LpVideo from '../components/LpVideo.jsx';
-import ServiceFactsBlock from '../../../shared/seo/ServiceFactsBlock.jsx';
 import {
   CLOUD_FAQ_EXTRA,
   CLOUD_PICKUP_FAQ,
@@ -462,8 +461,6 @@ export default function OblachnoeHranenieAlmatyPage() {
         title="Частые вопросы про облачное хранение"
         subtitle="Если не нашли ответ — оставьте контакт ниже, и мы перезвоним."
       />
-
-      <ServiceFactsBlock />
 
       {/* FINAL CTA */}
       <section className="relative isolate w-full overflow-hidden bg-[#0e1729] py-12 text-white sm:py-16 lg:py-24">

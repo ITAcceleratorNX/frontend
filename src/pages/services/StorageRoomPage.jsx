@@ -18,7 +18,6 @@ import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
-import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
 const USE_CASE_ICONS = [Plane, Briefcase, Home, PartyPopper];
@@ -130,7 +129,6 @@ export default function StorageRoomPage() {
         titleFont="sans"
       />
 
-      <ServiceFactsBlock />
     </ServiceShell>
   );
 }

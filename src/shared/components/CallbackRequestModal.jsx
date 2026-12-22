@@ -176,7 +176,7 @@ const CallbackRequestModal = ({
                 href={WHATSAPP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center transition hover:scale-110 ml-1 mr-3"
+                className="ml-4 mr-3 flex shrink-0 items-center justify-center transition hover:scale-110"
                 aria-label={t('callback.wa')}
               >
                 <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="text-[#128C7E]">

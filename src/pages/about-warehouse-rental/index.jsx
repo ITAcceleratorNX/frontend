@@ -14,7 +14,6 @@ import {
 import { Header } from '../../widgets';
 import Footer from '../../widgets/Footer';
 import PageSeo from '../../shared/seo/PageSeo';
-import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import CallbackRequestSection from '../../shared/components/CallbackRequestSection.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import TwoGisMap from '../lp/components/TwoGisMap.jsx';
@@ -477,9 +476,6 @@ export default function AboutWarehouseRentPage() {
         {/* Обратный звонок — Figma 102:948, обработчик как на главной */}
         <CallbackRequestSection variant="dark" showRegisterPrompt />
 
-        <div className="pt-7 lg:pt-12">
-          <ServiceFactsBlock />
-        </div>
         <Footer />
       </div>
     </>

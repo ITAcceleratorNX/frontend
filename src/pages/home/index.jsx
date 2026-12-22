@@ -67,7 +67,6 @@ import HomePricesFaqSection from "@/components/home/HomePricesFaqSection.jsx";
 import PageSeo from "../../shared/seo/PageSeo";
 import { PAGE_SEO, buildSelfStorageJsonLd, buildFaqPageJsonLd, RU_KK_HREFLANG } from "../../shared/seo/pageMeta";
 import { HOME_FAQ } from "../../shared/seo/siteContent.js";
-import ServiceFactsBlock from "../../shared/seo/ServiceFactsBlock.jsx";
 import { useLocale } from "@/shared/context/LocaleContext.jsx";
 import WarehouseSchemePanel from "../../../src/pages/home/components/order/WarehouseSchemePanel.jsx";
 import StorageWarnings from "../../../src/pages/home/components/order/StorageWarnings.jsx";
@@ -3399,10 +3398,6 @@ const HomePage = memo(({
         `}</style>
       </section>
       )}
-
-      {!isEmbed && <div className="w-full bg-[#FFF] h-8 sm:h-16"></div>}
-
-      {!isEmbed && <ServiceFactsBlock />}
 
       {!isEmbed && <Footer />}
     </div>

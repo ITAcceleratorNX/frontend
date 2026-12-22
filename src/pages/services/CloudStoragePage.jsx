@@ -21,7 +21,6 @@ import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
-import ServiceFactsBlock from '../../shared/seo/ServiceFactsBlock.jsx';
 import CloudPricesTable from './components/CloudPricesTable.jsx';
 
 const STEP_ICONS = [CloudUpload, Truck, Camera, Package];
@@ -136,7 +135,6 @@ export default function CloudStoragePage() {
         background="bg-white"
       />
 
-      <ServiceFactsBlock />
     </ServiceShell>
   );
 }
