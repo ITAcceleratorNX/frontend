@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   COOKIE_CONSENT_EVENT,
+  applyDeniedConsent,
   applyGrantedConsent,
   getCookieConsent,
   saveCookieConsent,
@@ -30,6 +31,8 @@ export default function CookieConsentBanner() {
     const existing = getCookieConsent();
     if (existing === 'granted') {
       applyGrantedConsent();
+    } else if (existing === 'denied') {
+      applyDeniedConsent();
     }
   }, []);
 
@@ -64,6 +67,7 @@ export default function CookieConsentBanner() {
 
   const decline = useCallback(() => {
     saveCookieConsent('denied');
+    applyDeniedConsent();
     setVisible(false);
   }, []);
 

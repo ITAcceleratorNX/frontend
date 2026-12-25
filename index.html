@@ -118,30 +118,138 @@
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
   </noscript>
 
-  <!-- Meta Pixel + Clarity: только после «Принять» в cookie-баннере -->
+  <!-- Meta Pixel: только после «Принять». Clarity: без выбора — без cookie, после «Принять» — с cookie, после «Отклонить» — не запускается. -->
   <script>
-    window.__marketingTagsLoaded = false;
-    window.loadMarketingTags = function loadMarketingTags() {
-      if (window.__marketingTagsLoaded) return;
-      window.__marketingTagsLoaded = true;
+    (function () {
+      var CONSENT_KEY = 'extraspace_cookie_consent';
+      var UTM_KEY = 'extraspace_utm_params';
+      var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+      var CLARITY_UTM_KEYS = ['utm_source', 'utm_medium', 'utm_term'];
+      var MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '938295558861075');
-      fbq('track', 'PageView');
+      function readConsentChoice() {
+        try {
+          var raw = localStorage.getItem(CONSENT_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || !parsed.choice || !parsed.ts) return null;
+          var ageMs = Date.now() - Number(parsed.ts);
+          if (!isFinite(ageMs) || ageMs > MAX_AGE_MS) {
+            localStorage.removeItem(CONSENT_KEY);
+            return null;
+          }
+          return parsed.choice === 'granted' || parsed.choice === 'denied' ? parsed.choice : null;
+        } catch (e) {
+          return null;
+        }
+      }
 
-      (function(c,l,a,r,i,t,y){
-          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "vpuh2a2ouz");
-    };
+      function captureUtmFromUrl() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var stored = {};
+          try {
+            stored = JSON.parse(localStorage.getItem(UTM_KEY) || '{}') || {};
+          } catch (e) {
+            stored = {};
+          }
+          var changed = false;
+          UTM_KEYS.forEach(function (key) {
+            var value = params.get(key);
+            if (value) {
+              stored[key] = String(value).trim();
+              changed = true;
+            }
+          });
+          if (changed) localStorage.setItem(UTM_KEY, JSON.stringify(stored));
+        } catch (e) {}
+      }
+
+      function readUtmForClarity() {
+        var result = {};
+        var stored = {};
+        try {
+          stored = JSON.parse(localStorage.getItem(UTM_KEY) || '{}') || {};
+        } catch (e) {
+          stored = {};
+        }
+        CLARITY_UTM_KEYS.forEach(function (key) {
+          if (stored[key]) result[key] = stored[key];
+        });
+        return result;
+      }
+
+      window.applyClarityUtm = function applyClarityUtm() {
+        if (typeof window.clarity !== 'function') return;
+        var utm = readUtmForClarity();
+        CLARITY_UTM_KEYS.forEach(function (key) {
+          if (utm[key]) window.clarity('set', key, utm[key]);
+        });
+      };
+
+      function applyClarityConsent(granted) {
+        if (typeof window.clarity !== 'function') return;
+        var state = granted ? 'granted' : 'denied';
+        window.clarity('consentv2', {
+          ad_Storage: state,
+          analytics_Storage: state
+        });
+      }
+
+      function loadClarity(granted) {
+        if (window.__clarityStopped) return;
+        if (!window.__clarityLoaded) {
+          window.__clarityLoaded = true;
+          (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+            t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+          })(window, document, 'clarity', 'script', 'vpuh2a2ouz');
+        }
+        applyClarityConsent(!!granted);
+        window.applyClarityUtm();
+      }
+
+      function stopClarity() {
+        window.__clarityStopped = true;
+        if (typeof window.clarity === 'function') {
+          window.clarity('consentv2', {
+            ad_Storage: 'denied',
+            analytics_Storage: 'denied'
+          });
+          window.clarity('consent', false);
+        }
+      }
+
+      window.startClarityForConsent = function startClarityForConsent(choice) {
+        if (choice === 'denied') {
+          stopClarity();
+          return;
+        }
+        window.__clarityStopped = false;
+        loadClarity(choice === 'granted');
+      };
+
+      window.__marketingTagsLoaded = false;
+      window.loadMarketingTags = function loadMarketingTags() {
+        if (window.__marketingTagsLoaded) return;
+        window.__marketingTagsLoaded = true;
+
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s)}(window, document,'script',
+                'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '938295558861075');
+        fbq('track', 'PageView');
+      };
+
+      captureUtmFromUrl();
+      window.startClarityForConsent(readConsentChoice());
+    })();
   </script>
 
   <!-- TipTop Pay: грузим отложенно, чтобы не блокировать LCP (нужен на страницах оплаты) -->

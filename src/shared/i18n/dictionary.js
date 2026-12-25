@@ -310,6 +310,16 @@ export const DICTIONARY = {
   'cookie.accept': { ru: 'Принять', kk: 'Қабылдау' },
   'cookie.decline': { ru: 'Отклонить', kk: 'Бас тарту' },
 
+  // —— Promo popup ——
+  'promo.kicker': { ru: 'скидка', kk: 'жеңілдік' },
+  'promo.title': { ru: 'на первый месяц хранения', kk: 'сақтаудың алғашқы айына' },
+  'promo.note': {
+    ru: 'При заключении договора аренды сроком от 2 месяцев',
+    kk: '2 айдан бастап жалдау шартын жасағанда',
+  },
+  'promo.cta': { ru: 'Получить скидку', kk: 'Жеңілдікті алу' },
+  'promo.close': { ru: 'Закрыть', kk: 'Жабу' },
+
   // —— Booking common ——
   'booking.summary': { ru: 'Итог', kk: 'Қорытынды' },
   'booking.summary.upper': { ru: 'ИТОГ', kk: 'ҚОРЫТЫНДЫ' },

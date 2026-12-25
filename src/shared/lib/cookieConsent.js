@@ -36,6 +36,18 @@ export function clearCookieConsent() {
   window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: { choice: null } }));
 }
 
+export function applyPendingClarity() {
+  if (typeof window.startClarityForConsent === 'function') {
+    window.startClarityForConsent(null);
+  }
+}
+
+export function applyDeniedConsent() {
+  if (typeof window.startClarityForConsent === 'function') {
+    window.startClarityForConsent('denied');
+  }
+}
+
 export function applyGrantedConsent() {
   if (typeof window.gtag === 'function') {
     window.gtag('consent', 'update', {
@@ -50,8 +62,12 @@ export function applyGrantedConsent() {
   if (typeof window.loadMarketingTags === 'function') {
     window.loadMarketingTags();
   }
+  if (typeof window.startClarityForConsent === 'function') {
+    window.startClarityForConsent('granted');
+  }
 }
 
 export function openCookieSettings() {
   clearCookieConsent();
+  applyPendingClarity();
 }

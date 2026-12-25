@@ -16,6 +16,7 @@ import CabinetThemeSync from '../shared/components/CabinetThemeSync.jsx';
 import TrailingSlashRedirect from "../shared/seo/TrailingSlashRedirect.jsx";
 import FloatingWhatsAppButton from "../shared/components/FloatingWhatsAppButton.jsx";
 import CookieConsentBanner from "../shared/components/CookieConsentBanner.jsx";
+import DiscountShutterPopup from "../shared/components/DiscountShutterPopup.jsx";
 import { useSSENotifications } from '../shared/lib/hooks/useSSENotifications';
 import { usePushNotifications } from '../shared/lib/hooks/usePushNotifications';
 import {
@@ -84,11 +85,6 @@ SSEProvider.displayName = 'SSEProvider';
 
 // Основной компонент приложения с мемоизацией
 const App = memo(() => {
-  // Применяем шрифт Montserrat ко всему приложению через Tailwind класс font-sans
-  if (import.meta.env.DEV) {
-    console.log('Рендеринг корневого компонента App');
-  }
-  
   // Сбрасываем масштаб viewport при загрузке приложения на мобильных устройствах
   useEffect(() => {
     const resetViewportZoom = () => {
@@ -123,6 +119,9 @@ const App = memo(() => {
       }
     }
     cleanUrlFromUtm();
+    if (typeof window.applyClarityUtm === 'function') {
+      window.applyClarityUtm();
+    }
 
     // Для отправки используем сохранённые UTM (могли прийти раньше)
     const storedUtm = getStoredUtmParams();
@@ -159,6 +158,7 @@ const App = memo(() => {
                 <SSEProvider />
                 <Routing />
                 <FloatingWhatsAppButton />
+                <DiscountShutterPopup />
                 <CookieConsentBanner />
                 <NotificationContainer />
               </div>

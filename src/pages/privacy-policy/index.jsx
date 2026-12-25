@@ -372,7 +372,7 @@ const PrivacyPolicyPage = () => {
                 <h2 className="text-3xl font-bold mb-6">Файлы cookie</h2>
                 <div className="space-y-4 leading-relaxed">
                   <p>
-                    На сайте работают сервисы статистики и рекламы: Google Tag Manager, Google Analytics 4, Google Ads, Яндекс Метрика (с Вебвизором), Microsoft Clarity, Meta Pixel. Они запускаются только после нажатия «Принять» в баннере. Выбор можно изменить по ссылке «Настройки cookie» внизу сайта.
+                    На сайте работают сервисы статистики и рекламы: Google Tag Manager, Google Analytics 4, Google Ads, Яндекс Метрика (с Вебвизором), Microsoft Clarity, Meta Pixel. Google Analytics, Google Ads, Яндекс Метрика и Meta Pixel запускаются только после нажатия «Принять» в баннере. Microsoft Clarity без выбора в баннере работает без cookie: каждый визит считается отдельно. После «Принять» Clarity ставит cookie и связывает визиты. После «Отклонить» Clarity не запускается. Выбор можно изменить по ссылке «Настройки cookie» внизу сайта.
                   </p>
                 </div>
               </section>
