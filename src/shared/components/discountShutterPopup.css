@@ -58,6 +58,21 @@
   outline: none;
 }
 
+@media (min-width: 768px) {
+  .dsp-window {
+    width: 560px;
+    height: 592px;
+    flex: none;
+    transform: scale(min(1, (100vw - 32px) / 560px, (100dvh - 32px) / 592px));
+    transform-origin: center center;
+  }
+
+  .dsp-cell,
+  .dsp-copy {
+    height: 542px;
+  }
+}
+
 .dsp-frame {
   position: relative;
   padding: 18px;
