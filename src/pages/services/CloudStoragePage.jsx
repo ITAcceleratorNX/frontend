@@ -20,6 +20,7 @@ import { useLocale } from '../../shared/context/LocaleContext.jsx';
 import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
+import DiscountBanner from './components/DiscountBanner.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import CloudPricesTable from './components/CloudPricesTable.jsx';
 
@@ -96,6 +97,8 @@ export default function CloudStoragePage() {
         videoPoster="/videos/oblachnoe-hranenie-poster.jpg"
         videoTitle={t('service.cloud.badge')}
       />
+
+      <DiscountBanner />
 
       <InlineBookingScheme ref={schemeRef} format="CLOUD" afterExamples={<CloudPricesTable />} />
 

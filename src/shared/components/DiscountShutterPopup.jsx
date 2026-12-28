@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLocale } from '../context/LocaleContext.jsx';
+import { getLpServiceTypeFromPath } from '../../pages/lp/constants/whatsappMessages.js';
+import PhoneGatingModal from '../../pages/lp/components/PhoneGatingModal.jsx';
+import shutterImage from '../../assets/promo/shutter.webp';
 import './discountShutterPopup.css';
 
 const SESSION_KEY = 'extraspace_discount_popup_shown';
@@ -59,10 +62,14 @@ export default function DiscountShutterPopup() {
   const titleId = useId();
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const reopenRef = useRef(null);
   const previouslyFocused = useRef(null);
   const touchStartY = useRef(null);
   const historyPushed = useRef(false);
   const [phase, setPhase] = useState('closed');
+  const [wasShown, setWasShown] = useState(wasShownThisSession);
+  const [isLpFormOpen, setIsLpFormOpen] = useState(false);
+  const lpServiceType = getLpServiceTypeFromPath(normalizePath(pathname));
   const open = phase !== 'closed';
 
   const hidePopup = useCallback(() => {
@@ -72,7 +79,9 @@ export default function DiscountShutterPopup() {
   const closePopup = useCallback(() => {
     hidePopup();
     const restore = previouslyFocused.current;
-    if (restore && typeof restore.focus === 'function') {
+    if (restore?.classList?.contains('dsp-reopen')) {
+      setTimeout(() => reopenRef.current?.focus(), 0);
+    } else if (restore && typeof restore.focus === 'function') {
       restore.focus();
     }
     if (historyPushed.current) {
@@ -105,19 +114,34 @@ export default function DiscountShutterPopup() {
         window.history.replaceState({}, '');
       }
     }
+    if (lpServiceType) {
+      setIsLpFormOpen(true);
+      return;
+    }
     if (scrollToForm()) return;
     navigate(`/#${FORM_ID}`);
     window.setTimeout(() => {
       scrollToForm();
     }, 80);
-  }, [hidePopup, navigate, scrollToForm]);
+  }, [hidePopup, lpServiceType, navigate, scrollToForm]);
+
+  const reopenPopup = useCallback((event) => {
+    previouslyFocused.current = event.currentTarget;
+    setPhase('static');
+  }, []);
+
+  useEffect(() => {
+    if (!lpServiceType) setIsLpFormOpen(false);
+  }, [lpServiceType]);
 
   useEffect(() => {
     if (!isPopupRoute(pathname) || wasShownThisSession()) return undefined;
+    new Image().src = shutterImage;
     const timer = window.setTimeout(() => {
       if (!isPopupRoute(window.location.pathname) || wasShownThisSession()) return;
       previouslyFocused.current = document.activeElement;
       markShownThisSession();
+      setWasShown(true);
       setPhase(prefersReducedMotion() ? 'static' : 'playing');
     }, SHOW_DELAY_MS);
     return () => window.clearTimeout(timer);
@@ -194,7 +218,35 @@ export default function DiscountShutterPopup() {
     }
   };
 
-  if (!open) return null;
+  if (!open) {
+    if (!lpServiceType || !wasShown) return null;
+    return (
+      <>
+        {!isLpFormOpen && (
+          <button
+            ref={reopenRef}
+            type="button"
+            className="dsp-reopen"
+            aria-label="Открыть скидку 50%"
+            onClick={reopenPopup}
+          >
+            -50%
+          </button>
+        )}
+        <PhoneGatingModal
+          open={isLpFormOpen}
+          onOpenChange={setIsLpFormOpen}
+          serviceType={lpServiceType}
+          pageSection="promo_50"
+          formId="promo-50"
+          title="Получите скидку 50%"
+          description="Оставьте имя и телефон — менеджер перезвонит и оформит хранение со скидкой."
+          submitLabel="Получить скидку"
+          showClientType={lpServiceType === 'cloud'}
+        />
+      </>
+    );
+  }
 
   const rootClass = `dsp-root dsp-window is-${phase}`;
 
@@ -232,9 +284,8 @@ export default function DiscountShutterPopup() {
                   {t('promo.cta')}
                 </button>
               </div>
-              <div className="dsp-shutter" aria-hidden="true">
-                <div className="dsp-shutter-rail" />
-              </div>
+              <img className="dsp-shutter" src={shutterImage} alt="" aria-hidden="true" />
+              <div className="dsp-shutter-box" aria-hidden="true" />
               <button
                 ref={closeBtnRef}
                 type="button"

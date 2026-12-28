@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { ImageOff } from "lucide-react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { ImageOff, X } from "lucide-react";
 import { getStorageM2ForBoxVisual } from "@/shared/lib/boxRange/getStorageM2ForBoxVisual.js";
 import { getBoxRangeTemplate } from "@/shared/lib/boxRange/getBoxRangeTemplate.js";
 import {
@@ -35,6 +36,9 @@ export default function SelectedBoxCard({ storage, selectedWarehouse }) {
   const imageSrc = getBoxRangeImageUrl(templateKey, isMega);
 
   const [imageFailed, setImageFailed] = useState(false);
+  const [isPortrait, setIsPortrait] = useState(false);
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const imageAlt = formatMessage(t("booking.box.fillAlt"), { size: displaySize });
 
   const tier =
     storage?.tier ?? storage?.map_tier ?? storage?.floor ?? null;
@@ -43,17 +47,55 @@ export default function SelectedBoxCard({ storage, selectedWarehouse }) {
   return (
     <div className="mb-5 max-w-full overflow-hidden rounded-2xl border border-[#E6EAE8] bg-white p-3 sm:mb-6 sm:p-4">
       <div className="flex items-start gap-3 sm:gap-4">
-        <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-xl bg-white sm:h-[104px] sm:w-[104px]">
+        <div className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-xl bg-white sm:h-[120px] sm:w-[120px] lg:h-[128px] lg:w-[128px]">
           {!imageFailed && imageSrc ? (
-            <img
-              key={`${storage?.id}-${imageSrc}`}
-              src={imageSrc}
-              alt={formatMessage(t("booking.box.fillAlt"), { size: displaySize })}
-              className="block h-full w-full object-contain object-center p-0.5"
-              onError={() => setImageFailed(true)}
-              loading="lazy"
-              decoding="async"
-            />
+            <DialogPrimitive.Root open={isZoomOpen} onOpenChange={setIsZoomOpen}>
+              <DialogPrimitive.Trigger
+                aria-label={t("booking.box.zoom")}
+                className="block h-full w-full cursor-zoom-in rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#31876D]"
+              >
+                <img
+                  key={`${storage?.id}-${imageSrc}`}
+                  src={imageSrc}
+                  alt={imageAlt}
+                  className={`block h-full w-full object-center ${isPortrait ? "object-cover" : "object-contain"}`}
+                  onLoad={(event) => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                    setIsPortrait(naturalHeight > naturalWidth);
+                  }}
+                  onError={() => setImageFailed(true)}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </DialogPrimitive.Trigger>
+              <DialogPrimitive.Portal>
+                <DialogPrimitive.Overlay className="fixed inset-0 z-[10090] bg-black/80 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+                <DialogPrimitive.Content
+                  aria-describedby={undefined}
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget) setIsZoomOpen(false);
+                  }}
+                  className="fixed inset-0 z-[10091] flex items-center justify-center bg-white outline-none sm:bg-transparent sm:p-10"
+                >
+                  <DialogPrimitive.Title className="sr-only">{imageAlt}</DialogPrimitive.Title>
+                  <img
+                    src={imageSrc}
+                    alt={imageAlt}
+                    className={`max-h-full max-w-full sm:rounded-2xl ${
+                      isPortrait
+                        ? "aspect-square w-[min(100%,100dvh)] object-cover sm:w-[min(100%,calc(100dvh-80px))]"
+                        : "object-contain"
+                    }`}
+                  />
+                  <DialogPrimitive.Close
+                    aria-label={t("common.close")}
+                    className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#202422] shadow-lg hover:bg-[#F1F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#31876D]"
+                  >
+                    <X className="h-5 w-5" aria-hidden />
+                  </DialogPrimitive.Close>
+                </DialogPrimitive.Content>
+              </DialogPrimitive.Portal>
+            </DialogPrimitive.Root>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] text-[#6B6B6B]">
               <ImageOff className="h-5 w-5 opacity-50" strokeWidth={1.5} />

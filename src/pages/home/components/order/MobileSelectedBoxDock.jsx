@@ -50,7 +50,7 @@ export default function MobileSelectedBoxDock({
         <div>
           <SelectedBoxCard storage={storage} selectedWarehouse={selectedWarehouse} />
           {monthlyPrice != null ? (
-            <p className="mt-1 pl-[100px] text-sm font-bold text-[#31876D]">
+            <p className="mt-1 pl-[116px] sm:pl-[136px] text-sm font-bold text-[#31876D]">
               {formatMoney(monthlyPrice)} {t('formats.unit.month')}
             </p>
           ) : null}

@@ -15,6 +15,7 @@ import {
 import LpLayout from '../components/LpLayout.jsx';
 import LpHelmet from '../components/LpHelmet.jsx';
 import PhoneGatingModal from '../components/PhoneGatingModal.jsx';
+import LpPromoNote from '../components/LpPromoNote.jsx';
 import WhatsAppLeadModal from '../components/WhatsAppLeadModal.jsx';
 import {
   BookingCtaButton,
@@ -197,6 +198,7 @@ export default function ArendaBoksaAlmatyPage() {
               <p className="mt-2 font-soyuz-grotesk text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
                 от 6 000 ₸/м²
               </p>
+              <LpPromoNote variant="hero" className="mt-4" />
               <p className="mt-5 max-w-xl text-sm text-white/85 sm:mt-6 sm:text-base md:text-lg">
                 Свой ключ · доступ 24/7 · в черте города. От 1 месяца, бронь онлайн без визита.
               </p>

@@ -1,0 +1,157 @@
+.db-card {
+  --db-gap: 10px;
+  --db-art-unit: min(1px, calc(100cqw / 318));
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--db-gap);
+  min-height: min(410px, calc((100vw - 32px) * 1.15));
+  overflow: hidden;
+  padding: 30px 20px min(139px, calc((100vw - 32px) * 0.39));
+  border-radius: 24px;
+  background: radial-gradient(85% 55% at 50% 38%, #ffffff 0%, #eef6f2 50%, #d6eae2 100%);
+  text-align: center;
+}
+
+/* Offsets are in design pixels; scaling the unit keeps the crop on narrower cards. */
+.db-art {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  font-size: var(--db-art-unit);
+  object-fit: contain;
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.db-container {
+  left: -67.3em;
+  bottom: -80.5em;
+  width: 198em;
+  height: 170em;
+  transform: rotate(-10deg);
+}
+
+.db-boxes {
+  right: -3.9em;
+  bottom: -71.2em;
+  width: 128em;
+  height: 190em;
+  transform: rotate(-9deg);
+}
+
+.db-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--db-gap);
+  margin: 0;
+  color: #31876d;
+  font-family: 'Soyuz Grotesk', Montserrat, sans-serif;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.db-percent {
+  font-size: min(72px, 23cqw);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.db-title {
+  font-size: min(25px, 8cqw);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.db-title > span {
+  display: block;
+}
+
+.db-note {
+  max-width: 250px;
+  margin: 0;
+  color: #2a7260;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
+.db-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #31876d;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.db-cta:hover {
+  background: #2a7260;
+}
+
+.db-cta:focus-visible {
+  outline: 2px solid #31876d;
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .db-card {
+    --db-gap: 12px;
+    --db-art-unit: min(1px, calc(100cqw / 1160));
+    justify-content: center;
+    min-height: 300px;
+    padding: 36px 20px;
+    border-radius: 28px;
+    background: radial-gradient(50% 80% at 50% 45%, #ffffff 0%, #eef6f2 50%, #d6eae2 100%);
+  }
+
+  .db-container {
+    left: -115.7em;
+    bottom: -155.8em;
+    width: 383em;
+    height: 330em;
+  }
+
+  .db-boxes {
+    right: 6.7em;
+    bottom: -131.2em;
+    width: 243em;
+    height: 360em;
+  }
+
+  .db-percent {
+    font-size: min(92px, 9cqw);
+  }
+
+  .db-title {
+    max-width: 58cqw;
+    font-size: min(32px, 2.9cqw);
+  }
+
+  .db-title > span {
+    display: inline;
+  }
+
+  .db-note {
+    max-width: 58cqw;
+  }
+
+  .db-cta {
+    padding: 0 28px;
+  }
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import LeadForm from './LeadForm.jsx';
+import LpPromoNote from './LpPromoNote.jsx';
 import { trackEvent, LP_EVENTS } from '@/shared/lib/analytics.js';
 
 /**
@@ -58,6 +59,7 @@ export default function MiniFormSection({
             </div>
 
             <div className="rounded-2xl bg-[#F7FAF9] p-4 sm:p-6">
+              <LpPromoNote className="mb-4" />
               <LeadForm
                 serviceType={serviceType}
                 pageSection={pageSection}

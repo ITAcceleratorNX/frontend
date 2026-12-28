@@ -189,7 +189,7 @@ export default function BoxFitSection({ warehouses = [], onSelectSize }) {
                 </span>
               </p>
 
-              <div className="mt-auto flex flex-col gap-3 rounded-full bg-white p-1.5 pl-5 shadow-sm sm:flex-row sm:items-center sm:gap-4">
+              <div className="mt-auto flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:rounded-full sm:p-1.5 sm:pl-5">
                 <div className="min-w-0 flex-1 py-1">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-[#5C625F]">
                     {t("boxfit.from")}

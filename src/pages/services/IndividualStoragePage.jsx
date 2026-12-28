@@ -16,6 +16,7 @@ import ServiceHero from './components/ServiceHero.jsx';
 import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
+import DiscountBanner from './components/DiscountBanner.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import { BOX_PRICE_ROWS } from '../../shared/seo/siteContent.js';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
@@ -84,6 +85,8 @@ export default function IndividualStoragePage() {
         videoPoster="/videos/individualnoe-hranenie-poster.jpg"
         videoTitle={t('service.individual.badge')}
       />
+
+      <DiscountBanner />
 
       <InlineBookingScheme ref={schemeRef} format="INDIVIDUAL" />
 

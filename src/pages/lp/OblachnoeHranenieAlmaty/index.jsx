@@ -17,6 +17,7 @@ import {
 import LpLayout from '../components/LpLayout.jsx';
 import LpHelmet from '../components/LpHelmet.jsx';
 import PhoneGatingModal from '../components/PhoneGatingModal.jsx';
+import LpPromoNote from '../components/LpPromoNote.jsx';
 import {
   BookingCtaButton,
   PhoneGatingButton,
@@ -198,6 +199,7 @@ export default function OblachnoeHranenieAlmatyPage() {
           <p className="mt-4 max-w-2xl text-sm text-white/85 sm:mt-5 sm:text-base md:text-lg">
             Платите за объём, а не за целый бокс. Храним ваши вещи на складе и возвращаем по запросу — от 1 месяца.
           </p>
+          <LpPromoNote variant="hero" className="mt-4" />
 
           <div className="mt-6 flex w-full flex-col items-stretch gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:items-center sm:justify-center">
             <BookingCtaButton

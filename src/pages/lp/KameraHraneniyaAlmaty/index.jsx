@@ -14,6 +14,7 @@ import {
 import LpLayout from '../components/LpLayout.jsx';
 import LpHelmet from '../components/LpHelmet.jsx';
 import PhoneGatingModal from '../components/PhoneGatingModal.jsx';
+import LpPromoNote from '../components/LpPromoNote.jsx';
 import WhatsAppLeadModal from '../components/WhatsAppLeadModal.jsx';
 import {
   BookingCtaButton,
@@ -152,6 +153,7 @@ export default function KameraHraneniyaAlmatyPage() {
           <p className="mt-4 max-w-2xl text-sm text-white/85 sm:mt-5 sm:text-base md:text-lg">
             Чемоданы, сумки, коробки — храним посуточно. 4 000 ₸ в сутки за 1 м².
           </p>
+          <LpPromoNote variant="hero" className="mt-4" />
 
           {/* Disclaimer per ТЗ */}
           <div className="mt-5 inline-flex w-full items-start gap-2 rounded-2xl border border-white/20 bg-white/10 px-3 py-2.5 text-left text-[12px] leading-snug backdrop-blur sm:mt-6 sm:w-auto sm:px-4 sm:py-3 sm:text-sm">

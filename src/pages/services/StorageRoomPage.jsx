@@ -17,6 +17,7 @@ import ServiceHero from './components/ServiceHero.jsx';
 import UsefulGrid from './components/UsefulGrid.jsx';
 import OtherFormatsBlock from './components/OtherFormatsBlock.jsx';
 import InlineBookingScheme from './components/InlineBookingScheme.jsx';
+import DiscountBanner from './components/DiscountBanner.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
 
@@ -87,6 +88,8 @@ export default function StorageRoomPage() {
         videoTitle={t('service.room.badge')}
         background="bg-white"
       />
+
+      <DiscountBanner />
 
       <InlineBookingScheme ref={schemeRef} format="LOCKERS" />
 

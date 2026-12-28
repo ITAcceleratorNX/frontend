@@ -319,6 +319,8 @@ export const DICTIONARY = {
   },
   'promo.cta': { ru: 'Получить скидку', kk: 'Жеңілдікті алу' },
   'promo.close': { ru: 'Закрыть', kk: 'Жабу' },
+  'promo.banner.titleStart': { ru: 'скидка на первый', kk: 'сақтаудың алғашқы' },
+  'promo.banner.titleEnd': { ru: 'месяц хранения', kk: 'айына жеңілдік' },
 
   // —— Booking common ——
   'booking.summary': { ru: 'Итог', kk: 'Қорытынды' },
@@ -587,6 +589,7 @@ export const DICTIONARY = {
     ru: 'Пример заполнения бокса {size} м²',
     kk: '{size} м² қораптың толтыру мысалы',
   },
+  'booking.box.zoom': { ru: 'Открыть фото бокса', kk: 'Қораптың суретін ашу' },
   'cloud.examples.title': {
     ru: 'Что можно хранить в облачном хранении',
     kk: 'Бұлтты сақтауға не сақтауға болады',

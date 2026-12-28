@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from '@/components/ui';
 import LeadForm from './LeadForm.jsx';
+import LpPromoNote from './LpPromoNote.jsx';
 import { trackEvent, LP_EVENTS } from '@/shared/lib/analytics.js';
 
 /**
@@ -24,6 +25,7 @@ export default function PhoneGatingModal({
   onOpenChange,
   serviceType,
   pageSection = 'phone_gating',
+  formId = 'phone-gating',
   title = 'Покажем номер сразу — оставьте контакт',
   description = 'Заполните форму. Менеджер ExtraSpace перезвонит в течение 15 минут, номер для звонка откроется на следующей странице.',
   submitLabel = 'Показать номер',
@@ -55,10 +57,12 @@ export default function PhoneGatingModal({
             <p className="text-sm text-[#6b7280]">{description}</p>
           </DialogHeader>
 
+          <LpPromoNote />
+
           <LeadForm
             serviceType={serviceType}
             pageSection={pageSection}
-            formId="phone-gating"
+            formId={formId}
             variant="modal"
             submitLabel={submitLabel}
             showClientType={showClientType}
