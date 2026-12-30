@@ -48,7 +48,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--db-gap);
+  gap: 18px;
   margin: 0;
   color: #31876d;
   font-family: 'Soyuz Grotesk', Montserrat, sans-serif;
@@ -132,6 +132,10 @@
     bottom: -131.2em;
     width: 243em;
     height: 360em;
+  }
+
+  .db-heading {
+    gap: 22px;
   }
 
   .db-percent {
