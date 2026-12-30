@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import FAQAccordion from '@/pages/lp/components/FAQAccordion.jsx';
 import { useLocale } from '@/shared/context/LocaleContext.jsx';
+import PromoPriceBlock from '@/shared/promo/PromoPriceBlock.jsx';
 
 /**
  * Цены + FAQ на главной (ТЗ §6): центрированный H2 и таблица, ссылки только в таблице.
@@ -55,6 +56,7 @@ export default function HomePricesFaqSection() {
                 ))}
               </ul>
             </div>
+            <PromoPriceBlock className="mt-4" />
           </div>
         </div>
       </section>

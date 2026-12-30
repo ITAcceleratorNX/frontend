@@ -25,6 +25,7 @@ import {
 } from '../../shared/seo/pageMeta';
 import { SITE_ADDRESS, SITE_PHONE } from '../../shared/seo/siteContent.js';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
+import PromoPriceBlock from '@/shared/promo/PromoPriceBlock.jsx';
 import {
   INFO_BTN_OUTLINE_LIGHT,
   INFO_BTN_PRIMARY,
@@ -347,6 +348,7 @@ export default function AboutWarehouseRentPage() {
                 </Link>
                 {page.pricesFootnoteAfter}
               </p>
+              <PromoPriceBlock className="mt-5" stacked />
             </div>
 
             <div className="rounded-[24px] border border-[#E3E8E5] bg-white p-6 sm:p-8">

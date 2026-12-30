@@ -2,6 +2,8 @@ import React, { useId, useState } from 'react';
 import CallbackRequestModal from '../../../shared/components/CallbackRequestModal.jsx';
 import { useAuth } from '../../../shared/context/AuthContext';
 import { useLocale } from '../../../shared/context/LocaleContext.jsx';
+import { FIRST_MONTH_PROMO_ENABLED } from '../../../shared/promo/firstMonthPromo.js';
+import { markPromoLead } from '../../../shared/promo/promoLead.js';
 import containerImage from '../../../assets/promo/discount-container.webp';
 import boxesImage from '../../../assets/promo/discount-boxes.webp';
 import './discountBanner.css';
@@ -11,6 +13,13 @@ export default function DiscountBanner() {
   const { isAuthenticated } = useAuth();
   const titleId = useId();
   const [isFormOpen, setIsFormOpen] = useState(false);
+
+  if (!FIRST_MONTH_PROMO_ENABLED) return null;
+
+  const openForm = () => {
+    markPromoLead();
+    setIsFormOpen(true);
+  };
 
   return (
     <section className="w-full bg-[#FAFAF9]" aria-labelledby={titleId}>
@@ -27,7 +36,7 @@ export default function DiscountBanner() {
             </span>
           </h2>
           <p className="db-note">{t('promo.note')}</p>
-          <button type="button" className="db-cta" onClick={() => setIsFormOpen(true)}>
+          <button type="button" className="db-cta" onClick={openForm}>
             {t('promo.cta')}
           </button>
         </div>

@@ -9,6 +9,7 @@ import {
   KZ_PHONE_INVALID_MESSAGE,
 } from '@/shared/lib/phone.js';
 import { PhoneInput } from '@/shared/ui/PhoneInput.jsx';
+import { getPromoLeadNote, trackLeadSubmitted } from '@/shared/promo/promoLead.js';
 import {
   DISPLAY_PHONE,
   TEL_LINK,
@@ -27,6 +28,7 @@ const buildLeadPayload = (formData) => {
     duration: localStorage.getItem('prep_duration') || null,
     area: localStorage.getItem('prep_area') || null,
     price: localStorage.getItem('calculated_price') || null,
+    promo: getPromoLeadNote(),
   };
 };
 
@@ -55,6 +57,7 @@ const CallbackRequestSection = ({ showRegisterPrompt = false, variant = 'default
     try {
       const response = await api.post('/submit-lead', buildLeadPayload(formData));
       if (response?.data?.success) {
+        trackLeadSubmitted({ landing_page: window.location.pathname, page_section: 'callback_section' });
         navigate("/thank-you");
         showSuccessToast(t('callback.success'));
         setFormData({ name: '', phone: '' });

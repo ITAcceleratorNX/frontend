@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url';
 import { PAGE_BODIES } from './prerender-bodies.mjs';
 import { SAME_AS } from '../src/shared/seo/siteContent.js';
 import { BLOG_POSTS } from '../src/pages/blog/posts.js';
+import { withPromoDescription } from '../src/shared/promo/firstMonthPromo.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, '..', 'dist');
@@ -344,7 +345,11 @@ function main() {
   const template = readFileSync(templatePath, 'utf8');
   const missingBodies = [];
 
-  for (const route of ROUTES) {
+  for (const baseRoute of ROUTES) {
+    const route = {
+      ...baseRoute,
+      description: withPromoDescription(baseRoute.path, baseRoute.description),
+    };
     if (!PAGE_BODIES[route.path]) missingBodies.push(route.path);
     const target = join(DIST, route.file);
     mkdirSync(dirname(target), { recursive: true });

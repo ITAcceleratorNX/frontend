@@ -1,15 +1,22 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useLocale } from '../context/LocaleContext.jsx';
+import { LP_EVENTS } from '../lib/analytics.js';
+import { COOKIE_CONSENT_EVENT, getCookieConsent } from '../lib/cookieConsent.js';
+import { FIRST_MONTH_PROMO_ENABLED } from '../promo/firstMonthPromo.js';
+import { markPromoLead, trackPromoEvent } from '../promo/promoLead.js';
+import { useGoToPromoForm } from '../promo/useGoToPromoForm.js';
 import { getLpServiceTypeFromPath } from '../../pages/lp/constants/whatsappMessages.js';
 import PhoneGatingModal from '../../pages/lp/components/PhoneGatingModal.jsx';
 import shutterImage from '../../assets/promo/shutter.webp';
 import './discountShutterPopup.css';
 
 const SESSION_KEY = 'extraspace_discount_popup_shown';
-const SHOW_DELAY_MS = 2000;
+/** Отсчёт идёт после выбора в окне cookie. */
+const SHOW_DELAY_MS = 12000;
+const SHOW_SCROLL_RATIO = 0.5;
+const BUSY_RETRY_MS = 3000;
 const ANIMATION_MS = 1700;
-const FORM_ID = 'callback-request-section';
 const BLOCKED_PREFIXES = ['/personal-account', '/admin'];
 const BLOCKED_PATHS = new Set([
   '/login',
@@ -18,6 +25,9 @@ const BLOCKED_PATHS = new Set([
   '/chat',
   '/thank-you',
   '/online-payment',
+  '/public-offer',
+  '/privacy-policy',
+  '/privacy-policy2',
 ]);
 
 function normalizePath(pathname) {
@@ -55,9 +65,27 @@ function isMobileViewport() {
   return window.matchMedia('(max-width: 767px)').matches;
 }
 
+function isPastHalfOfPage() {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  return scrollable > 0 && window.scrollY / scrollable >= SHOW_SCROLL_RATIO;
+}
+
+/** Открыто окно (бронь, форма, оплата), курсор в поле или на экране схема бронирования. */
+function isUserBusy() {
+  if (document.querySelector('[role="dialog"]')) return true;
+  if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return true;
+  const scheme = document.getElementById('booking-scheme')?.getBoundingClientRect();
+  const middle = window.innerHeight / 2;
+  return Boolean(scheme && scheme.top < middle && scheme.bottom > middle);
+}
+
 export default function DiscountShutterPopup() {
+  return FIRST_MONTH_PROMO_ENABLED ? <DiscountPopup /> : null;
+}
+
+function DiscountPopup() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const goToPromoForm = useGoToPromoForm();
   const { t } = useLocale();
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -66,6 +94,7 @@ export default function DiscountShutterPopup() {
   const previouslyFocused = useRef(null);
   const touchStartY = useRef(null);
   const historyPushed = useRef(false);
+  const shownRef = useRef(wasShownThisSession());
   const [phase, setPhase] = useState('closed');
   const [wasShown, setWasShown] = useState(wasShownThisSession);
   const [isLpFormOpen, setIsLpFormOpen] = useState(false);
@@ -77,6 +106,7 @@ export default function DiscountShutterPopup() {
   }, []);
 
   const closePopup = useCallback(() => {
+    trackPromoEvent(LP_EVENTS.PROMO_POPUP_CLOSE);
     hidePopup();
     const restore = previouslyFocused.current;
     if (restore?.classList?.contains('dsp-reopen')) {
@@ -92,21 +122,9 @@ export default function DiscountShutterPopup() {
     }
   }, [hidePopup]);
 
-  const scrollToForm = useCallback(() => {
-    const target = document.getElementById(FORM_ID);
-    if (!target) return false;
-    target.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
-    const field = target.querySelector('input, textarea, select');
-    if (field && typeof field.focus === 'function') {
-      window.setTimeout(() => field.focus(), 350);
-    }
-    return true;
-  }, []);
-
   const goToForm = useCallback(() => {
+    trackPromoEvent(LP_EVENTS.PROMO_POPUP_CLICK);
+    markPromoLead();
     hidePopup();
     if (historyPushed.current) {
       historyPushed.current = false;
@@ -118,14 +136,11 @@ export default function DiscountShutterPopup() {
       setIsLpFormOpen(true);
       return;
     }
-    if (scrollToForm()) return;
-    navigate(`/#${FORM_ID}`);
-    window.setTimeout(() => {
-      scrollToForm();
-    }, 80);
-  }, [hidePopup, lpServiceType, navigate, scrollToForm]);
+    goToPromoForm();
+  }, [hidePopup, lpServiceType, goToPromoForm]);
 
   const reopenPopup = useCallback((event) => {
+    trackPromoEvent(LP_EVENTS.PROMO_POPUP_VIEW);
     previouslyFocused.current = event.currentTarget;
     setPhase('static');
   }, []);
@@ -135,16 +150,61 @@ export default function DiscountShutterPopup() {
   }, [lpServiceType]);
 
   useEffect(() => {
-    if (!isPopupRoute(pathname) || wasShownThisSession()) return undefined;
-    new Image().src = shutterImage;
-    const timer = window.setTimeout(() => {
-      if (!isPopupRoute(window.location.pathname) || wasShownThisSession()) return;
+    if (!isPopupRoute(pathname)) {
+      historyPushed.current = false;
+      setPhase('closed');
+      return undefined;
+    }
+    if (shownRef.current) return undefined;
+
+    let timer;
+    // Человек уже заполняет форму или выбирает бокс — на этой странице не мешаем.
+    let engaged = false;
+
+    const tryShow = () => {
+      window.clearTimeout(timer);
+      if (shownRef.current || engaged || getCookieConsent() == null) return;
+      if (isUserBusy()) {
+        timer = window.setTimeout(tryShow, BUSY_RETRY_MS);
+        return;
+      }
+      shownRef.current = true;
       previouslyFocused.current = document.activeElement;
       markShownThisSession();
       setWasShown(true);
       setPhase(prefersReducedMotion() ? 'static' : 'playing');
-    }, SHOW_DELAY_MS);
-    return () => window.clearTimeout(timer);
+      trackPromoEvent(LP_EVENTS.PROMO_POPUP_VIEW);
+    };
+
+    const startCountdown = () => {
+      window.clearTimeout(timer);
+      if (getCookieConsent() == null) return;
+      new Image().src = shutterImage;
+      timer = window.setTimeout(tryShow, SHOW_DELAY_MS);
+    };
+
+    const onScroll = () => {
+      if (isPastHalfOfPage()) tryShow();
+    };
+    const onInput = () => {
+      engaged = true;
+    };
+    const onPointerDown = (event) => {
+      if (event.target.closest?.('#booking-scheme')) engaged = true;
+    };
+
+    startCountdown();
+    window.addEventListener(COOKIE_CONSENT_EVENT, startCountdown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('input', onInput);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(COOKIE_CONSENT_EVENT, startCountdown);
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('input', onInput);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -187,6 +247,7 @@ export default function DiscountShutterPopup() {
     const onPopState = () => {
       if (!historyPushed.current) return;
       historyPushed.current = false;
+      trackPromoEvent(LP_EVENTS.PROMO_POPUP_CLOSE);
       hidePopup();
     };
 

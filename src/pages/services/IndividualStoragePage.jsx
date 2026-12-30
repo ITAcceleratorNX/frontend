@@ -20,6 +20,7 @@ import DiscountBanner from './components/DiscountBanner.jsx';
 import FAQAccordion from '../lp/components/FAQAccordion.jsx';
 import { BOX_PRICE_ROWS } from '../../shared/seo/siteContent.js';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
+import PromoPriceBlock from '@/shared/promo/PromoPriceBlock.jsx';
 
 const USE_CASE_ICONS = [Hammer, Truck, Sun, Briefcase];
 const ADVANTAGE_ICONS = [ShieldCheck, MapPin, Thermometer];
@@ -115,6 +116,7 @@ export default function IndividualStoragePage() {
             ))}
           </div>
           <p className="mx-auto mt-4 max-w-[800px] text-center text-sm text-[#5C625F]">{t('prices.boxDiscount')}</p>
+          <PromoPriceBlock className="mx-auto mt-6 max-w-[800px]" />
         </div>
       </section>
 

@@ -1,4 +1,5 @@
 import { SAME_AS } from './siteContent.js';
+import { PROMO_FAQ, withPromoDescription } from '../promo/firstMonthPromo.js';
 
 /** SEO meta for public marketing pages (from SEO audit 29.07.2026). */
 export const SITE_ORIGIN = 'https://extraspace.kz';
@@ -7,15 +8,19 @@ export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/Frame51.png`;
 export const PAGE_SEO = {
   home: {
     title: 'Аренда боксов для хранения вещей в Алматы — Extra Space',
-    description:
+    description: withPromoDescription(
+      '/',
       'Аренда боксов 3, 6 и 7 м², облачное хранение и камера хранения в Алматы. Склад в ЖК «Комфорт Сити» на Серкебаева, 146, работает круглосуточно. Бронирование онлайн.',
+    ),
     path: '/',
     h1: 'Аренда боксов и хранение вещей в Алматы',
   },
   individualStorage: {
     title: 'Аренда бокса в Алматы — индивидуальное хранение · Extra Space',
-    description:
+    description: withPromoDescription(
+      '/individual-storage',
       'Личный бокс 3, 6 или 7 м² с охраной. Доступ 24/7 только у вас. Для дома и бизнеса, от 1 месяца. Цены и бронь онлайн.',
+    ),
     path: '/individual-storage',
   },
   cloudStorage: {
@@ -153,6 +158,7 @@ export const ABOUT_FAQ_ITEMS = [
     q: 'Сколько стоит аренда склада для хранения вещей?',
     a: 'Бокс 3 м² — 24 000 ₸ в месяц на нижнем ярусе и 18 000 ₸ на верхнем; 6 м² — 48 000 и 36 000 ₸; 7 м² — 56 000 и 42 000 ₸. Облачное хранение — от 10 000 ₸ за м³ в месяц, камера хранения — 4 000 ₸ в сутки за 1 м².',
   },
+  ...PROMO_FAQ.ru,
   {
     q: 'Где находится склад?',
     a: 'ЖК «Комфорт Сити», проспект Серкебаева, 146, Алматы, Бостандыкский район. Склад один, работает круглосуточно.',

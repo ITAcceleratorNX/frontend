@@ -14,6 +14,7 @@ import { getLocalizedTopic, getTopicNavLinks } from './topicCopy.js';
 import { BOX_PRICE_NOTE } from '../../shared/seo/siteContent.js';
 import NotFoundPage from '../not-found/index.jsx';
 import { useLocale } from '../../shared/context/LocaleContext.jsx';
+import PromoPriceBlock from '@/shared/promo/PromoPriceBlock.jsx';
 import {
   INFO_BTN_PRIMARY,
   INFO_PAGE_BG,
@@ -42,7 +43,7 @@ const TOPIC_VISUALS = {
 };
 
 /** Тарифы боксов карточками — как в макетах индивидуального хранения. */
-function BoxPriceCards({ t, note }) {
+function BoxPriceCards({ t, note, showPromo }) {
   return (
     <InfoSection id="ceny">
       <InfoSectionHeader title={t('topic.prices')} lead={note} />
@@ -74,12 +75,13 @@ function BoxPriceCards({ t, note }) {
           </li>
         ))}
       </ul>
+      {showPromo ? <PromoPriceBlock className="mt-4" /> : null}
     </InfoSection>
   );
 }
 
 /** Читаемый тарифный блок для существующей строки цены (без нового тарифа). */
-function PriceNoteBlock({ t, note, ctaTo, ctaLabel }) {
+function PriceNoteBlock({ t, note, ctaTo, ctaLabel, showPromo }) {
   return (
     <InfoSection id="ceny">
       <div className="grid gap-6 rounded-[24px] border border-[#E3E8E5] bg-white p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:items-center lg:gap-16 lg:p-10">
@@ -97,6 +99,7 @@ function PriceNoteBlock({ t, note, ctaTo, ctaLabel }) {
           </Link>
         </div>
       </div>
+      {showPromo ? <PromoPriceBlock className="mt-4" /> : null}
     </InfoSection>
   );
 }
@@ -169,9 +172,15 @@ export default function TopicPage({ slug: slugProp }) {
 
         <div className="pt-7 lg:pt-12" />
 
-        {topic.showBoxPrices ? <BoxPriceCards t={t} note={priceNote} /> : null}
+        {topic.showBoxPrices ? <BoxPriceCards t={t} note={priceNote} showPromo={topic.showPromo} /> : null}
         {!topic.showBoxPrices && topic.priceNote ? (
-          <PriceNoteBlock t={t} note={topic.priceNote} ctaTo={topic.ctaTo} ctaLabel={topic.ctaLabel} />
+          <PriceNoteBlock
+            t={t}
+            note={topic.priceNote}
+            ctaTo={topic.ctaTo}
+            ctaLabel={topic.ctaLabel}
+            showPromo={topic.showPromo}
+          />
         ) : null}
 
         <InfoSection id="preimuschestva">
