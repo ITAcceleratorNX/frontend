@@ -1,9 +1,12 @@
 import React from 'react';
 import { BadgePercent } from 'lucide-react';
+import { FIRST_MONTH_PROMO_ENABLED } from '@/shared/promo/firstMonthPromo.js';
 
 const LP_PROMO_TEXT = 'Скидка 50% на первый месяц при договоре от 2 месяцев';
 
 export default function LpPromoNote({ variant = 'form', className = '' }) {
+  if (!FIRST_MONTH_PROMO_ENABLED) return null;
+
   const tone =
     variant === 'hero'
       ? 'border-white/25 bg-white/15 text-white backdrop-blur'

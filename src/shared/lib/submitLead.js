@@ -14,7 +14,7 @@
  *  - Honeypot — caller should pre-check `honeypot` field (we also re-check here for safety).
  *  - Rate limit — 1 successful submit per 60s per browser (sessionStorage).
  *
- * Always also fires GTM `form_submit_lead` on success (caller can choose to fire as well — duplication is harmless because GA4 dedups).
+ * Always also fires GTM `form_submit_lead` on success — without name, phone and other personal data.
  */
 
 import api from '@/shared/api/axios.js';
@@ -24,13 +24,27 @@ import {
   normalizePhoneForSubmit,
 } from '@/shared/lib/phone.js';
 import { getAttribution } from '@/shared/lib/attribution.js';
-import { trackEvent, LP_EVENTS } from '@/shared/lib/analytics.js';
+import { getPromoLeadNote, trackLeadSubmitted } from '@/shared/promo/promoLead.js';
 
 /** Default LP lead ingest route on API host (override with VITE_LEAD_ENDPOINT). */
 const DEFAULT_LP_LEAD_PATH = '/api/lp-leads';
 
 const RATE_LIMIT_KEY = 'extraspace_lp_last_submit_at';
 const RATE_LIMIT_MS = 60 * 1000;
+
+/** Поля заявки, которые можно отдавать в dataLayer (личные данные — нельзя). */
+const ANALYTICS_FIELDS = [
+  'service_type',
+  'client_type',
+  'landing_page',
+  'gclid',
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'submitted_at',
+];
 
 const isBrowser = () => typeof window !== 'undefined';
 
@@ -118,6 +132,7 @@ export async function submitLead(input) {
   }
 
   const attribution = getAttribution() || {};
+  const pageSection = input?.page_section || 'unknown';
 
   const payload = {
     name: trimmedName,
@@ -127,7 +142,8 @@ export async function submitLead(input) {
     landing_page:
       attribution.landing_page ||
       (isBrowser() ? window.location.pathname : undefined),
-    page_section: input?.page_section || 'unknown',
+    // Менеджер видит секцию в кабинете и в Telegram — туда же пишем пометку об акции.
+    page_section: [pageSection, getPromoLeadNote()].filter(Boolean).join(' · '),
     ...(attribution.gclid ? { gclid: attribution.gclid } : {}),
     ...(attribution.utm_source ? { utm_source: attribution.utm_source } : {}),
     ...(attribution.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
@@ -159,7 +175,12 @@ export async function submitLead(input) {
 
     if (ok) {
       markSubmitted();
-      trackEvent(LP_EVENTS.FORM_SUBMIT_LEAD, payload);
+      trackLeadSubmitted({
+        page_section: pageSection,
+        ...Object.fromEntries(
+          ANALYTICS_FIELDS.filter((key) => payload[key] !== undefined).map((key) => [key, payload[key]]),
+        ),
+      });
       return { ok: true, payload };
     }
 

@@ -12,6 +12,7 @@ import {
   KZ_PHONE_INVALID_MESSAGE,
 } from '@/shared/lib/phone.js';
 import { PhoneInput } from '@/shared/ui/PhoneInput.jsx';
+import { getPromoLeadNote, trackLeadSubmitted } from '@/shared/promo/promoLead.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 
 export const DISPLAY_PHONE = '+7 778 391 1425';
@@ -39,6 +40,7 @@ const buildLeadPayload = (formData) => {
     duration: localStorage.getItem('prep_duration') || null,
     area: localStorage.getItem('prep_area') || null,
     price: localStorage.getItem('calculated_price') || null,
+    promo: getPromoLeadNote(),
   };
 };
 
@@ -94,6 +96,7 @@ const CallbackRequestModal = ({
       const response = await api.post('/submit-lead', payload);
 
       if (response?.data?.success) {
+        trackLeadSubmitted({ landing_page: window.location.pathname, page_section: 'callback_modal' });
         navigate("/thank-you");
         showSuccessToast(t('callback.success'));
         setFormData({ name: '', phone: '' });

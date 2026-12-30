@@ -24,6 +24,7 @@ import {
   BOX_PRICE_ROWS,
   DELIVERY_STEP_TEXT,
 } from '../../shared/seo/siteContent.js';
+import { withPromoDescription } from '../../shared/promo/firstMonthPromo.js';
 
 /**
  * SEO landing pages for demand clusters (audit stage 8 + ТЗ 07.12).
@@ -36,8 +37,10 @@ export const TOPIC_PAGES = {
     badge: 'Аренда кладовки',
     title: 'Аренда кладовки в Алматы — Extra Space',
     metaTitle: 'Аренда кладовки в Алматы — боксы для хранения · Extra Space',
-    metaDescription:
+    metaDescription: withPromoDescription(
+      '/arenda-kladovki',
       'Аренда кладовки и мини-склада в Алматы: боксы 3, 6 и 7 м², охрана, доступ 24/7. Склад в ЖК «Комфорт Сити», проспект Серкебаева, 146. Бронь онлайн от 1 месяца.',
+    ),
     h1: 'Аренда кладовки в Алматы',
     description:
       'Аренда кладовки в Алматы без покупки: бокс 3, 6 или 7 м² на складе Extra Space, оплата помесячно, от 1 месяца.',
@@ -45,6 +48,7 @@ export const TOPIC_PAGES = {
     ctaTo: '/individual-storage',
     relatedFormat: 'INDIVIDUAL',
     showBoxPrices: true,
+    showPromo: true,
     benefits: [
       { Icon: Box, title: '3, 6 и 7 м²', text: 'Кладовка под сезон, ремонт или архив — без лишней площади.' },
       { Icon: ShieldCheck, title: 'Охрана 24/7', text: 'Видеонаблюдение и контроль доступа на складе.' },
@@ -113,12 +117,15 @@ export const TOPIC_PAGES = {
     badge: 'Хранение мебели',
     title: 'Хранение мебели в Алматы — Extra Space',
     metaTitle: 'Хранение мебели в Алматы — бокс или облако · Extra Space',
-    metaDescription:
+    metaDescription: withPromoDescription(
+      '/hranenie-mebeli',
       'Хранение мебели в Алматы на время ремонта или переезда: охрана, бокс с доступом 24/7 или облачное хранение за м³.',
+    ),
     h1: 'Хранение мебели в Алматы',
     description:
       'Диваны, шкафы, техника — на время ремонта, аренды или переезда. Храним на складе — в боксе или в облачном формате.',
     priceNote: MEBEL_PRICE_LINE,
+    showPromo: true,
     ctaLabel: 'Рассчитать хранение',
     ctaTo: '/individual-storage',
     relatedFormat: 'INDIVIDUAL',

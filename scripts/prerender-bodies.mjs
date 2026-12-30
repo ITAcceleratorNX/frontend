@@ -29,6 +29,7 @@ import {
 } from '../src/pages/public-offer/offerContent.js';
 import { BLOG_POSTS } from '../src/pages/blog/posts.js';
 import { ABOUT_FAQ_ITEMS } from '../src/shared/seo/pageMeta.js';
+import { FIRST_MONTH_PROMO_ENABLED, PROMO_PRICE_TEXT } from '../src/shared/promo/firstMonthPromo.js';
 
 function esc(str) {
   return String(str)
@@ -129,6 +130,10 @@ function faqHtml(items) {
     </section>`;
 }
 
+function promoPriceHtml() {
+  return FIRST_MONTH_PROMO_ENABLED ? `<p>${esc(PROMO_PRICE_TEXT.ru)}</p>` : '';
+}
+
 function boxPricesHtml() {
   return `
     <section>
@@ -143,6 +148,7 @@ function boxPricesHtml() {
           ).join('')}
         </tbody>
       </table>
+      ${promoPriceHtml()}
     </section>`;
 }
 
@@ -401,6 +407,7 @@ export const PAGE_BODIES = {
         <li>Камера хранения — 4 000 ₸ в сутки за 1 м²</li>
       </ul>
       <p>При разовой оплате за 6 месяцев — скидка 10%, за 12 месяцев — 15%.</p>
+      ${promoPriceHtml()}
       <h2>Условия аренды</h2>
       <ul>
         <li>Минимальный срок аренды бокса — 1 месяц, договор до 12 месяцев</li>

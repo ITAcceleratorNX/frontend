@@ -264,8 +264,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: rgba(0, 53, 50, 0.55);
@@ -399,10 +400,6 @@
 
   .dsp-cta {
     margin-top: 13px;
-  }
-
-  .dsp-close {
-    display: none;
   }
 }
 

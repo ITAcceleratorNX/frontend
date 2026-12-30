@@ -7,9 +7,11 @@
  *  3. phone_revealed         (after successful submit — moment of phone reveal)
  *  4. whatsapp_click         (click on WhatsApp button)
  *  5. form_start             (first focus on form field)
- *  6. form_submit_lead       (successful submitLead response, full payload)
+ *  6. form_submit_lead       (successful lead from any form; no name/phone, `promo` if the lead came from the promo)
  *  7. booking_click          (any "Забронировать" CTA)
  *  8. cta_route_build        (click "Построить маршрут" in branches block)
+ *
+ * Акция «−50% на первый месяц»: promo_popup_view / _click / _close, promo_block_click.
  */
 
 export const LP_EVENTS = {
@@ -20,6 +22,10 @@ export const LP_EVENTS = {
   FORM_SUBMIT_LEAD: 'form_submit_lead',
   BOOKING_CLICK: 'booking_click',
   CTA_ROUTE_BUILD: 'cta_route_build',
+  PROMO_POPUP_VIEW: 'promo_popup_view',
+  PROMO_POPUP_CLICK: 'promo_popup_click',
+  PROMO_POPUP_CLOSE: 'promo_popup_close',
+  PROMO_BLOCK_CLICK: 'promo_block_click',
 };
 
 /**

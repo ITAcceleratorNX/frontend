@@ -48,7 +48,7 @@
 | `phone_revealed` | После успешного submit (раскрытие номера) | `landing_page`, `service_type`, `section` |
 | `whatsapp_click` | Клик WhatsApp кнопки | `landing_page`, `section`, `service_type` |
 | `form_start` | Первый focus на форме | `form_id`, `service_type` |
-| `form_submit_lead` | Успешный submit (вся payload) | `name`, `phone`, `service_type`, GCLID/UTM, ... |
+| `form_submit_lead` | Успешный submit любой формы (LP и обратный звонок) | `service_type`, `page_section`, `landing_page`, GCLID/UTM, `promo` (если из акции). Имя и телефон не передаём |
 | `booking_click` | Любая кнопка «Забронировать» | `service_type`, `box_size`, `section` |
 | `cta_route_build` | «Построить маршрут» в гео-блоке | `branch` (kekilbayuly / serkebayev), `landing_page` |
 
